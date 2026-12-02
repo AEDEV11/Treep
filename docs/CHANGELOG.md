@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 — Phase 2.1 final live validation
+
+- Confirmed the owner-authorized existing account is the intended Super Admin target, but did not run the trusted bootstrap because device profile initialization and owner ADC setup were deferred. No role/claim/audit grant was written.
+- Added two create-only, development-only synthetic policy and verification configuration records with server timestamps. They are explicitly not production legal text or an authoritative Philippine regulatory checklist.
+- Revalidated Admin/Public Firebase registration values and App Check site-key associations against the existing project registrations. Hosted pages loaded the reCAPTCHA Enterprise script; direct web token acquisition and protected-callable acceptance remain unverified.
+- Rebuilt both live-development web apps and Android apps; ran Kotlin, Functions, Firestore/Storage Rules, and serialized Emulator Suite tests. Android instrumentation source compilation passed, but device execution was unavailable because no device was attached.
+- Inspected live Functions IAM, Storage bucket controls, CORS behavior, and Billing Budgets API access. No IAM, bucket, budget, Rules, Hosting, or production-resource changes were made. Follow-up plan and limitations are documented in `SECURITY_ARCHITECTURE.md`, `FIREBASE_SETUP.md`, and `DEPLOYMENT_GUIDE.md`.
+- Phase 2.1 remains incomplete pending signed-in live validation and approved security-hardening decisions. Phase 3 has not started.
+
 ## 2026-12-02 — Phase 2.1 live-development integration
 
 - Configured the ignored local Admin/Public live Firebase environment from their existing registrations and restored the tracked example to placeholders. Verified ignore rules and kept Android Firebase configuration and debug tokens out of Git.

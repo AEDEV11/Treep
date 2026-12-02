@@ -1,13 +1,13 @@
 # Implementation plan
 
-This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner approved Phase 2.1 live-development integration for the existing `treep-c0e36` project on 2 December 2026. Phase 2.1 is partially verified and awaits an owner-authorized Admin UID and signed-in integration testing. **Do not start Phase 3 until the owner explicitly approves it.** Staging/production deployment and privileged grants remain separate authorization gates.
+This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner approved Phase 2.1 live-development integration for the existing `treep-c0e36` project on 2 December 2026. Live development configuration, deployment readback, synthetic policy/checklist setup, and local regression checks are complete. Signed-in live validation and the trusted Super Admin grant remain pending the owner's deferred device profile and ADC setup. **Do not start Phase 3 until the owner explicitly approves it.** Staging/production deployment and security-hardening changes remain separate authorization gates.
 
 | Phase | Deliverable and exit condition | Status |
 |---|---|---|
 | 0 — Discovery and architecture | Requirements and unresolved business, legal, provider, region and cost questions documented. | Complete |
 | 1 — Foundation | Monorepo, two native apps, shared modules/design system, web apps, dev/staging configuration, emulators and CI foundation. | Conditionally approved; baseline `876f153` |
 | 2 — Identity and verification | Shared authentication, profile/consent, roles, onboarding, private uploads, Admin review, access rules and local emulator tests. | Implemented and approved for Phase 2.1; live signed-in workflows remain pending |
-| 2.1 — Live Firebase integration | Existing project/app integration, reviewed live deployment, App Check, Hosting and synthetic live validation. | Partially complete; infrastructure deployed and read back, but no Admin UID or live signed-in workflow |
+| 2.1 — Live Firebase integration | Existing project/app integration, reviewed live deployment, App Check, Hosting and synthetic live validation. | Partially complete; synthetic settings and infrastructure verified, live signed-in workflows and approved IAM/Storage hardening remain pending |
 | 3 — Partner operations | Vehicles, full fleet/driver management, routes, fare matrices, schedules, availability, manual bookings and trip publication. | Not started; owner approval required |
 | 4 — Passenger discovery | Search, filters, trip details, address selection, coverage, passenger details and checkout summary. | Not started |
 | 5 — Booking and payments | Transactional holds, hosted checkout, webhooks, reconciliation, expiry and refunds. | Not started; merchant approval required |
@@ -38,4 +38,4 @@ For each phase: inspect existing files; make focused compatible changes; add tes
 
 ## Phase 2.1
 
-Phase 2.1 has completed live-development Android/web registration, App Check setup, reviewed Rules/index deployment, 26 callable deployments, Hosting deployment, index readback and live callable App Check checks. Full signed-in validation remains blocked until the owner supplies the exact Admin UID and approves the grant, then approves/loads synthetic live policy/checklist documents. No real SMS, production deployment, or Phase 3 work has occurred.
+Phase 2.1 has completed live-development Android/web registration, App Check setup, reviewed Rules/index deployment, 26 callable deployments, Hosting deployment, index readback, callable App Check checks, and create-only synthetic policy/checklist seeding. Admin/Public and Android builds plus local emulator/security tests passed. The owner confirmed and authorized the existing Super Admin target, but deferred the required device sign-in/profile setup and ADC login; the trusted bootstrap has not run. No live identity document, SMS, IAM change, bucket hardening, budget, unreviewed Rules deployment, production deployment, or Phase 3 work occurred. See `PROGRESS.md` for exact evidence and remaining gates.

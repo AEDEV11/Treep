@@ -48,3 +48,34 @@ Owner/counsel must approve: applicable Philippine licensing document matrix by p
 ## Phase 2.1
 
 Live dev targets only `treep-c0e36`. Android debug attestation requires explicit opt-in and a registered token. Vite live builds require a separate app registration and Enterprise site key per app. Use the owner-approved trusted bootstrap in DEPLOYMENT_GUIDE.md. Client configuration contains public identifiers only.
+
+## Phase 2.1 final live review — 2 December 2026
+
+The owner confirmed the existing account intended for Super Admin and explicitly authorized the grant. The trusted bootstrap was not executed because its preflight requires an initialized active Treep profile and Application Default Credentials; the owner deferred device sign-in and ADC setup. No claim, role record, token revocation, or audit grant was written. Two create-only live-development settings records were seeded under explicit authorization. Their terms and checklist values are marked synthetic and must not be treated as legal text, regulatory requirements, or production approval.
+
+### Runtime IAM proposal — approval required
+
+All 26 deployed callable functions currently use the default Compute service account, which has project-level `roles/editor`. No IAM changes were made. Source inspection found Firestore reads/writes, Firebase Auth `getUser` in regular flows, Firebase Auth claim update/token revocation in the privileged role mutation, Cloud Storage object existence/metadata/download reads for server-side validation, structured logger output, and no direct task/Pub/Sub/email integration.
+
+| Callable scope | Proposed service account | Minimum planned access |
+|---|---|---|
+| 25 regular profile, consent, onboarding, invitation, verification and deletion-request functions | `treep-fn-runtime-live-dev@treep-c0e36.iam.gserviceaccount.com` | `roles/datastore.user` conditioned on `projects/treep-c0e36/databases/(default)`; `roles/firebaseauth.viewer` project scope for user lookup; custom role with `storage.objects.get` only, bound to `treep-c0e36.firebasestorage.app`. |
+| `setPlatformRole` only | `treep-fn-platform-role-live-dev@treep-c0e36.iam.gserviceaccount.com` | Same conditional Firestore and bucket object-read access; separate custom role with Firebase Auth `users.get` and `users.update` needed for role claims and refresh-token revocation. |
+
+Do not assign Owner or Editor. Callable App Check is verified by the platform; source inspection found no runtime App Check IAM call. `functions.logger` writes to the managed runtime log stream; no direct Cloud Logging API operation was found, so no log-writer grant is proposed. The Firestore database IAM condition and custom role permissions require Policy Simulator validation and canary testing. Keep Admin SDK authorization checks because Admin SDK bypasses Rules. Preserve managed Functions/Run service-agent roles; grant `iam.serviceAccountUser` only to the deployer for these runtime identities if deployment requires it.
+
+Migration plan: inventory all workloads and dependencies using the default Compute service account; create the two identities and narrow custom roles; test database condition and object access; deploy a normal callable and the role mutation as separate canaries; migrate ordinary functions and privileged function in staged groups; run the full emulator and signed-in integration/authorization suite, then monitor. Do not remove the existing project Editor binding until the impact analysis is complete and the owner separately approves its removal.
+
+### Storage access and CORS findings
+
+Bucket inventory found Uniform bucket-level access disabled, Public Access Prevention inherited, no public bucket IAM/ACL principal, and no stored objects. Since the bucket was empty, object ACL and Firebase download-token exposure could not be evaluated. No source use of download-token URLs was found. Admin retrieves file bytes through authenticated Firebase Storage SDK `getBytes()` and previews through a local object URL. Anonymous reads of a synthetic nonexistent path returned 403.
+
+The JSON API retrieval endpoint returned wildcard `Access-Control-Allow-Origin` for Admin, Public and an unrelated origin; anonymous GETs still returned 403. The tested XML endpoint did not return an allow-origin header for these origins. Therefore browser CORS does not enforce Admin-only retrieval for the observed JSON endpoint; authorization continues to depend on Firebase Auth and Storage Rules. CORS is not an access control.
+
+No bucket or Rules changes were applied. Before owner-approved UBLA/PAP hardening, inspect ACL usage and effective inherited PAP, inventory any tokenized download URLs, then test authenticated SDK upload/read and cross-account denial with synthetic objects. UBLA disables ACL-based access and becomes irreversible after 90 continuous days. Stage and monitor the change; evaluate bearer download tokens separately because bucket IAM protections do not revoke them.
+
+### Remaining live checks
+
+Firebase app registration and App Check API readback matched the separate Admin/Public local configurations and restricted Enterprise site keys; both hosted pages loaded the script. Direct web App Check token acquisition and a protected callable using a web token remain unverified. Callable App Check enforcement remains enabled; Firestore/Storage App Check enforcement remains off pending metrics and owner approval. No live sign-in, SMS, profile, partner application, verification upload, Admin review, or signed-in cross-account test was run.
+
+The Billing Budgets API list request returned `PERMISSION_DENIED` because the API consumer error indicated that API was unused or disabled; no budget was read or changed. A billing administrator must enable `billingbudgets.googleapis.com` for the consumer project. Viewer role is sufficient for read-only inspection; Costs Manager is only needed for an owner-authorized write. Proposed PHP 500, PHP 1,000 and PHP 2,000 alerts are notifications, not spending caps. Zero minimum/two maximum Functions instances are retained and also do not cap total project spend.

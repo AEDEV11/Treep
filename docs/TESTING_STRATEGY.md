@@ -49,3 +49,14 @@ Live-development verification on 2 December 2026:
 Firebase live authentication and the full Admin verification workflow remain pending those gates. No production or staging services were provisioned.
 
 The normal parallel Functions Emulator run timed out during the long integration scenario in this environment. The runner now uses `--inspect-functions=9229`, which serializes Functions execution; the serialized rerun passed 1/1. This changes local test scheduling only and does not alter deployed Functions.
+
+### Final Phase 2.1 regression run — 2 December 2026
+
+- Admin and Public TypeScript checks and live-development Vite builds passed. Production-mode isolation builds also passed. The Admin live-development JS chunk is 742.89 kB and triggers Vite's advisory; Public has no matching advisory.
+- Passenger and Partner `assembleDevDebug` passed with live-development config. Shared Kotlin JVM suites passed **12/12**; Passenger and Partner app unit test tasks had no test sources. Instrumentation sources compiled for identity and both apps. The connected instrumentation command was attempted but did not run because no device was attached.
+- Functions TypeScript compilation and domain tests passed **2/2**. The combined Emulator Suite run passed **6/6** Firestore/Storage Rules tests and **1/1** serialized integration workflow. Emulator integration covered synthetic Auth OTP wrong/correct code behavior, profile/partner/verification lifecycle, invitation expiry/replay denial, and membership revocation. This is emulator evidence, not live SMS or live workflow evidence.
+- Live configuration readback matched the existing Admin and Public app registrations and their separate App Check site keys. Hosted pages loaded reCAPTCHA Enterprise scripts. No direct web token acquisition, token acceptance by a protected callable, signed-in live user journey, or live document access was tested.
+- Live anonymous requests to a synthetic nonexistent verification path returned 403. JSON API CORS was wildcard across the tested origins; the tested XML endpoint had no allow-origin response. This confirms that CORS is not an authorization test. The live bucket had no objects, so document upload/download-token and object-level ACL tests could not be run.
+- The trusted Super Admin bootstrap was not run because the owner deferred device profile initialization and ADC setup. No live SMS, Google OAuth, Passenger/Partner profile, onboarding, verification submission, or Admin review was performed.
+
+Known output: emulator tooling emitted a Java `sun.misc.Unsafe` deprecation warning. Android library-stripping warnings for `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so` remain documented from earlier builds; these were packaged unstripped and no runtime/security issue was identified. The Admin bundle warning is an optimization item, not a build failure.
