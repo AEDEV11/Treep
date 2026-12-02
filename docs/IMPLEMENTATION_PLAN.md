@@ -25,6 +25,7 @@ For each phase: inspect existing files; make focused compatible changes; add tes
 - [x] Phase 1 baseline implemented; conditionally approved by owner.
 - [x] Owner explicitly authorized Phase 2 — identity and verification.
 - [x] Phase 2 local verification report reviewed; owner authorized Phase 2.1 live integration.
+- [x] Owner prioritized Phase 2.2 Public website and legal drafts before Phase 3; local implementation, build, browser, and screenshot checks are complete and awaiting owner review. Do not deploy the redesigned Public Hosting site until separately approved.
 - [ ] Phase 3 authorization received. No Phase 3 work may begin before this approval.
 
 ## Cross-phase owner/legal gates
@@ -39,3 +40,7 @@ For each phase: inspect existing files; make focused compatible changes; add tes
 ## Phase 2.1
 
 Phase 2.1 has completed live-development Android/web registration, App Check setup, reviewed Rules/index deployment, 26 callable deployments, Hosting deployment, index readback, callable App Check checks, and create-only synthetic policy/checklist seeding. Admin/Public and Android builds plus local emulator/security tests passed. The owner confirmed and authorized the existing Super Admin target, but deferred the required device sign-in/profile setup and ADC login; the trusted bootstrap has not run. No live identity document, SMS, IAM change, bucket hardening, budget, unreviewed Rules deployment, production deployment, or Phase 3 work occurred. See `PROGRESS.md` for exact evidence and remaining gates.
+
+## Phase 2.2 — Public website, branding and legal drafts
+
+Owner-authorized before Phase 3. The responsive informational home page, unapproved privacy/terms drafts, static route rendering/metadata, brand assets, accessibility/browser coverage, and review screenshots are complete locally. Production and guarded live-development builds pass; dev E2E is 15/15 and Hosting Emulator E2E is 16/16. The live-development Public site is already deployed at `treep-c0e36.web.app`, but this redesign has not been deployed. Await owner review, legal review, production domain confirmation and explicit Hosting deployment approval. Do not activate legal consent versions or begin Phase 3 here.

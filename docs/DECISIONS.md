@@ -29,6 +29,10 @@
 | D-025 | Account deletion is a request workflow until retention/deletion policy is approved | Implemented, policy unresolved | Deactivation, Auth deletion, personal-data deletion/anonymization, and legal record retention are distinct actions. |
 | D-026 | Verification files remain private and are recorded `NOT_SCANNED` until an approved malware-scanning service exists | Implemented | Signature/size checks do not establish malware safety. |
 | D-027 | Cloud Functions runtime identity must be least-privilege | Open security gate | Live development currently uses the default Compute service account with project-level `roles/editor`; migrate and test a dedicated runtime identity before production or sensitive live identity data. |
+| D-028 | Public website uses statically prerendered informational routes and development-draft legal text | Implemented locally; Hosting approval pending | Keep public pages fast and directly readable, ensure per-route metadata is present without JavaScript, and mark draft policies noindex. Do not initialize Firebase on static informational pages. Existing Admin hosting configuration is untouched. |
+| D-029 | Use self-hosted Plus Jakarta Sans for the Public web brand | Implemented | Variable WOFF2 subsets and the OFL notice are committed with the site; the supplied official Treep logo remains the authoritative mark and is unchanged. The header uses a 144px WebP derivative for smaller transfers. |
+| D-030 | Publish Public web copy in English while reserving a Filipino locale catalog | Implemented; translation pending | Do not expose partially translated UI or legal text. Filipino copy falls back to English until a complete human-reviewed translation is approved. |
+| D-031 | Defer offscreen home sections with browser-native content visibility | Implemented locally | Reserve section sizes to avoid layout shifts, preserve direct anchor navigation, and restore all content for print. Measure on the mobile profile before tuning. |
 
 ## Open decisions and gates
 
@@ -44,3 +48,7 @@
 ## Phase 2.1
 
 Phase 2.1 reuses `treep-c0e36` and its existing Singapore data resources. Development Android and Admin/Public web registrations are in place; reviewed Rules/indexes, 26 callable Functions, both Hosting sites, and clearly marked live-development synthetic policy/checklist settings are present. Builds, emulator tests, app configuration readback, and callable App Check rejection probes passed as recorded in `PROGRESS.md`. The Super Admin bootstrap and signed-in workflows await the owner's deferred device sign-in and ADC setup. Runtime IAM and bucket-level Storage hardening require a separately reviewed plan and owner approval. Phase 3 has not started.
+
+## Phase 2.2 Public website
+
+The Public site is a local informational experience with statically rendered home and legal-draft routes. The legal pages remain development drafts, use no effective date and `noindex`, and must not overwrite the development-only consent/checklist records or be deployed as final policies. The current `treep-c0e36.web.app` URL is only the live-development canonical base; confirm a production domain before launch. No Hosting deployment is authorized by this implementation.

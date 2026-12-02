@@ -22,7 +22,7 @@ Gold is decorative/illustrative and is not used as low-contrast body text on whi
 
 ## Typography and layout
 
-Use rounded, highly legible sans-serif text with full English/Filipino glyph support. Android default family is Roboto/system; web uses a matching system sans stack unless an approved licensed brand font is supplied. Establish named display/title/body/label styles; use tabular numerals for fares and seats. Do not use decorative display type for prices or instructions.
+Use rounded, highly legible sans-serif text with full English/Filipino glyph support. Android default family is Roboto/system. Public web uses locally hosted Plus Jakarta Sans variable WOFF2 subsets under the SIL Open Font License; the font license notice is `apps/public-web/public/fonts/OFL-Plus-Jakarta-Sans.txt`. Establish named display/title/body/label styles; use tabular numerals for fares and seats. Do not use decorative display type for prices or instructions.
 
 Spacing scale: 4, 8, 12, 16, 24, 32, 48 dp (web uses corresponding responsive rem tokens). Corner radii: 8 for controls, 12 for inputs, 16 for cards, 24 for sheets/large surfaces. Standard controls and touch targets are at least 48 dp. Use restrained tonal elevation and consistent 1 dp dividers; no glassmorphism or heavy gradients.
 
@@ -39,3 +39,11 @@ Support light and dark theme with semantic surface/text/status tokens. Android m
 ## Ownership and approval
 
 Design tokens are proposed from owner-provided colors and visual description. Final color extraction, font licensing, icon artwork, and splash treatment need owner/design approval. Do not produce a replacement logo.
+
+## Public web tokens
+
+`apps/public-web/src/styles.css` defines semantic web tokens for Treep blue, deep blue, road gold, ink, muted text, cloud, surface, borders, status colors, font, container width, radii, shadows, and motion timing. Prefer these tokens over new one-off colors. A small set of tonal values is reserved for route illustration details and semantic contrast. The Public site imports the shared branding package, then applies these consumer-facing tokens without changing Android or Admin styling.
+
+Treep blue is the primary action color; golden yellow is a limited accent and is not used for small text on white. Body text and status labels meet contrast requirements tested with axe on the Public routes. The official logo source remains unchanged; header/footer WebP, favicon, touch icon, and social card are derived exports.
+
+The static Public pages use browser-native progressive enhancement: the HTML is complete before JavaScript, and below-the-fold home sections use `content-visibility` with reserved intrinsic sizes. Print styles reveal all sections and remove navigation-only controls. Keep visible content and anchor behavior intact when changing these optimizations.

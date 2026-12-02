@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Phase 2.2 Public website (local review)
+
+- Replaced the Public web placeholder with branded passenger and partner information, route-based hero art, planned feature explanations, approved partner pricing model, accessible FAQs, and pre-launch messaging.
+- Added responsive `/`, `/privacy-policy`, `/terms-of-service`, and 404 routes; mobile navigation, section tracking, FAQ accordion, legal table of contents, copyable section links, reading progress, back-to-top, print layout, reduced-motion behavior, route-specific metadata, and static prerendering.
+- Added separate substantive privacy and terms development drafts with an owner/counsel review checklist. No production policy activation, Firebase writes, booking features, forms, or Hosting deployment were added.
+- Added optimized WebP brand derivative, derived favicon/social assets, local Plus Jakarta Sans WOFF2 and OFL notice, Lucide React, Playwright and axe browser tests, review screenshots, and Public-only Hosting rewrites/CSP.
+- Verification: production and live-development Public builds passed; dev browser suite passed 15/15; Firebase Hosting Emulator browser suite passed 16/16; axe reported zero violations on all routes. Actual Lighthouse results and intentional development `noindex` are recorded in `PROGRESS.md`.
+
 ## 2026-12-02 — Phase 2.1 final live validation
 
 - Confirmed the owner-authorized existing account is the intended Super Admin target, but did not run the trusted bootstrap because device profile initialization and owner ADC setup were deferred. No role/claim/audit grant was written.

@@ -27,3 +27,28 @@ Confirm AeDev’s registered entity, tax registrations, invoicing/receipts, trea
 ## Launch approvals and evidence
 
 Before accepting production bookings: counsel signs off on entity/marketplace role, transportation verification checklist, privacy/DPIA and retention, terms/refund/complaint handling, payment/tax treatment, document security and breach process; provider confirms account/method eligibility; pilot operators submit valid documentation; support and emergency contacts are staffed; and owner gives explicit launch approval. Record approver, date, policy version and evidence links without copying sensitive identity documents into this checklist.
+
+## Phase 2.2 public legal drafts
+
+`apps/public-web/src/content/legalDocuments.ts` contains separate structured Privacy Policy and Terms of Service Draft 0.1 content. The documents are dated 3 December 2026 as drafts, have no effective date, state that they are not approved or in effect, and are served with `noindex`. The content references Philippine primary sources for RA 10173 and its IRR, NPC data-subject rights and complaints, RA 11967 and DTI's IRR, RA 7394 and RA 8792. The references guide owner/counsel review; they are not a legal opinion or a claim that Treep complies with every requirement. See the official [Data Privacy Act](https://privacy.gov.ph/data-privacy-act/), [NPC data-subject rights](https://privacy.gov.ph/data-subject-rights/), [NPC complaint process](https://privacy.gov.ph/filing-a-complaint/), [Internet Transactions Act](https://lawphil.net/statutes/repacts/ra2023/ra_11967_2023.html), [DTI IRR](https://ecommerce.dti.gov.ph/implementing-rules-and-regulations/), [Consumer Act](https://lawphil.net/statutes/repacts/ra1992/ra_7394_1992.html), and [Electronic Commerce Act](https://lawphil.net/statutes/repacts/ra2000/ra_8792_2000.html).
+
+### Legal review checklist before approval or publication
+
+- [ ] Identify the registered responsible legal entity, controller for each processing activity, principal address, DPO/privacy-request contact, support channel and complaint escalation contact.
+- [ ] Confirm Treep, each transportation partner, Firebase/Google and any future payment/communications vendor's controller, joint-controller or processor role and contract obligations.
+- [ ] Reconcile the text to a signed-off, versioned inventory of Android, Admin, Public, Functions, Firestore, Storage, Auth, App Check and provider data, logs, access, locations and disclosures.
+- [ ] Confirm lawful basis, purpose limitation, notices, consent design, children's/age eligibility and any required parental consent or age gating.
+- [ ] Approve identity-document categories per route/operator/driver/vehicle/service type with counsel and relevant authorities; synthetic development checklists are not final regulatory requirements.
+- [ ] Confirm cross-border data processing, subprocessors, transfer safeguards, registrations, privacy impact assessment, DPO requirements and breach notification obligations.
+- [ ] Set retention, archival, deletion and anonymization periods for accounts, identity documents, audit records, disputes, financial/tax records, logs, backups and deletion requests.
+- [ ] Define the request process and timelines for access, correction, objection, erasure/blocking, portability, complaints, account deactivation, Firebase Auth deletion and personal-data deletion.
+- [ ] Confirm the Transportation Act/consumer/e-commerce classification and Treep's role, partner role, service fulfillment responsibility and terms for each transaction.
+- [ ] Approve the booking-fee amount, display, collection and treatment; no percentage or amount is approved by these drafts.
+- [ ] Set cancellation, refund, rescheduling, no-show, failed-payment and complaint handling terms; no deadline, penalty or refund condition is approved by these drafts.
+- [ ] Confirm the payment provider, what payment data it receives, what Treep receives/stores, settlement arrangement, receipts, tax, chargebacks and provider disclosure.
+- [ ] Approve actual partner verification, insurance, safety, pickup/drop-off, support and incident-reporting standards without implying certification or guaranteed safety.
+- [ ] Add approved effective date, document version, approver, owner contact and publication record after legal review.
+- [ ] Review English and Filipino versions together and ensure Android consent records reference the approved matching version.
+- [ ] Confirm no synthetic Firebase policy/checklist document is overwritten or activated by publication; define the reviewed production policy synchronization procedure.
+
+Approved facts in the drafts are limited to implementation/business rules documented in this repository (for example, a request-only account-deletion workflow and the no-wallet/no-subscription model). Future trip, payment and location-processing descriptions are proposals. Entity/contact details, retention, age eligibility, legal roles and policy dates remain unresolved. Replace this checklist as each decision is approved and record the evidence; do not publish the draft as final text.

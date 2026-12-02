@@ -13,6 +13,9 @@ dist/
 .firebase/
 coverage/
 **/coverage/
+**/playwright-report/
+**/test-results/
+**/playwright/.cache/
 firebase/functions/lib/
 *.apk
 *.aab

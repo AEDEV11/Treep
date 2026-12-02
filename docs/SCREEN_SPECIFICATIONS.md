@@ -36,6 +36,14 @@ The existing Vite SPA now has email/password Firebase sign-in, auth/session load
 
 Admin views current emulator/configured data: status counts, bounded 20-row cursor pages, status/type/submission-date/name-prefix filters, selected request and applicant profile, requirements, onboarding details, document metadata, revision and event history. Private documents are fetched through authenticated Storage access; no public download URL is used. Selecting a new submitted case starts review assignment; an unassigned staff member cannot retrieve full detail. Request-more-info, approve and reject actions require a non-empty reason and confirmation; suspension is super-admin-only with a reason. Dashboard values are actual callable results, never fabricated production metrics.
 
-## Public web and excluded screens
+## Public website — Phase 2.2
 
-The Public Vite app is an environment-aware public shell connected to Firebase/emulators, not a Phase 2 authentication or trip-search product. No passenger trip search, trip detail, booking, payment, full fleet/vehicle, route or trip management, support, finance or wallet screen is implemented. These belong to later authorized phases.
+The Public Vite app provides informational routes `/`, `/privacy-policy`, and `/terms-of-service`, plus an accessible not-found page. It uses the official Treep mark, Plus Jakarta Sans, responsive desktop/mobile navigation, pre-launch passenger/partner content, concept-only route and app previews, the approved no-subscription/no-wallet/no-registration-or-listing-fee model, and an accessible FAQ. There is no public account form, waitlist, support contact form, app-store link, live trip route, booking, fare or availability claim.
+
+The two legal pages are long-form Draft 0.1 documents. Their status and missing effective date appear above the text. Desktop uses a sticky section table of contents; mobile uses a collapsible but fully readable table of contents. Copy-section links, reading progress, browser print styling, back-to-top and unique noindex route metadata are provided. The drafts are not approved, active consent documents, or synchronized to Android policy records.
+
+English is the published UI locale (`en`). Locale message types and structured legal content have an English catalog plus a Filipino (`fil`) translation slot that falls back to English; no Filipino switch or partial translation is displayed. Filipino localization remains pending complete human and legal review.
+
+Public static HTML is prerendered so title, description, document text and canonical metadata are present on direct requests. The informational routes do not initialize Firebase or App Check and make no backend requests. Firebase Hosting route rewrites and CSP are scoped to the Public target; only the local preview is part of Phase 2.2. The live site must not be updated until owner approval.
+
+Trip search, detail, reservation, payment, full fleet/vehicle, route or trip management, support operations, finance and wallet remain outside this phase. Planned features are named as planned and are not interactive product functionality.

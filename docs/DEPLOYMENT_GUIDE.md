@@ -1,5 +1,13 @@
 # Deployment guide
 
+## Phase 2.2 Public site local review
+
+The Public app builds static HTML for `/`, `/privacy-policy`, `/terms-of-service`, and a 404 page, with route-specific titles and descriptions. `npm run build:web:public` builds and prerenders the production-mode local artifact; `npm --workspace @treep/public-web run build:live-development` runs the existing live-development config guard and builds the same pages for the current dev environment. Neither command deploys. Start a local static preview with `npm --workspace @treep/public-web run preview -- --host 127.0.0.1` (Vite serves on port 4173 by default). For Firebase Hosting route/header validation, run `npm --workspace @treep/public-web run test:hosting`; it starts a local demo-project Hosting Emulator and tests the Public output on port 5005. Browser authoring checks run with `npm --workspace @treep/public-web run test:e2e`. Lighthouse results are local mobile-emulation measurements, not live traffic data.
+
+The Firebase Hosting `public` target serves the prerendered legal files through exact route rewrites and the static 404 page. Public CSP/security headers are scoped only to this target; Admin Hosting settings are unchanged. Draft legal pages are `noindex`, have no effective date, and must not be treated as production policies. The existing canonical base `https://treep-c0e36.web.app` is the live-development Public URL; no production domain has been approved. A `robots.txt` Allow directive lets crawlers read the `noindex` metadata. There is no sitemap until a production domain is confirmed.
+
+The redesign is local only and has not been uploaded to Firebase Hosting. After owner review and separate deployment approval, build the Public web app, inspect `apps/public-web/dist`, then deploy only `hosting:public` to the approved project. Do not deploy Admin Hosting, Functions, Firestore Rules, or Storage Rules for this website change. Legal text must be approved and production policy versions coordinated before publishing to a production domain.
+
 ## Environments
 
 Development and staging use independent Firebase project aliases, app configs, payment test keys, Maps keys, Storage documents, and test identities. Production config is protected and cannot be loaded by local debug variants. Keep the project ID/region and app ID visible in build metadata and admin environment banner.
