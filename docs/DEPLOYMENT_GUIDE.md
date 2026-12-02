@@ -39,6 +39,26 @@ firebase hosting:channel:delete phase-2-2-review-2026-12-03 --project treep-c0e3
 
 The channel also has the seven-day expiry above. For a future replacement of the live Public channel or a production launch, obtain separate explicit owner approval, build and inspect the Public artifact, obtain legal review/approval for policy text, and deploy only `hosting:public`. Do not activate these draft pages as production consent documents or deploy Admin/backend resources with the website change.
 
+## Phase 2.2 permanent development release
+
+After reviewing the preview, the owner authorized promotion of the exact verified version to the permanent development channel. The deployed command was:
+
+```sh
+firebase hosting:clone treep-c0e36@603c03c3a6ef18c2 treep-c0e36:live --project treep-c0e36
+```
+
+Firebase readback confirms Public site `treep-c0e36`, channel `live`, now references finalized version `603c03c3a6ef18c2` (22 files, 367,896 bytes). Live release record `1796249147773000` finalized at `2026-12-02T22:05:47.773Z` (2026-12-03 06:05:47 Asia/Manila). The permanent development URL is <https://treep-c0e36.web.app>. The temporary preview is unchanged and expires on 10 December 2026. Admin Hosting and Firebase backend resources were not part of the promotion.
+
+Previous live Public version captured before promotion: `b465da79a10db282`, release `1796221628493000`, finalized at `2026-12-02T14:27:08.288Z`. To roll back the live Public channel to that version:
+
+```sh
+firebase hosting:clone treep-c0e36@b465da79a10db282 treep-c0e36:live --project treep-c0e36
+```
+
+Post-promotion verification returned HTTP 200 for `/`, `/privacy-policy`, `/terms-of-service`, and `/account-deletion`, and HTTP 404 for an unknown route. The preview browser suite was rerun against the permanent URL and passed 20/20, including direct route refresh, mobile/desktop interactions, route metadata, legal draft/noindex labels, accessible controls and browser error checks. The permanent HTML pages retain `noindex, nofollow`. Firebase's `X-Robots-Tag: noindex` response header is injected for preview channels and is not present on the permanent live channel; the HTML metadata remains. CSP, HSTS, frame/content-type/referrer/permissions headers and branding assets were read back from each route. The operation cloned the finalized preview version; it did not rebuild or change the reviewed site assets.
+
+This live channel is the owner's development deployment only. Legal drafts remain unapproved and inactive as consent policies; no effective date was added. This is not a commercial production launch or legal approval. Phase 2.1 live validation and Phase 3 authorization remain outstanding.
+
 ## Environments
 
 Development and staging use independent Firebase project aliases, app configs, payment test keys, Maps keys, Storage documents, and test identities. Production config is protected and cannot be loaded by local debug variants. Keep the project ID/region and app ID visible in build metadata and admin environment banner.

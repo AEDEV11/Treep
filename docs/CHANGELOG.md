@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Phase 2.2 permanent development deployment
+
+- Promoted the exact reviewed Public Hosting version `603c03c3a6ef18c2` from the owner-approved preview channel to the `live` channel for development site `treep-c0e36`. Permanent development URL: `https://treep-c0e36.web.app`; live release `1796249147773000` finalized at `2026-12-02T22:05:47.773Z`.
+- Captured the previous live version `b465da79a10db282` before promotion and documented the version-clone rollback command. Firebase readback confirms the permanent Public channel now serves the reviewed 22-file version.
+- Post-deployment routes, metadata, legal draft/noindex labels, security headers and assets were verified. The permanent-URL Playwright suite passed **20/20**, including the 404 experience and accessibility scans. No Admin or backend Firebase resource was changed.
+- Phase 2.2 development website release is complete. Legal drafts remain unapproved, no consent policies were activated, and this is not a commercial launch. Phase 2.1 validation and Phase 3 authorization remain open.
+
 ## 2026-12-03 — Phase 2.2 Public development preview deployment
 
 - Deployed the existing built Public site only to Firebase Hosting preview channel `phase-2-2-review-2026-12-03` in project `treep-c0e36`, release `603c03c3a6ef18c2`. The review URL is `https://treep-c0e36--phase-2-2-review-2026-12-03-serf0som.web.app`; channel expiry is 10 December 2026. The live Public channel and separate Admin site were not changed.
