@@ -1,0 +1,10 @@
+{
+  "name": "@treep/branding",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./treep_logo.png": "./treep_logo.png",
+    "./tokens.css": "./tokens.css"
+  }
+}
