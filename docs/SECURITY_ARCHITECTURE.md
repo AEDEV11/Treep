@@ -16,7 +16,7 @@ Android clients use Firebase Auth, Firestore, Functions and Storage SDKs. Admin 
 
 ## Administrative bootstrap
 
-There is no public Admin registration, email-based auto-promotion, hardcoded password or production bootstrap. `scripts/emulator/bootstrap.mjs` refuses to run unless `GCLOUD_PROJECT=demo-treep` and Auth/Firestore emulator hosts are loopback addresses. It may seed local draft policies or grant a role to an existing emulator UID and writes an audit event. Production administrator setup requires a trusted, owner-authorized process that is not part of this repository workflow.
+There is no public Admin registration, email-based auto-promotion, hardcoded password or production bootstrap. `scripts/emulator/bootstrap.mjs` refuses to run unless `GCLOUD_PROJECT=demo-treep` and Auth/Firestore emulator hosts are loopback addresses. It may seed local draft policies or grant a role to an existing emulator UID and writes an audit event. For the existing owner-authorized live-development UID only, `scripts/live-development/bootstrap-admin.mjs` requires explicit project, UID, verified email, and owner authorization reference; it refuses emulator configuration or a mismatched/disabled account. If and only if that exact Auth account has no canonical profile, it seeds a minimal private active `users/{uid}` record without a `publicProfiles` record, consent, or Passenger/Partner enrollment. It merges only the platform role/version into current Auth claims, records a deterministic audit event, revokes refresh tokens, and verifies profile/claim consistency. It was applied on 2026-12-03 only to the previously owner-authorized live-development UID and passed an idempotent replay. This script does not provision production. All other role assignments remain through protected administrative functions after an active profile exists.
 
 ## Firestore and Storage
 
@@ -79,3 +79,20 @@ No bucket or Rules changes were applied. Before owner-approved UBLA/PAP hardenin
 Firebase app registration and App Check API readback matched the separate Admin/Public local configurations and restricted Enterprise site keys; both hosted pages loaded the script. Direct web App Check token acquisition and a protected callable using a web token remain unverified. Callable App Check enforcement remains enabled; Firestore/Storage App Check enforcement remains off pending metrics and owner approval. No live sign-in, SMS, profile, partner application, verification upload, Admin review, or signed-in cross-account test was run.
 
 The Billing Budgets API list request returned `PERMISSION_DENIED` because the API consumer error indicated that API was unused or disabled; no budget was read or changed. A billing administrator must enable `billingbudgets.googleapis.com` for the consumer project. Viewer role is sufficient for read-only inspection; Costs Manager is only needed for an owner-authorized write. Proposed PHP 500, PHP 1,000 and PHP 2,000 alerts are notifications, not spending caps. Zero minimum/two maximum Functions instances are retained and also do not cap total project spend.
+
+
+## Super Admin login blocker — 3 December 2026
+
+The initial Admin denial was produced after Google authentication when the ID token had no recognized `platformRole` and the intended account lacked a canonical active `users/{uid}` profile. The first browser attempt also silently selected a different Google account. The Admin UI now requests account selection, observes ID-token changes, forces a single role refresh on restored sessions, clears role-gated state on denial, and distinguishes authentication, unauthorized-domain, App Check and backend authorization errors. No server authorization guard or Security Rule was weakened.
+
+The owner reconfirmed the previously authorized Firebase Auth UID. The trusted bootstrap was applied to that existing enabled Google account in `treep-c0e36` using its exact verified email and authorization reference. It initialized only a minimal private active profile, merged the `SUPER_ADMIN` claim and matching role version, wrote the authoritative private profile role/version and an audit event, revoked refresh tokens, and verified Auth/Firestore/audit readback. A repeated apply was idempotent. No public profile, passenger/partner record or role was added to any other identity. The active Google account's email is intentionally not recorded in this document.
+
+Google is enabled and Firebase Auth readback authorizes both Admin hosts. The Firebase-hosted Admin domain passed live sign-in, dashboard/protected callable reads, session refresh, logout/relogin, and an unauthorized-account denial. Custom-domain Google authentication succeeds, but its reCAPTCHA Enterprise App Check token acquisition currently fails. The owner is adding `treep-admin.aesprt.com` to the existing restricted Super Admin key's allowed domains; keep the allowlist restrictive and retest before claiming two-domain acceptance. No App Check configuration was changed by this repository operation.
+
+Admin-only Hosting deployment: site `treep-c0e36-admin`, version `f43ef12088863eaa`, release `1796251639087000` (3 December 2026 Asia/Manila). Previous version `6d4f58ff87ecb5f0` / release `1796221628454000` is the rollback target. Roll back with:
+
+```sh
+firebase hosting:clone treep-c0e36-admin@6d4f58ff87ecb5f0 treep-c0e36-admin:live --project treep-c0e36
+```
+
+The trusted script requires the exact UID, exact expected Auth email for `--apply`, project `treep-c0e36`, and a recorded owner authorization reference; it refuses emulator variables and inactive accounts. Dry-run and apply usage are in `DEPLOYMENT_GUIDE.md`. No Auth provider/domain, reCAPTCHA key, App Check enforcement, IAM, Functions, Rules, Storage, or Public Hosting setting was changed. Phase 2.1 remains open for custom-domain App Check retest, Passenger/Partner and phone workflows, IAM/Storage review and remaining legal/retention gates. Phase 3 remains unstarted.

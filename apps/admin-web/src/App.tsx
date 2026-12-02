@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
+import { GoogleAuthProvider, onIdTokenChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User, type UserCredential } from "firebase/auth";
 import { getBytes, ref as storageRef } from "firebase/storage";
 import { httpsCallable } from "firebase/functions";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
@@ -67,6 +67,15 @@ const reviewRoles = new Set<PlatformRole>(["SUPER_ADMIN", "VERIFICATION_STAFF"])
 const statusOptions: Array<"ALL" | Status> = ["ALL", "SUBMITTED", "UNDER_REVIEW", "ADDITIONAL_INFORMATION_REQUIRED", "APPROVED", "REJECTED", "SUSPENDED"];
 const partnerTypes = ["ALL", "INDEPENDENT_DRIVER", "FLEET_OPERATOR"] as const;
 
+function noAdminAccessMessage(email?: string | null): string {
+  const identity = email ? " as " + email : "";
+  return "Google sign-in succeeded" + identity + ", but this account has not been granted Treep Admin access.";
+}
+
+function platformRoleFromClaim(value: unknown): PlatformRole | null {
+  return value === "SUPER_ADMIN" || value === "VERIFICATION_STAFF" || value === "SUPPORT_STAFF" ? value : null;
+}
+
 export default function App({ firebase, configError }: Props) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -92,33 +101,91 @@ export default function App({ firebase, configError }: Props) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [documentUrls, setDocumentUrls] = useState<Record<string, string>>({});
   const objectUrls = useRef<string[]>([]);
+  const authEventSequence = useRef(0);
+  const currentAuthUid = useRef<string | null>(null);
+  const refreshedRoleUid = useRef<string | null>(null);
+  const pendingSignOutMessage = useRef<string | null>(null);
 
   useEffect(() => {
     if (!firebase) {
       setAuthReady(true);
       return;
     }
-    return onAuthStateChanged(firebase.auth, async (nextUser) => {
-      setUser(nextUser);
-      setRole(null);
-      setAuthError(null);
-      if (nextUser) {
-        try {
-          const token = await nextUser.getIdTokenResult();
-          const candidate = token.claims.platformRole;
-          if (candidate === "SUPER_ADMIN" || candidate === "VERIFICATION_STAFF" || candidate === "SUPPORT_STAFF") {
-            setRole(candidate);
-          } else {
-            setAuthError("This account does not have Treep Admin access.");
-            await signOut(firebase.auth);
-          }
-        } catch {
-          setAuthError("Your Admin session could not be verified. Sign in again.");
-          await signOut(firebase.auth);
+    let active = true;
+    const unsubscribe = onIdTokenChanged(firebase.auth, (nextUser) => {
+      const sequence = ++authEventSequence.current;
+      const uid = nextUser?.uid ?? null;
+      const userChanged = currentAuthUid.current !== uid;
+      currentAuthUid.current = uid;
+      if (!nextUser) {
+        setUser(null);
+        setRole(null);
+        refreshedRoleUid.current = null;
+        if (pendingSignOutMessage.current) {
+          setAuthError(pendingSignOutMessage.current);
+          pendingSignOutMessage.current = null;
+        } else {
+          setAuthError(null);
         }
+        setAuthReady(true);
+        return;
       }
+
+      setUser(nextUser);
+      if (userChanged) {
+        setRole(null);
+        setAuthError(null);
+        setAuthReady(false);
+      }
+      void (async () => {
+        try {
+          let token = await nextUser.getIdTokenResult();
+          let candidate = platformRoleFromClaim(token.claims.platformRole);
+          if (!candidate && refreshedRoleUid.current !== nextUser.uid) {
+            refreshedRoleUid.current = nextUser.uid;
+            token = await nextUser.getIdTokenResult(true);
+            candidate = platformRoleFromClaim(token.claims.platformRole);
+          }
+          if (!active || sequence !== authEventSequence.current) return;
+          if (!candidate) {
+            setRole(null);
+            pendingSignOutMessage.current = noAdminAccessMessage(nextUser.email);
+            await signOut(firebase.auth);
+            return;
+          }
+          if (!reviewRoles.has(candidate)) {
+            setRole(null);
+            pendingSignOutMessage.current = "Your current role does not include verification review access.";
+            await signOut(firebase.auth);
+            return;
+          }
+          setRole(candidate);
+          setAuthError(null);
+        } catch (error) {
+          if (!active || sequence !== authEventSequence.current) return;
+          const code = typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+            ? error.code
+            : "";
+          if (code === "auth/user-token-expired" || code === "auth/invalid-user-token" || code === "auth/user-disabled") {
+            pendingSignOutMessage.current = messageFor(error);
+            await signOut(firebase.auth);
+            return;
+          }
+          setAuthError(messageFor(error));
+        } finally {
+          if (active && sequence === authEventSequence.current) setAuthReady(true);
+        }
+      })();
+    }, (error) => {
+      if (!active) return;
+      setAuthError(messageFor(error));
       setAuthReady(true);
     });
+    return () => {
+      active = false;
+      authEventSequence.current += 1;
+      unsubscribe();
+    };
   }, [firebase]);
 
   const call = useCallback(async <T,>(name: string, data: Record<string, unknown> = {}): Promise<T> => {
@@ -136,16 +203,24 @@ export default function App({ firebase, configError }: Props) {
     setBusy(true);
     setAuthError(null);
     try {
-      const credential = liveDevelopment
-        ? await signInWithPopup(firebase.auth, new GoogleAuthProvider())
-        : await signInWithEmailAndPassword(firebase.auth, email.trim(), password);
+      let credential: UserCredential;
+      if (liveDevelopment) {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        credential = await signInWithPopup(firebase.auth, provider);
+      } else {
+        credential = await signInWithEmailAndPassword(firebase.auth, email.trim(), password);
+      }
+      refreshedRoleUid.current = credential.user.uid;
       const token = await credential.user.getIdTokenResult(true);
-      const candidate = token.claims.platformRole;
-      if (candidate !== "SUPER_ADMIN" && candidate !== "VERIFICATION_STAFF" && candidate !== "SUPPORT_STAFF") {
+      const candidate = platformRoleFromClaim(token.claims.platformRole);
+      if (!candidate) {
+        pendingSignOutMessage.current = noAdminAccessMessage(credential.user.email);
         await signOut(firebase.auth);
-        throw new Error("This account does not have Treep Admin access.");
+        throw new Error(noAdminAccessMessage(credential.user.email));
       }
       if (!reviewRoles.has(candidate)) {
+        pendingSignOutMessage.current = "Your current role does not include verification review access.";
         await signOut(firebase.auth);
         throw new Error("Your current role does not include verification review access.");
       }
@@ -260,10 +335,12 @@ export default function App({ firebase, configError }: Props) {
 
   const signOutAdmin = async () => {
     if (firebase) await signOut(firebase.auth);
+    pendingSignOutMessage.current = null;
     setSelectedId(null);
     setDetail(null);
     setRows([]);
     setRole(null);
+    setAuthError(null);
   };
 
   const countCards = useMemo(() => [
@@ -406,10 +483,31 @@ export default function App({ firebase, configError }: Props) {
 }
 
 function messageFor(error: unknown): string {
-  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
-    const message = error.message.replace(/^Firebase: /, "");
-    return message.length <= 220 ? message : "The request could not be completed. Retry or sign in again.";
+  const code = typeof error === "object" && error !== null && "code" in error && typeof error.code === "string"
+    ? error.code
+    : "";
+  const message = typeof error === "object" && error !== null && "message" in error && typeof error.message === "string"
+    ? error.message.replace(/^Firebase: /, "")
+    : "";
+
+  if (code === "auth/unauthorized-domain") return "Google sign-in is not authorized for this website domain. Contact a Treep administrator.";
+  if (code === "auth/popup-blocked") return "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.";
+  if (code === "auth/popup-closed-by-user") return "Google sign-in was cancelled. Try again when you are ready.";
+  if (code === "auth/user-disabled") return "This Google account is disabled for Treep. Contact a Treep administrator.";
+  if (code === "auth/user-token-expired" || code === "auth/invalid-user-token") {
+    return "Your session was reset after an account-permission change. Sign in again to refresh your access.";
   }
+  if (code === "auth/network-request-failed") return "A network error interrupted sign-in. Check your connection and retry.";
+  if (code === "auth/too-many-requests") return "Sign-in is temporarily rate limited. Wait a moment and try again.";
+  if (/app.?check/i.test(code) || /app.?check/i.test(message)) {
+    return "Firebase App Check could not verify this request. Retry from an authorized Admin domain or contact a Treep administrator.";
+  }
+  if (code === "functions/unauthenticated" || code === "auth/id-token-expired") return "Your Admin session expired. Sign in again.";
+  if (code === "functions/permission-denied" || code === "permission-denied") {
+    return "The server denied this operation because the current account or role is not authorized.";
+  }
+  if (code === "functions/unavailable" || code === "unavailable") return "The Treep Admin service is temporarily unavailable. Retry shortly.";
+  if (message) return message.length <= 220 ? message : "The request could not be completed. Retry or sign in again.";
   return "The request could not be completed. Retry or sign in again.";
 }
 
