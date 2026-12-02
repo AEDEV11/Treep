@@ -10,6 +10,7 @@
     "export:legal-review": "node scripts/export-legal-review.mjs",
     "test:e2e": "playwright test",
     "test:hosting": "playwright test --config=playwright.hosting.config.ts",
+    "test:preview": "playwright test --config=playwright.preview.config.ts",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

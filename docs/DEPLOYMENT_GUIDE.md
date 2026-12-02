@@ -6,7 +6,38 @@ The Public app builds static HTML for `/`, `/privacy-policy`, `/terms-of-service
 
 The Firebase Hosting `public` target serves the prerendered legal files through exact route rewrites and the static 404 page. Public CSP/security headers are scoped only to this target; Admin Hosting settings are unchanged. Draft legal pages are `noindex`, have no effective date, and must not be treated as production policies. The Account Deletion page is informational only; it does not provide an external deletion request flow or meet Google Play account-deletion requirements by itself. The existing canonical base `https://treep-c0e36.web.app` is the live-development Public URL; no production domain has been approved. A `robots.txt` Allow directive lets crawlers read the `noindex` metadata. There is no sitemap until a production domain is confirmed.
 
-The redesign is local only and has not been uploaded to Firebase Hosting. After owner review and separate deployment approval, build the Public web app, inspect `apps/public-web/dist`, then deploy only `hosting:public` to the approved project. Do not deploy Admin Hosting, Functions, Firestore Rules, or Storage Rules for this website change. Legal text must be approved and production policy versions coordinated before publishing to a production domain.
+## Owner-approved Phase 2.2 development preview
+
+The completed Public build was deployed to project `treep-c0e36`, existing Public site/target `treep-c0e36` / `public`, using this command:
+
+```sh
+firebase hosting:channel:deploy phase-2-2-review-2026-12-03 --project treep-c0e36 --only public --expires 7d --no-authorized-domains
+```
+
+- Preview URL: <https://treep-c0e36--phase-2-2-review-2026-12-03-serf0som.web.app>
+- Channel: `phase-2-2-review-2026-12-03`
+- Release/version: `603c03c3a6ef18c2`
+- Deployed: 2026-12-03 02:51:26 Asia/Manila; channel expires 2026-12-10 02:51:20 Asia/Manila.
+- Site mapping: Public `treep-c0e36`; Admin remains the separate `treep-c0e36-admin` site. The existing live Public release (`treep-c0e36.web.app`, channel release timestamp 2026-12-02 22:27:08) was not replaced. `--no-authorized-domains` avoided Authentication authorized-domain synchronization.
+- Scope was limited to the Public Hosting preview. No Admin Hosting, Functions, Firestore Rules/indexes, Storage Rules, Authentication, or IAM resource was deployed or modified.
+
+Preview URLs are publicly accessible to anyone who knows the URL; Firebase Hosting preview channels do not provide URL-level access restriction. `noindex`/`nofollow` signals to crawlers but is not access control. The seven-day expiration limits preview duration, not who can access it. Do not place confidential material on this preview. The owner authorized its use for review while the legal pages retain conspicuous development-draft labels.
+
+The live preview test command is:
+
+```sh
+TREEP_PUBLIC_PREVIEW_URL=https://treep-c0e36--phase-2-2-review-2026-12-03-serf0som.web.app npm --workspace @treep/public-web run test:preview
+```
+
+At deployment, `build:live-development` (including `tsc --noEmit` and four-route prerender), preview Playwright, the local Firebase Hosting Emulator Playwright suite, response/security headers, hashed-asset caching, route metadata, and generated artifact credential scans all passed. The eight deployed screenshots are stored at `docs/screenshots/phase-2.2/development-preview/`; deployed mobile-emulation Lighthouse results are in `PROGRESS.md`.
+
+To remove the review preview without affecting the live site:
+
+```sh
+firebase hosting:channel:delete phase-2-2-review-2026-12-03 --project treep-c0e36 --site treep-c0e36
+```
+
+The channel also has the seven-day expiry above. For a future replacement of the live Public channel or a production launch, obtain separate explicit owner approval, build and inspect the Public artifact, obtain legal review/approval for policy text, and deploy only `hosting:public`. Do not activate these draft pages as production consent documents or deploy Admin/backend resources with the website change.
 
 ## Environments
 

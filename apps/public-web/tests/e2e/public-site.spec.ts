@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const routes = [
   { path: "/", heading: "Your next trip.Made simple.", title: "Treep — Your next trip, made simple" },
@@ -33,7 +35,7 @@ test.describe("public routes", () => {
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", route.title);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://treep-c0e36.web.app${route.path}`);
-      if (new URL(testInfo.project.use.baseURL as string).port === "5005") {
+      if (new URL(testInfo.project.use.baseURL as string).port !== "5174") {
         await expect(page.locator("#root")).toHaveAttribute("data-prerendered", "true");
       }
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
@@ -53,11 +55,11 @@ test.describe("public routes", () => {
 });
 
 test("built Hosting pages use lightweight enhancements without Firebase or React downloads", async ({ page }, testInfo) => {
-  test.skip(new URL(testInfo.project.use.baseURL as string).port !== "5005", "Only applies to prerendered Firebase Hosting output.");
+  test.skip(new URL(testInfo.project.use.baseURL as string).port === "5174", "Only applies to prerendered Firebase Hosting output.");
   for (const route of routes) {
     await page.goto(route.path);
     const loadedModules = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
-    expect(loadedModules.some((url) => /firebase|react-|App-[\w-]+\.js/i.test(url))).toBeFalsy();
+    expect(loadedModules.some((url) => /firebase|react-|App-[\w-]+\.js|client-[\w-]+\.js/i.test(url))).toBeFalsy();
   }
 });
 
@@ -196,7 +198,7 @@ test("back-to-top works and browser console stays clean on each public route", a
   for (const route of routes) {
     await page.goto(route.path);
     await expect(page.getByRole("main")).toBeVisible();
-    if (new URL(page.url()).port === "5005") {
+    if (new URL(page.url()).port !== "5174") {
       await expect(page.locator('#root[data-enhanced="true"]')).toBeAttached();
     }
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
@@ -209,9 +211,13 @@ test("back-to-top works and browser console stays clean on each public route", a
   expect(errors).toEqual([]);
 });
 
-test("captures desktop and mobile review screenshots", async ({ page }) => {
+test("captures desktop and mobile review screenshots", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
-  const screenshots = new URL("../../../../docs/screenshots/phase-2.2/", import.meta.url);
+  const isFirebasePreview = new URL(testInfo.project.use.baseURL as string).hostname !== "127.0.0.1";
+  const screenshots = new URL(isFirebasePreview
+    ? "../../../../docs/screenshots/phase-2.2/development-preview/"
+    : "../../../../docs/screenshots/phase-2.2/", import.meta.url);
+  await mkdir(fileURLToPath(screenshots), { recursive: true });
   for (const route of routes) {
     const slug = route.path === "/" ? "home" : route.path.slice(1);
     await page.setViewportSize({ width: 1440, height: 1000 });

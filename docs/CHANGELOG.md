@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Phase 2.2 Public development preview deployment
+
+- Deployed the existing built Public site only to Firebase Hosting preview channel `phase-2-2-review-2026-12-03` in project `treep-c0e36`, release `603c03c3a6ef18c2`. The review URL is `https://treep-c0e36--phase-2-2-review-2026-12-03-serf0som.web.app`; channel expiry is 10 December 2026. The live Public channel and separate Admin site were not changed.
+- Added an explicit Playwright preview configuration and `test:preview` command. It validates Firebase HTTPS preview origins and preserves distinct deployed-preview screenshots under `docs/screenshots/phase-2.2/development-preview/`.
+- Deployed route/browser checks passed **20/20**; the Hosting Emulator suite passed **20/20**; live-development TypeScript/build/prerender passed; four deployed Lighthouse runs returned performance 96–100, accessibility 100, best practices 100, and SEO 69 (intentional draft `noindex`). See `PROGRESS.md` for per-route vitals, security headers, cache behavior, access caveat and rollback command.
+- Firebase Hosting preview URLs are public to anyone who knows the URL; the preview is time-limited but not access-controlled. The legal documents remain development drafts and no production release or policy activation occurred.
+
 ## 2026-12-03 — Phase 2.2 final public website refinement
 
 - Added the responsive `/account-deletion` legal-layout route and Public Hosting rewrite, prerendered with its own noindex metadata. Linked it from the legal footer and Privacy Policy.
