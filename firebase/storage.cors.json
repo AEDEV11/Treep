@@ -1,0 +1,18 @@
+[
+  {
+    "origin": [
+      "https://treep-c0e36-admin.web.app"
+    ],
+    "method": [
+      "GET"
+    ],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Length",
+      "Content-Range",
+      "X-Goog-Generation",
+      "X-Goog-Hash"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

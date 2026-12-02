@@ -2,6 +2,10 @@
 
 All Phase 2 endpoints are Firebase Functions v2 callable functions in `asia-southeast1`. They require Firebase Auth unless explicitly restricted further; App Check is enforced outside emulators. Client code must use Firebase callable APIs and treat structured `HttpsError` codes as the contract. No request accepts a caller-supplied UID as the authenticated actor.
 
+## Live-development deployment
+
+On 2 December 2026, 26 callable functions were deployed to `treep-c0e36` in `asia-southeast1` on Node.js 22. They use `minInstances: 0` and `maxInstances: 2`. The scheduled expiry test callable is emulator-only and was not deployed. A 30-day cleanup policy was read back for the Functions Artifact Registry repository. Android debug App Check exchanges succeeded separately for Passenger and Partner. Live callable probes rejected missing and invalid App Check tokens; a valid token reached the handler's authentication check. No live user authentication or privileged Admin workflow was completed, and no Super Admin UID was assigned.
+
 | Callable | Authorization | Purpose and safety behavior |
 |---|---|---|
 | `ensureUserProfile` | Authenticated UID | Idempotently initialize/update own profile from Auth; server timestamps; never grants roles. |

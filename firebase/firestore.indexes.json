@@ -37,13 +37,6 @@
       "collectionGroup": "verificationRequests",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "applicantNameSearch", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "verificationRequests",
-      "queryScope": "COLLECTION",
-      "fields": [
         { "fieldPath": "status", "order": "ASCENDING" },
         { "fieldPath": "applicantNameSearch", "order": "ASCENDING" }
       ]

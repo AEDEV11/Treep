@@ -11,7 +11,7 @@
 | D-007 | Online collection is limited to the Treep booking fee; remaining fare is paid directly to operator/driver | Confirmed business model | No surcharge, wallet, split/payout, or manual-booking commission. |
 | D-008 | PayMongo v2 Hosted Checkout provisional; Xendit contingency | Proposed, provider approval pending | Confirm merchant model and current provider eligibility before live use. |
 | D-009 | Payment hold release waits for provider terminal state/reconciliation | Proposed operational rule | Do not release inventory while payment outcome is unresolved. |
-| D-010 | Singapore regional Firestore is proposed; no strict Philippines-only residency rule was selected | Region pending owner approval | No resource provisioning; region is a creation-time choice. |
+| D-010 | Singapore regional Firestore; no strict Philippines-only residency rule was selected | Confirmed for live development | Reused the owner-provisioned `treep-c0e36` Singapore database. Staging and production regions remain undecided. |
 | D-011 | English and Filipino localization | Confirmed owner preference | Legal and user-facing translations require review. |
 | D-012 | Cancellation schedule remains provisional | Confirmed provisional status | Counsel/owner approval required before production. |
 | D-013 | Proposed Firebase project IDs: treep-dev, treep-staging, treep-prod | Proposed | IDs must be checked and approved; no projects were created. |
@@ -20,7 +20,7 @@
 | D-016 | Local clients use `demo-treep` and Firebase emulators | Implemented | Emulator routing is dev-only; no silent prod/staging fallback. |
 | D-017 | Initial Firestore and Storage rules denied access; Phase 2 adds narrow authorization rules | Implemented | Every client write to protected identity/verification state remains callable-only. |
 | D-018 | Pin Gradle, Android, Kotlin, Node and npm versions/lockfiles | Implemented | Reproducible development and CI. |
-| D-019 | No Firebase project/resource creation or deployment without explicit owner approval | Active gate | Local emulator configuration is sufficient for this implementation. |
+| D-019 | No Firebase project/resource creation or deployment without explicit owner approval | Applied | Owner approved a limited live-development scope for existing project `treep-c0e36`; no staging/production provisioning, unreviewed Rules deployment, or unapproved privileged grant. |
 | D-020 | One Firebase UID is canonical; passenger and partner are capabilities, not separate accounts | Implemented | Signing into Partner does not grant partner or fleet authorization. |
 | D-021 | Platform roles use versioned Firebase custom claims plus current profile checks; operator scopes use server-managed Firestore membership | Implemented | Avoid stale-claim authorization and claims containing every fleet membership. |
 | D-022 | Profile/consent/verification/admin mutations are callable-backed; client rules deny direct writes | Implemented | Cloud Functions re-check identity, account status, ownership, role and state. |
@@ -28,17 +28,19 @@
 | D-024 | Administrator bootstrap is local-emulator-only and requires an existing UID; no public or email-based promotion | Implemented | Production administrator creation requires a trusted owner-authorized process. |
 | D-025 | Account deletion is a request workflow until retention/deletion policy is approved | Implemented, policy unresolved | Deactivation, Auth deletion, personal-data deletion/anonymization, and legal record retention are distinct actions. |
 | D-026 | Verification files remain private and are recorded `NOT_SCANNED` until an approved malware-scanning service exists | Implemented | Signature/size checks do not establish malware safety. |
+| D-027 | Cloud Functions runtime identity must be least-privilege | Open security gate | Live development currently uses the default Compute service account with project-level `roles/editor`; migrate and test a dedicated runtime identity before production or sensitive live identity data. |
 
 ## Open decisions and gates
 
-1. Owner approves project IDs, region, billing ownership and any cloud resource creation.
+1. Live-development project `treep-c0e36`, `asia-southeast1`, and current Blaze billing are approved and provisioned. Staging/production projects, regions and billing remain unprovisioned.
 2. Counsel/owner approves marketplace and operator authority, the legally applicable document checklist, consent text, privacy/retention schedule and deletion procedure.
-3. Firebase project owners configure Google OAuth, phone authentication, authorized app IDs, Play Integrity, web reCAPTCHA/App Check and approved public policy versions.
-4. Owner supplies production verification staff setup and authorization; no production admin bootstrap or deployment has occurred.
-5. Confirm merchant legal structure and obtain PayMongo/Xendit underwriting approval before any payment work.
-6. Confirm pilot province/routes/operators, support contacts, service targets, traffic assumptions and final translations.
-7. Confirm logo usage rights for any future app-store exports; the supplied repository logo remains unchanged.
+3. Firebase project owners configure/approve Google OAuth, phone authentication, authorized app IDs, Play Integrity, web reCAPTCHA/App Check and public policy versions for each environment. Live dev App Check is configured for callable Functions; Firestore/Storage enforcement awaits metrics review.
+4. Owner supplies the exact live-development administrator UID and separately approves its grant before trusted bootstrap. No Super Admin has been granted; no live identity data or policy documents have been seeded.
+5. Owner or a Billing Budgets viewer reviews current budget alerts; this account's Budgets API read returned `PERMISSION_DENIED`, and no budget threshold was changed.
+6. Confirm merchant legal structure and obtain PayMongo/Xendit underwriting approval before any payment work.
+7. Confirm pilot province/routes/operators, support contacts, service targets, traffic assumptions and final translations.
+8. Confirm logo usage rights for any future app-store exports; the supplied repository logo remains unchanged.
 
 ## Phase 2.1
 
-Phase 2.1 reuses `treep-c0e36` and its existing Singapore data resources. Development Android registration follows the Gradle dev IDs. Hosting targets are Admin and Public. Live deployment and privileged grants require recorded owner approval.
+Phase 2.1 reuses `treep-c0e36` and its existing Singapore data resources. Development Android and Admin/Public web registrations are in place; reviewed Rules/indexes, 26 callable Functions, and both Hosting sites are deployed. Privileged Admin bootstrap and signed-in verification testing remain blocked on the exact owner-authorized UID and approved synthetic policy settings.

@@ -2,6 +2,8 @@
 
 This is the implemented identity and verification schema. IDs are opaque unless the table says otherwise. Use server timestamps for authoritative events. Private client mutations go through callable Cloud Functions using Admin SDK; Firestore Rules deny all client writes. Collections not listed as implemented remain denied by the catch-all rule.
 
+The Phase 2 Rules and composite index manifest are deployed to the live-development Firestore database in `treep-c0e36`. No live user, operator, verification, consent, deletion-request, or policy documents were created during provisioning. User onboarding and verification remain blocked pending an owner-authorized administrator UID and approved synthetic policy/checklist settings.
+
 | Collection / ID | Purpose and principal fields | Relationships, access and queries | Retention |
 |---|---|---|---|
 | `users/{uid}` | Canonical profile keyed by Firebase Auth UID. `uid`, `displayName`, `email`, `emailVerified`, `phoneNumber`, `phoneVerified`, `providerIds`, `photoPath`, `accountStatus`, `preferredLanguage`, `profileCompleted`, accepted policy versions, versioned `platformRole`, notification preferences, `createdAt`, `updatedAt`, `lastLoginAt`. | UID is the person identity across Passenger/Partner. Owner can `get` own profile; no list or client write. Functions initialize/update. Role/status/verification protected. Do not use this as public directory. | Retention and erasure schedule pending counsel; preserve required audit evidence. |

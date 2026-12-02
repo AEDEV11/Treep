@@ -13,6 +13,17 @@
           "demo-treep-public"
         ]
       }
+    },
+    "treep-c0e36": {
+      "hosting": {
+        "admin": [
+          "treep-c0e36-admin"
+        ],
+        "public": [
+          "treep-c0e36"
+        ]
+      }
     }
-  }
+  },
+  "etags": {}
 }

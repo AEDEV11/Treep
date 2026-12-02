@@ -1,6 +1,17 @@
 # Changelog
 
-## 2026-12-02 — Phase 2.1 preparation
+## 2026-12-02 — Phase 2.1 live-development integration
+
+- Configured the ignored local Admin/Public live Firebase environment from their existing registrations and restored the tracked example to placeholders. Verified ignore rules and kept Android Firebase configuration and debug tokens out of Git.
+- Reused the existing Android and Web app registrations, added the required live development package configurations and debug fingerprints, registered separate Android debug App Check tokens, and authorized Admin/Public Hosting domains.
+- Deployed reviewed Firestore/Storage Rules and 13 composite indexes; removed one redundant single-field composite index from the manifest. Deployed 26 Node.js 22 callable Functions in Singapore and configured a 30-day artifact cleanup policy.
+- Mapped/deployed separate Admin and Public Hosting sites. Both TypeScript checks and live-development web builds passed; Android live-development apps assembled and launched. Firebase readback confirmed both Rules releases, all indexes, and artifact cleanup policy.
+- Verified Android App Check debug token exchange and callable rejection for missing/invalid tokens; valid tokens reached authentication guards. The hosted web apps load reCAPTCHA Enterprise scripts without console errors.
+- No live sign-in, real SMS, Super Admin grant, user profile, partner verification document or Admin review was performed. These remain pending owner-authorized Admin UID and policy settings; Phase 3 has not started.
+- The local Phase 2 integration runner now serializes Functions Emulator execution on port 9229. This avoids the callable deadline observed with the default parallel worker; the updated script passed the synthetic journey.
+- Added the Admin-origin GET CORS config for Firebase Storage. Cloud readback matches the local file; the XML API preflight returned no allow-origin header, while the Firebase Storage endpoint returned wildcard CORS, so effective origin restriction is unverified and Storage Rules remain the security boundary. Recorded the broad default Functions runtime IAM binding and the blocked Billing Budgets read as owner follow-ups.
+
+## 2026-12-02 — Phase 2.1 preparation (before deployment approval)
 
 Phase 2.1 adds explicit live dev selectors, app-specific configuration checks, App Check provider setup, Hosting targets and headers, bounded live callables, and a trusted Admin bootstrap. Cloud setup awaits owner approval.
 
@@ -12,7 +23,7 @@ Phase 2.1 adds explicit live dev selectors, app-specific configuration checks, A
 - Added authenticated, role-protected Admin verification queue and review screens; connected existing web applications to the local emulator environment and configured App Check architecture.
 - Added narrowly scoped Firestore and Storage rules, Firestore composite indexes, emulator-only administrator bootstrap, unit/rules/integration tests, and Phase 2 schema/security/testing documentation.
 - Verification: Passenger and Partner dev/staging/prod debug APK assembly passed; 11 Kotlin JVM, 2 Functions domain, 6 Rules, and 1 complete emulator integration test passed; Admin/Public web and Functions builds passed. Compose instrumentation source compilation passed, but device execution remains blocked by API 37 emulator segfault and API 35 pending snapshot timeout.
-- No Firebase project, production resource, deployment, real SMS or live Google OAuth test was created or used. Phase 3 has not started.
+- At the initial Phase 2 report, no Firebase project or production resource had been deployed. Phase 2.1 later performed the approved live-development work listed above; real SMS and live Google OAuth were still not used. Phase 3 has not started.
 
 ## 2026-12-02 — Phase 1 foundation
 

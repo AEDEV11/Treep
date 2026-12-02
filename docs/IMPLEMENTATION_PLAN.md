@@ -1,12 +1,13 @@
 # Implementation plan
 
-This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner conditionally approved Phase 1 and explicitly authorized Phase 2 on 2 December 2026. Phase 2 is implemented and awaiting review. **Do not start Phase 3 until the owner explicitly approves the Phase 2 report.** Production resource creation, paid billing, and deployment remain separate authorization gates.
+This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner approved Phase 2.1 live-development integration for the existing `treep-c0e36` project on 2 December 2026. Phase 2.1 is partially verified and awaits an owner-authorized Admin UID and signed-in integration testing. **Do not start Phase 3 until the owner explicitly approves it.** Staging/production deployment and privileged grants remain separate authorization gates.
 
 | Phase | Deliverable and exit condition | Status |
 |---|---|---|
 | 0 — Discovery and architecture | Requirements and unresolved business, legal, provider, region and cost questions documented. | Complete |
 | 1 — Foundation | Monorepo, two native apps, shared modules/design system, web apps, dev/staging configuration, emulators and CI foundation. | Conditionally approved; baseline `876f153` |
-| 2 — Identity and verification | Shared authentication, profile/consent, roles, onboarding, private uploads, Admin review, access rules and local emulator tests. | Implemented; service-level builds/tests pass; Android device UI execution and owner review pending |
+| 2 — Identity and verification | Shared authentication, profile/consent, roles, onboarding, private uploads, Admin review, access rules and local emulator tests. | Implemented and approved for Phase 2.1; live signed-in workflows remain pending |
+| 2.1 — Live Firebase integration | Existing project/app integration, reviewed live deployment, App Check, Hosting and synthetic live validation. | Partially complete; infrastructure deployed and read back, but no Admin UID or live signed-in workflow |
 | 3 — Partner operations | Vehicles, full fleet/driver management, routes, fare matrices, schedules, availability, manual bookings and trip publication. | Not started; owner approval required |
 | 4 — Passenger discovery | Search, filters, trip details, address selection, coverage, passenger details and checkout summary. | Not started |
 | 5 — Booking and payments | Transactional holds, hosted checkout, webhooks, reconciliation, expiry and refunds. | Not started; merchant approval required |
@@ -17,13 +18,13 @@ This plan follows the approved owner phase sequence. Phase 0 planning and the Ph
 
 ## Required working practice
 
-For each phase: inspect existing files; make focused compatible changes; add tests for changed behavior; run applicable builds and tests; update architecture/security/UX docs, decisions, changelog and progress; report actual local evidence and blockers. Do not rewrite completed modules or overwrite owner changes. Use synthetic emulator-only test data. Do not provision or deploy cloud resources without owner approval.
+For each phase: inspect existing files; make focused compatible changes; add tests for changed behavior; run applicable builds and tests; update architecture/security/UX docs, decisions, changelog and progress; report actual local evidence and blockers. Do not rewrite completed modules or overwrite owner changes. Use synthetic data only. Cloud provisioning/deployment requires explicit owner approval for the named environment and scope.
 
 ## Phase gates
 
 - [x] Phase 1 baseline implemented; conditionally approved by owner.
 - [x] Owner explicitly authorized Phase 2 — identity and verification.
-- [ ] Phase 2 local verification report reviewed and approved by owner.
+- [x] Phase 2 local verification report reviewed; owner authorized Phase 2.1 live integration.
 - [ ] Phase 3 authorization received. No Phase 3 work may begin before this approval.
 
 ## Cross-phase owner/legal gates
@@ -37,4 +38,4 @@ For each phase: inspect existing files; make focused compatible changes; add tes
 
 ## Phase 2.1
 
-Phase 2.1 is the live Firebase validation gate between Phase 2 and Phase 3. Complete registered-app configuration, approved deployment and synthetic live validation before requesting Phase 3 approval.
+Phase 2.1 has completed live-development Android/web registration, App Check setup, reviewed Rules/index deployment, 26 callable deployments, Hosting deployment, index readback and live callable App Check checks. Full signed-in validation remains blocked until the owner supplies the exact Admin UID and approves the grant, then approves/loads synthetic live policy/checklist documents. No real SMS, production deployment, or Phase 3 work has occurred.

@@ -36,4 +36,16 @@ Both mobile apps, Admin/Public web and Functions compile; required local Auth/Fi
 
 ## Phase 2.1
 
-Phase 2.1 passed six Rules tests and the full synthetic verification journey on `demo-treep` using a single Functions emulator worker. On an Android 17 USB device, six shared Compose tests and both unavailable-configuration app tests passed after the Espresso 3.7.0 and UI fixes. Live device authentication remains pending. Live validation requires approved rule and callable deployment, compatible app registrations, synthetic policy settings and credentials. Check Firebase Auth, App Check, profile and verification workflow, review, invitation handling, and cross-account denial in the configured environment.
+Phase 2.1 passed six Rules tests and the full synthetic verification journey on `demo-treep` using a single Functions emulator worker. On an Android 17 USB device, six shared Compose tests and both unavailable-configuration app tests passed after the Espresso 3.7.0 and UI fixes.
+
+Live-development verification on 2 December 2026:
+
+- Admin and Public TypeScript checks and `--mode live-development` builds passed; both sites are deployed and load their expected sign-in/landing shells with no browser console errors.
+- Passenger and Partner live-development APKs assembled and launched on the Android 17 USB device. Their separately registered App Check debug tokens exchanged successfully. Callable probes without a token and with an invalid token were rejected; a valid token reached the callable's authentication guard. This verifies the App Check gate, not a signed-in workflow.
+- Firebase readback confirmed deployed Firestore/Storage Rules match the local files and all 13 composite indexes are `READY`. `npm run test:rules` passed **6/6** locally. Functions domain tests passed **2/2**; the emulator integration journey passed **1/1**.
+- A valid web App Check token was not directly inspected. Both deployed sites loaded the registered reCAPTCHA Enterprise scripts without console errors. No Android Google sign-in, phone OTP, or real SMS was performed. Two Firebase fictional phone numbers are configured, but their NANP format does not pass the app's Philippine-only phone entry validation.
+- No live user profile, partner application, verification document, Admin review, invitation, or cross-account authorization workflow was exercised. These require a synthetic Auth identity, an owner-authorized Admin UID, and approved live policy/checklist documents. Do not grant an Admin role without the exact authorized UID.
+
+Firebase live authentication and the full Admin verification workflow remain pending those gates. No production or staging services were provisioned.
+
+The normal parallel Functions Emulator run timed out during the long integration scenario in this environment. The runner now uses `--inspect-functions=9229`, which serializes Functions execution; the serialized rerun passed 1/1. This changes local test scheduling only and does not alter deployed Functions.
