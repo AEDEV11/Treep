@@ -34,6 +34,22 @@ class FirebaseEnvironmentTest {
         assertFalse(environment.isConfigured)
     }
 
+    @Test
+    fun `live development is isolated from staging and production`() {
+        fun config(environment: TreepEnvironment) = FirebaseEnvironment(
+            environment = environment,
+            projectId = "treep-c0e36",
+            apiKey = "test-key",
+            applicationId = "1:123:android:test",
+            storageBucket = "treep-c0e36.firebasestorage.app",
+            useEmulators = false,
+        )
+
+        assertTrue(config(TreepEnvironment.DEVELOPMENT).isConfigured)
+        assertFalse(config(TreepEnvironment.STAGING).isConfigured)
+        assertFalse(config(TreepEnvironment.PRODUCTION).isConfigured)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `emulators reject real Firebase project IDs`() {
         FirebaseEnvironment(

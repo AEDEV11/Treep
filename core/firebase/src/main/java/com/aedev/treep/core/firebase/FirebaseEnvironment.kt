@@ -12,10 +12,17 @@ data class FirebaseEnvironment(
     val emulatorHost: String = "10.0.2.2",
 ) {
     val isConfigured: Boolean
-        get() = projectId.isNotBlank() &&
+        get() = projectMatchesEnvironment &&
+            projectId.isNotBlank() &&
             apiKey.isNotBlank() &&
             applicationId.isNotBlank() &&
             storageBucket.isNotBlank()
+
+    private val projectMatchesEnvironment: Boolean
+        get() = when (environment) {
+            TreepEnvironment.DEVELOPMENT -> projectId == if (useEmulators) "demo-treep" else "treep-c0e36"
+            else -> projectId != "treep-c0e36" && !projectId.startsWith("demo-")
+        }
 
     init {
         require(!useEmulators || environment == TreepEnvironment.DEVELOPMENT) {

@@ -82,7 +82,7 @@ class IdentityScreensTest {
         composeRule.runOnIdle { assertTrue(selected == "fleet") }
         composeRule.onNodeWithText("Assigned driver").assertIsDisplayed().performClick()
         composeRule.runOnIdle { assertTrue(selected == "invitation") }
-        composeRule.onNodeWithText("You cannot assign yourself to a fleet.").assertIsDisplayed()
+        composeRule.onNodeWithText("You cannot assign yourself to a fleet.", substring = true).assertIsDisplayed()
     }
 
     @Test

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02 — Phase 2.1 preparation
+
+Phase 2.1 adds explicit live dev selectors, app-specific configuration checks, App Check provider setup, Hosting targets and headers, bounded live callables, and a trusted Admin bootstrap. Cloud setup awaits owner approval.
+
 ## 2026-12-02 — Phase 2 identity and verification
 
 - Added shared Kotlin identity/authentication module for both Android apps: Credential Manager Google sign-in, Firebase phone OTP, account linking, profile/session state, consent, account settings and deletion requests.

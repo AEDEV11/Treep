@@ -22,8 +22,8 @@ const app = getApps()[0] ?? initializeApp();
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
-const isEmulator = process.env.FUNCTIONS_EMULATOR === "true" || process.env.FIREBASE_EMULATOR_HUB !== undefined;
-const callableOptions = { region: "asia-southeast1", enforceAppCheck: !isEmulator };
+const isEmulator = process.env.FUNCTIONS_EMULATOR === "true" && process.env.GCLOUD_PROJECT === "demo-treep";
+const callableOptions = { region: "asia-southeast1", enforceAppCheck: !isEmulator, minInstances: 0, maxInstances: 2 };
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024;
 const allowedDocumentTypes = new Set(["DRIVERS_LICENSE", "AUTHORITY_TO_OPERATE", "VEHICLE_REGISTRATION", "INSURANCE", "BUSINESS_REGISTRATION"]);
@@ -1325,8 +1325,7 @@ export const setProfilePhotoPath = onCall(callableOptions, async (request) => {
   return { photoPath: storagePath };
 });
 
-export const expireVerificationRequests = onCall(callableOptions, async (request) => {
-  if (!isEmulator) throw new HttpsError("permission-denied", "This maintenance action is not callable outside emulators.");
+export const expireVerificationRequests = isEmulator ? onCall(callableOptions, async (request) => {
   const role = await requirePlatformRole(request, ["SUPER_ADMIN"]);
   const cutoff = Timestamp.fromMillis(Date.now() - 365 * 24 * 60 * 60 * 1000);
   const snapshot = await db.collection("verificationRequests").where("status", "in", ["DRAFT", "SUBMITTED"]).where("updatedAt", "<=", cutoff).limit(100).get();
@@ -1350,4 +1349,4 @@ export const expireVerificationRequests = onCall(callableOptions, async (request
     count += 1;
   }
   return { expiredCount: count };
-});
+}) : undefined;

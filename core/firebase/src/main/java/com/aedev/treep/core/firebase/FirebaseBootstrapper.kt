@@ -13,6 +13,7 @@ import com.google.firebase.storage.FirebaseStorage
 
 class FirebaseBootstrapper(
     private val environment: FirebaseEnvironment,
+    private val useDevelopmentAppCheck: Boolean = false,
 ) {
     fun initialize(context: Context) {
         if (!environment.isConfigured) {
@@ -33,7 +34,13 @@ class FirebaseBootstrapper(
 
         if (!environment.useEmulators) {
             FirebaseAppCheck.getInstance(app)
-                .installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+                .installAppCheckProviderFactory(
+                    if (useDevelopmentAppCheck && environment.projectId == "treep-c0e36") {
+                        developmentAppCheckFactory()
+                    } else {
+                        PlayIntegrityAppCheckProviderFactory.getInstance()
+                    },
+                )
         }
 
         if (environment.useEmulators) {

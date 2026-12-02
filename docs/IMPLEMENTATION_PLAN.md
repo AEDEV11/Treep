@@ -34,3 +34,7 @@ For each phase: inspect existing files; make focused compatible changes; add tes
 - [ ] Owner supplies pilot geography, operators, support contact, final policy content and reviewed translations.
 - [ ] Payment provider confirms the Treep booking-fee collection model and enabled payment methods.
 - [ ] Supply traffic, booking and support assumptions for numerical cost forecasts.
+
+## Phase 2.1
+
+Phase 2.1 is the live Firebase validation gate between Phase 2 and Phase 3. Complete registered-app configuration, approved deployment and synthetic live validation before requesting Phase 3 approval.

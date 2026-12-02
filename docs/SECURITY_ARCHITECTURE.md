@@ -29,7 +29,7 @@ There is no public Admin registration, email-based auto-promotion, hardcoded pas
 
 ## App Check and environment separation
 
-Callable Functions enforce App Check outside emulators. Android installs Play Integrity outside emulator builds; web requires reCAPTCHA v3 site key and initializes App Check. Emulators bypass App Check only under Firebase emulator detection. Dev Android uses `demo-treep` and `10.0.2.2`; staging has no emulator fallback; production values are blank and the app returns a safe unavailable state. No live Firebase environment was configured or tested.
+Callable Functions enforce App Check outside emulators. Android installs Play Integrity outside emulator builds; web requires a reCAPTCHA Enterprise site key and initializes App Check. Emulators bypass App Check only under Firebase emulator detection. Dev Android defaults to `demo-treep` and `10.0.2.2`; staging has no emulator fallback; production values are blank and the app returns a safe unavailable state. No live Firebase environment was configured or tested.
 
 ## Abuse, audit and privacy
 
@@ -38,3 +38,7 @@ Functions use per-UID/per-operation rate buckets stored under hashed internal ID
 ## Decisions still required
 
 Owner/counsel must approve: applicable Philippine licensing document matrix by partner type/vehicle, privacy/legal texts and versioning, retention and deletion behavior, malware scanning, production App Check providers/IDs, staff authorization/on-call, region/project/billing, and production administrator provisioning. No production resource or legal policy is provisioned by this Phase 2 implementation.
+
+## Phase 2.1
+
+Live dev targets only `treep-c0e36`. Android debug attestation requires explicit opt-in and a registered token. Vite live builds require a separate app registration and Enterprise site key per app. Use the owner-approved trusted bootstrap in DEPLOYMENT_GUIDE.md. Client configuration contains public identifiers only.

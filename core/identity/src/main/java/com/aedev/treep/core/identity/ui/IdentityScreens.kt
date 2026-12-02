@@ -691,7 +691,9 @@ fun VerificationStatusScreen(
         }
         session.latestVerification?.additionalInformation?.let {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.identity_additional_information), style = MaterialTheme.typography.titleSmall)
+            if (status?.name != "ADDITIONAL_INFORMATION_REQUIRED") {
+                Text(stringResource(R.string.identity_additional_information), style = MaterialTheme.typography.titleSmall)
+            }
             Text(it)
         }
         Spacer(Modifier.height(20.dp))

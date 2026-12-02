@@ -33,3 +33,7 @@ Trip capacity races, payment reconciliation/webhook/refund cases, route coverage
 ## Exit criteria
 
 Both mobile apps, Admin/Public web and Functions compile; required local Auth/Firestore/Storage/Functions scenarios pass; rules deny unauthorized access; results and warnings are recorded; no unhandled critical defect remains. Production integration readiness additionally requires external provider/configuration/legal/security gates and separate owner authorization.
+
+## Phase 2.1
+
+Phase 2.1 passed six Rules tests and the full synthetic verification journey on `demo-treep` using a single Functions emulator worker. On an Android 17 USB device, six shared Compose tests and both unavailable-configuration app tests passed after the Espresso 3.7.0 and UI fixes. Live device authentication remains pending. Live validation requires approved rule and callable deployment, compatible app registrations, synthetic policy settings and credentials. Check Firebase Auth, App Check, profile and verification workflow, review, invitation handling, and cross-account denial in the configured environment.

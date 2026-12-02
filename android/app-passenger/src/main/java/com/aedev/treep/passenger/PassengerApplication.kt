@@ -49,5 +49,5 @@ object PassengerEnvironmentModule {
     @Provides
     @Singleton
     fun provideFirebaseBootstrapper(environment: FirebaseEnvironment): FirebaseBootstrapper =
-        FirebaseBootstrapper(environment)
+        FirebaseBootstrapper(environment, BuildConfig.DEBUG && BuildConfig.FIREBASE_DEBUG_APP_CHECK)
 }

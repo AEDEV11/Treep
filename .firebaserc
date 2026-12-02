@@ -1,8 +1,18 @@
 {
   "projects": {
-    "dev": "treep-dev",
-    "staging": "treep-staging",
-    "prod": "treep-prod",
+    "dev": "treep-c0e36",
     "demo": "demo-treep"
+  },
+  "targets": {
+    "demo-treep": {
+      "hosting": {
+        "admin": [
+          "demo-treep-admin"
+        ],
+        "public": [
+          "demo-treep-public"
+        ]
+      }
+    }
   }
 }

@@ -83,7 +83,8 @@ async function createAccount(label, { phoneNumber, emailVerified = true, display
 }
 
 async function call(name, data = {}) {
-  const callable = httpsCallable(functions, name);
+  // Allow for emulator cold starts on shared development hosts. The asserted server error codes stay unchanged.
+  const callable = httpsCallable(functions, name, { timeout: 180_000 });
   return (await callable(data)).data;
 }
 

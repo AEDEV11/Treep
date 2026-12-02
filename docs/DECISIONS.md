@@ -38,3 +38,7 @@
 5. Confirm merchant legal structure and obtain PayMongo/Xendit underwriting approval before any payment work.
 6. Confirm pilot province/routes/operators, support contacts, service targets, traffic assumptions and final translations.
 7. Confirm logo usage rights for any future app-store exports; the supplied repository logo remains unchanged.
+
+## Phase 2.1
+
+Phase 2.1 reuses `treep-c0e36` and its existing Singapore data resources. Development Android registration follows the Gradle dev IDs. Hosting targets are Admin and Public. Live deployment and privileged grants require recorded owner approval.

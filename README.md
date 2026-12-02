@@ -52,6 +52,6 @@ These commands use only synthetic identities/files and the `demo-treep` project 
 
 ## Environment and deployment safety
 
-Firebase project aliases in `.firebaserc` are proposed identifiers; no Firebase projects, app registrations, paid services, or production resources have been created. Do not deploy until project IDs, region, billing, app registrations, legal gates, and owner approvals recorded in `docs/DECISIONS.md` are resolved. There are no production credentials in this repository.
+Local emulators use `demo-treep`. The owner-provided `treep-c0e36` project is reserved for live development. Staging and production are unprovisioned. The live setup and approval plan is in [the deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
 Start with [docs/README.md](docs/README.md) for the planning packet and [docs/PROGRESS.md](docs/PROGRESS.md) for the current implementation status.

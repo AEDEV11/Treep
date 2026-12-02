@@ -1,6 +1,18 @@
 # Project progress
 
-**As of:** 2 December 2026. **Current phase:** Phase 2 — identity and verification. **Status:** Implemented; local service-level checks pass; Android UI runtime verification is blocked by the host emulator; owner review is pending. Phase 1 is conditionally approved; Phase 3 is not authorized and has not started.
+**As of:** 2 December 2026. **Current phase:** Phase 2.1 — live Firebase integration and validation. **Status:** Local preparation and verification; cloud configuration and deployment await approval. Phase 1 is conditionally approved; Phase 3 is not authorized and has not started.
+
+## Phase 2.1 — live Firebase preparation
+
+Read-only inspection confirmed Firebase CLI access to `treep-c0e36`, with Blaze billing, Google and phone Auth providers, a Singapore Firestore database and bucket, and the default Hosting site. Both existing Android registrations differ from the exact development Gradle IDs. Web registrations, development app attestation, test phone numbers, and the live deployment are pending. Current cloud Firestore and Storage Rules differ from the local Phase 2 releases.
+
+The Android and Vite live selectors, Hosting target configuration, Functions deployment limits, and trusted development Admin bootstrap are prepared locally. The owner decision covers registrations and external configuration, reviewed deployment, and the existing UID to authorize separately. No cloud mutation was performed. Details are in FIREBASE_SETUP.md and DEPLOYMENT_GUIDE.md.
+
+### Verification in Phase 2.1
+
+- Passenger and Partner dev debug APK assembly passed. Firebase environment unit tests passed 4/4. The Admin and Public web builds passed. The explicit live Admin build correctly stopped with a missing registration error.
+- Both local Hosting targets started and the Admin deep link passed the SPA rewrite smoke check. Functions compiled and domain tests passed 2/2. All six Firestore and Storage Rules tests passed. The first integration attempts encountered callable deadlines and a Functions worker startup deadline. The full synthetic verification journey passed with the emulator's single Functions worker (`--inspect-functions=9229`) and a longer discovery timeout. This is Emulator Suite evidence.
+- The new API 35 AVD reached ADB and then crashed with exit 139 before Android completed boot. No existing AVD or its data was deleted. Tests executed directly on a USB Android 17 phone. Initial execution found an outdated transitive Espresso dependency attempting a removed InputManager method. Espresso 3.7.0 is now explicit in the instrumentation dependencies. Both app-level configuration guard tests passed on the phone. The shared suite exposed an exact-text selector mismatch and duplicate verification status heading; both were corrected. The final shared suite passed 6/6, for eight passing device tests including the two app configuration guards.
 
 ## Baseline and environment
 
@@ -51,4 +63,4 @@ This verifies the callable workflows and Rules locally; it does not prove that e
 
 ## Next step
 
-Resolve the Android device-level test environment, then owner review and explicit approval of the Phase 2 completion report. Do not begin Phase 3 until that approval is given.
+Phase 2.1 awaits the owner’s development provisioning/deployment decision and confirmation of an existing Super Admin UID. Complete synthetic live authentication, verification and access-control checks after approved configuration. Production App Check, final legal consent, retention and verification documents remain separate decisions. Browser end-to-end automation and malware scanning remain open. Phase 3 requires explicit owner approval.

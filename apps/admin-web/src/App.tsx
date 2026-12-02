@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
 import { getBytes, ref as storageRef } from "firebase/storage";
 import { httpsCallable } from "firebase/functions";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
@@ -128,13 +128,17 @@ export default function App({ firebase, configError }: Props) {
     return result.data;
   }, [firebase, configError]);
 
-  const signIn = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const liveDevelopment = import.meta.env.MODE === "live-development";
+
+  const signIn = async (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
     if (!firebase) return;
     setBusy(true);
     setAuthError(null);
     try {
-      const credential = await signInWithEmailAndPassword(firebase.auth, email.trim(), password);
+      const credential = liveDevelopment
+        ? await signInWithPopup(firebase.auth, new GoogleAuthProvider())
+        : await signInWithEmailAndPassword(firebase.auth, email.trim(), password);
       const token = await credential.user.getIdTokenResult(true);
       const candidate = token.claims.platformRole;
       if (candidate !== "SUPER_ADMIN" && candidate !== "VERIFICATION_STAFF" && candidate !== "SUPPORT_STAFF") {
@@ -280,14 +284,20 @@ export default function App({ firebase, configError }: Props) {
           <p className="eyebrow">Treep platform</p>
           <h1 id="admin-title">Admin sign in</h1>
           <p>Sign in with an account that was granted verification staff or super admin access.</p>
-          <form onSubmit={signIn} className="admin-form">
-            <label>Email<input autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-            <label>Password<input autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-            {authError && <p className="inline-error" role="alert">{authError}</p>}
-            {!firebase && <p className="inline-error" role="alert">{configError ?? "Firebase is not configured for this environment."}</p>}
-            <button className="primary-button" type="submit" disabled={busy || !firebase}>{busy ? "Signing in…" : "Sign in"}</button>
-          </form>
-          <p className="quiet-note">Administrator registration is disabled. Local administrator bootstrap is emulator-only.</p>
+          {authError && <p className="inline-error" role="alert">{authError}</p>}
+          {!firebase && <p className="inline-error" role="alert">{configError ?? "Firebase is not configured for this environment."}</p>}
+          {liveDevelopment ? (
+            <button className="primary-button" type="button" onClick={() => void signIn()} disabled={busy || !firebase}>
+              {busy ? "Signing in…" : "Continue with Google"}
+            </button>
+          ) : (
+            <form onSubmit={signIn} className="admin-form">
+              <label>Email<input autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
+              <label>Password<input autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+              <button className="primary-button" type="submit" disabled={busy || !firebase}>{busy ? "Signing in…" : "Sign in"}</button>
+            </form>
+          )}
+          <p className="quiet-note">Administrator access is granted by a Treep administrator.</p>
         </section>
       </main>
     );
