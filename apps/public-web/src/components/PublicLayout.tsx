@@ -189,6 +189,7 @@ export function Footer() {
           <h2>{copy.footer.legalDrafts}</h2>
           <a href="/privacy-policy">{copy.footer.privacyPolicy} <span>{copy.footer.draft}</span></a>
           <a href="/terms-of-service">{copy.footer.termsOfService} <span>{copy.footer.draft}</span></a>
+          <a href="/account-deletion">{copy.footer.accountDeletion} <span>{copy.footer.draft}</span></a>
         </div>
         <div className="site-footer__group">
           <h2>{copy.footer.support}</h2>

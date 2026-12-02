@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/prerender-public.mjs production",
     "build:live-development": "tsc --noEmit && vite build --mode live-development && node scripts/prerender-public.mjs live-development",
+    "export:legal-review": "node scripts/export-legal-review.mjs",
     "test:e2e": "playwright test",
     "test:hosting": "playwright test --config=playwright.hosting.config.ts",
     "preview": "vite preview --host 127.0.0.1"

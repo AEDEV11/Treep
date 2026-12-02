@@ -32,6 +32,7 @@ export const englishPublicCopy = {
     frequentlyAskedQuestions: "Frequently asked questions",
     privacyPolicy: "Privacy Policy",
     termsOfService: "Terms of Service",
+    accountDeletion: "Account Deletion",
     draft: "Draft",
     copyright: "All rights reserved.",
     brandLine: "Designed around the journeys people make every day.",

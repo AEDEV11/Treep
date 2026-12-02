@@ -140,7 +140,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         <header className="legal-hero">
           <div className="container legal-hero__inner">
             <a className="legal-back-link" href="/"><ArrowLeft aria-hidden="true" /> {copy.backToTreep}</a>
-            <p className="eyebrow">{document.id === "treep-privacy" ? "YOUR INFORMATION" : "USING TREEP"}</p>
+            <p className="eyebrow">{document.id === "treep-privacy" ? "YOUR INFORMATION" : document.id === "treep-account-deletion" ? "YOUR ACCOUNT" : "USING TREEP"}</p>
             <h1>{document.title}</h1>
             <p className="legal-hero__description">{document.description}</p>
             <div className="legal-document-meta">
@@ -169,15 +169,17 @@ export function LegalPage({ document }: { document: LegalDocument }) {
                 </div>
               </section>
             ))}
-            <section className="legal-references" aria-labelledby="legal-references-title">
-              <h2 id="legal-references-title">{copy.references}</h2>
-              <p>{copy.referencesNotice}</p>
-              <ul>
-                {document.references.map((reference) => (
-                  <li key={reference.href}><a href={reference.href} target="_blank" rel="noreferrer noopener">{reference.label}</a></li>
-                ))}
-              </ul>
-            </section>
+            {document.references.length > 0 && (
+              <section className="legal-references" aria-labelledby="legal-references-title">
+                <h2 id="legal-references-title">{copy.references}</h2>
+                <p>{copy.referencesNotice}</p>
+                <ul>
+                  {document.references.map((reference) => (
+                    <li key={reference.href}><a href={reference.href} target="_blank" rel="noreferrer noopener">{reference.label}</a></li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </article>
         </div>
       </main>

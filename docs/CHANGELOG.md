@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Phase 2.2 final public website refinement
+
+- Added the responsive `/account-deletion` legal-layout route and Public Hosting rewrite, prerendered with its own noindex metadata. Linked it from the legal footer and Privacy Policy.
+- Added a complete development draft describing the actual in-app request checks and backend behavior, the absence of an external request channel/completion worker, possible deletion/retention categories, privacy rights, and owner/counsel release requirements.
+- Added Google Play's current official account-deletion references and documented both discoverable in-app and external request requirements; no compliance claim, production policy activation, Firebase modification, or Hosting deployment was made.
+- Added generated complete Markdown review copies for all three legal drafts, plus four-route accessibility, responsive, route/metadata, and internal-link browser coverage and final screenshots.
+- Verification: production and live-development TypeScript/build/prerender passed; dev E2E **19/20** (one Hosting-only skip); Hosting Emulator E2E **20/20**; axe reported zero WCAG 2.2 AA violations on four routes; all 28 route/viewport combinations and internal links passed. Four-route Lighthouse results and all eight reviewed screenshots are recorded in `PROGRESS.md` and `docs/screenshots/phase-2.2/`.
+
 ## 2026-12-03 — Phase 2.2 Public website (local review)
 
 - Replaced the Public web placeholder with branded passenger and partner information, route-based hero art, planned feature explanations, approved partner pricing model, accessible FAQs, and pre-launch messaging.

@@ -2379,6 +2379,7 @@ h3 {
 
 .legal-page--treep-privacy .legal-document > section { contain-intrinsic-size: auto 246px; }
 .legal-page--treep-terms .legal-document > section { contain-intrinsic-size: auto 194px; }
+.legal-page--treep-account-deletion .legal-document > section { contain-intrinsic-size: auto 290px; }
 
 .legal-section {
   scroll-margin-top: 105px;
@@ -2609,6 +2610,7 @@ h3 {
   .home-page > .closing-section { contain-intrinsic-size: auto 485px; }
   .legal-page--treep-privacy .legal-document > section { contain-intrinsic-size: auto 366px; }
   .legal-page--treep-terms .legal-document > section { contain-intrinsic-size: auto 300px; }
+  .legal-page--treep-account-deletion .legal-document > section { contain-intrinsic-size: auto 430px; }
 
   .container,
   .hero-bottom-band {

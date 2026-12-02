@@ -5,6 +5,7 @@ const routes = [
   { path: "/", heading: "Your next trip.Made simple.", title: "Treep — Your next trip, made simple" },
   { path: "/privacy-policy", heading: "Privacy Policy", title: "Privacy Policy — Treep Development Draft" },
   { path: "/terms-of-service", heading: "Terms of Service", title: "Terms of Service — Treep Development Draft" },
+  { path: "/account-deletion", heading: "Account Deletion", title: "Account Deletion — Treep Development Draft" },
 ];
 
 test.describe("public routes", () => {
@@ -27,6 +28,11 @@ test.describe("public routes", () => {
       await page.reload();
       await expect(page).toHaveTitle(route.title);
       await expect(page.locator("#main-content")).toBeVisible();
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description?.length, `missing route description for ${route.path}`).toBeGreaterThan(40);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", route.title);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description!);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://treep-c0e36.web.app${route.path}`);
       if (new URL(testInfo.project.use.baseURL as string).port === "5005") {
         await expect(page.locator("#root")).toHaveAttribute("data-prerendered", "true");
       }
@@ -41,15 +47,18 @@ test.describe("public routes", () => {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
       expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+      expect(await page.locator("body").innerText()).not.toMatch(/\p{Emoji_Presentation}/u);
     });
   }
 });
 
 test("built Hosting pages use lightweight enhancements without Firebase or React downloads", async ({ page }, testInfo) => {
   test.skip(new URL(testInfo.project.use.baseURL as string).port !== "5005", "Only applies to prerendered Firebase Hosting output.");
-  await page.goto("/");
-  const loadedModules = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
-  expect(loadedModules.some((url) => /firebase|react-|App-[\w-]+\.js/i.test(url))).toBeFalsy();
+  for (const route of routes) {
+    await page.goto(route.path);
+    const loadedModules = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
+    expect(loadedModules.some((url) => /firebase|react-|App-[\w-]+\.js/i.test(url))).toBeFalsy();
+  }
 });
 
 test("home navigation, sections, FAQ, and internal links work", async ({ page }) => {
@@ -71,8 +80,6 @@ test("home navigation, sections, FAQ, and internal links work", async ({ page })
     .filter((id) => id && !document.getElementById(id)));
   expect(broken).toEqual([]);
 
-  const emoji = await page.locator("body").innerText();
-  expect(emoji).not.toMatch(/\p{Emoji_Presentation}/u);
 });
 
 test("mobile menu is accessible and Escape restores focus", async ({ page }) => {
@@ -127,18 +134,55 @@ test("legal routes expose their links in the footer and unknown routes show not 
   await page.goto("/terms-of-service");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: /Privacy Policy/ })).toHaveAttribute("href", "/privacy-policy");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: /Terms of Service/ })).toHaveAttribute("href", "/terms-of-service");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /Account Deletion/ })).toHaveAttribute("href", "/account-deletion");
   await page.goto("/unavailable-page");
   await expect(page.getByRole("heading", { name: /We couldn’t find/ })).toBeVisible();
 });
 
 test("legal pages print without navigation chrome and keep policy text visible", async ({ page }) => {
-  await page.goto("/privacy-policy");
+  await page.goto("/account-deletion");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("main")).toBeVisible();
   await expect(page.locator(".site-header")).toBeHidden();
   await expect(page.locator(".legal-toc")).toBeHidden();
   await expect(page.locator(".legal-document")).toBeVisible();
   await expect(page.locator(".site-footer")).toBeHidden();
+});
+
+test("account deletion explains actual request limits and links to companion legal drafts", async ({ page }) => {
+  await page.goto("/account-deletion");
+  const document = page.getByRole("article", { name: "Account Deletion" });
+  await expect(document).toContainText("Treep Passenger and Treep Partner");
+  await expect(document).toContainText("does not immediately or automatically delete");
+  await expect(document).toContainText("There is currently no approved external deletion-request form");
+  await expect(document).toContainText("no deletion-review queue");
+  await expect(document.getByRole("link", { name: "Privacy Policy draft" }).first()).toHaveAttribute("href", "/privacy-policy");
+  await expect(document.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms-of-service");
+  await page.goto("/privacy-policy");
+  await expect(page.getByRole("article", { name: "Privacy Policy" }).getByRole("link", { name: "Account Deletion draft" })).toHaveAttribute("href", "/account-deletion");
+});
+
+test("public pages have valid local route and anchor links", async ({ page }) => {
+  test.setTimeout(90_000);
+  const routesAndAnchors = new Set(["/", "/privacy-policy", "/terms-of-service", "/account-deletion"]);
+  for (const route of routes) {
+    await page.goto(route.path);
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll((links) => links
+      .map((link) => (link as HTMLAnchorElement).getAttribute("href") ?? "")
+      .filter((href, index, all) => all.indexOf(href) === index));
+    for (const href of hrefs) {
+      const [path, anchor] = href.split("#", 2);
+      const normalizedPath = path || route.path;
+      expect(routesAndAnchors.has(normalizedPath), `unregistered internal route: ${href}`).toBeTruthy();
+        const targetUrl = new URL(`${normalizedPath}${anchor ? `#${anchor}` : ""}`, page.url()).toString();
+      await page.goto(targetUrl);
+      await expect(page.getByRole("main"), `unavailable internal route: ${normalizedPath}`).toBeVisible();
+      expect(new URL(page.url()).pathname, `wrong internal route: ${href}`).toBe(normalizedPath);
+        if (anchor) {
+          expect(await page.evaluate((id) => Boolean(document.getElementById(id)), decodeURIComponent(anchor)), `missing internal anchor: ${href}`).toBeTruthy();
+      }
+    }
+  }
 });
 
 test("back-to-top works and browser console stays clean on each public route", async ({ page }) => {

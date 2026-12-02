@@ -10,6 +10,7 @@ const routes = [
   { path: "/", output: "index.html" },
   { path: "/privacy-policy", output: "privacy-policy.html" },
   { path: "/terms-of-service", output: "terms-of-service.html" },
+  { path: "/account-deletion", output: "account-deletion.html" },
   { path: "/404", output: "404.html" },
 ];
 

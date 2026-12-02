@@ -33,6 +33,7 @@
 | D-029 | Use self-hosted Plus Jakarta Sans for the Public web brand | Implemented | Variable WOFF2 subsets and the OFL notice are committed with the site; the supplied official Treep logo remains the authoritative mark and is unchanged. The header uses a 144px WebP derivative for smaller transfers. |
 | D-030 | Publish Public web copy in English while reserving a Filipino locale catalog | Implemented; translation pending | Do not expose partially translated UI or legal text. Filipino copy falls back to English until a complete human-reviewed translation is approved. |
 | D-031 | Defer offscreen home sections with browser-native content visibility | Implemented locally | Reserve section sizes to avoid layout shifts, preserve direct anchor navigation, and restore all content for print. Measure on the mobile profile before tuning. |
+| D-032 | Publish Account Deletion as an informational development draft until external request and deletion completion exist | Implemented locally; Google Play release gate open | The app callable only creates an idempotent `REQUESTED` record. The public page accurately documents its limits; an external request route, deletion processing, approved contacts, and retention schedule remain required. Do not claim Google Play compliance. |
 
 ## Open decisions and gates
 
