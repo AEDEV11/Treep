@@ -1,11 +1,11 @@
 # Changelog
 
-## 2026-12-03 — Super Admin login blocker fix (custom-domain App Check retest pending)
+## 2026-12-03 — Super Admin login blocker fix (both Admin domains verified)
 
 - Confirmed the initial denial followed successful Google authentication but lacked an authorized `platformRole`/active canonical profile; the first browser attempt also selected an unintended Google account. Admin now selects an account explicitly, refreshes stale claims once, and reports auth, App Check, domain and backend errors distinctly.
 - Applied the previously authorized Super Admin grant only to the intended existing UID using the trusted idempotent bootstrap. Verified matching Auth custom claims and role version, active private `users/{uid}` profile, administrative audit record, refresh-token revocation and replay behavior. No additional identity received privileges.
-- Auth readback confirms Google provider and both Admin domains authorized. On `treep-c0e36-admin.web.app`, live sign-in, dashboard/protected reads, refresh, logout/relogin and unauthorized-account denial passed. On `treep-admin.aesprt.com`, authentication succeeds but reCAPTCHA App Check token acquisition fails; owner is adding the domain to the existing restricted Super Admin reCAPTCHA key. Retest remains pending.
-- Deployed only Admin Hosting: version `f43ef12088863eaa`, release `1796251639087000`; previous version `6d4f58ff87ecb5f0` is documented for rollback. No backend, Rules, IAM, Auth, App Check, or Public Hosting deployment/change was made.
+- Auth readback confirms Google provider and both Admin domains authorized. On `treep-c0e36-admin.web.app`, live sign-in, dashboard/protected reads, refresh, logout/relogin and unauthorized-account denial passed. The owner added `treep-admin.aesprt.com` to the existing restricted Super Admin reCAPTCHA key; sign-in, App Check-backed queue refresh, reload/session restoration, logout/relogin and protected reads then passed on the custom domain. No console warnings/errors were observed.
+- Deployed only Admin Hosting: version `f43ef12088863eaa`, release `1796251639087000`; previous version `6d4f58ff87ecb5f0` is documented for rollback. No backend, Rules, IAM, Auth, Functions, or Public Hosting resource changed. After deployment, the owner updated only the existing restricted reCAPTCHA allowed-domain list in console; no App Check enforcement or allow-all setting was changed.
 - Admin production/live builds passed; bootstrap helper tests 2/2, Functions domain tests 2/2, Firestore/Storage Rules tests 6/6. Vite chunk-size advisory and Rules Emulator Java deprecation warning remain non-blocking. Phase 2.1 and Phase 3 status are unchanged outside this Admin access fix; Phase 3 has not started.
 
 
