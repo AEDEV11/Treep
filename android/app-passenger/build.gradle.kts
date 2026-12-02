@@ -42,6 +42,11 @@ android {
                 "FIREBASE_STORAGE_BUCKET",
                 buildConfigString("demo-treep.appspot.com"),
             )
+            buildConfigField(
+                "String",
+                "FIREBASE_WEB_CLIENT_ID",
+                buildConfigString(firebaseProperty("treepFirebaseDevelopmentWebClientId")),
+            )
             buildConfigField("boolean", "FIREBASE_USE_EMULATORS", "true")
             buildConfigField(
                 "String",
@@ -73,6 +78,11 @@ android {
                 "FIREBASE_STORAGE_BUCKET",
                 buildConfigString(firebaseProperty("treepFirebaseStagingStorageBucket")),
             )
+            buildConfigField(
+                "String",
+                "FIREBASE_WEB_CLIENT_ID",
+                buildConfigString(firebaseProperty("treepFirebaseStagingWebClientId")),
+            )
             buildConfigField("boolean", "FIREBASE_USE_EMULATORS", "false")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", buildConfigString(""))
         }
@@ -99,6 +109,7 @@ android {
                 "FIREBASE_STORAGE_BUCKET",
                 buildConfigString(""),
             )
+            buildConfigField("String", "FIREBASE_WEB_CLIENT_ID", buildConfigString(""))
             buildConfigField("boolean", "FIREBASE_USE_EMULATORS", "false")
             buildConfigField("String", "FIREBASE_EMULATOR_HOST", buildConfigString(""))
         }
@@ -126,6 +137,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":core:firebase"))
+    implementation(project(":core:identity"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -133,8 +145,15 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

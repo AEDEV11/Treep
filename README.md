@@ -1,17 +1,17 @@
 # Treep
 
-Treep is a monorepo for the native Passenger and Partner Android apps, shared Kotlin libraries, and the Admin/Public React web apps. The current code is the Phase 1 foundation: branded entry shells, build and dependency configuration, Firebase environment bootstrap, navigation structure, and local emulator security checks.
+Treep is a monorepo for native Passenger and Partner Android apps, shared Kotlin libraries, and the Admin/Public React web apps. Phase 1 established the foundation; Phase 2 adds shared identity/authentication, partner verification and a protected Admin review workflow. Phase 3 remains unstarted and awaits explicit owner approval.
 
 ## Repository layout
 
 ```text
 android/                 Passenger and Partner Android applications
-core/                    Shared Kotlin environment, design, navigation, Firebase modules
-apps/admin-web/           React + TypeScript Admin web shell
+core/                    Shared Kotlin environment, design, navigation, Firebase and identity modules
+apps/admin-web/           React + TypeScript Admin verification dashboard
 apps/public-web/          React + TypeScript public web shell
 packages/branding/        Shared web brand tokens and supplied logo
 packages/firebase-web/    Shared web Firebase and emulator bootstrap
-firebase/                 Emulator rules, indexes, and Functions scaffold
+firebase/                 Emulator rules, Phase 2 indexes, and callable Functions
 config/firebase/          Environment setup notes and safe local example
 docs/                     Product, architecture, security, and delivery documents
 ```
@@ -25,9 +25,12 @@ Build both Android development apps and run shared unit tests:
 ```sh
 ./gradlew \
   :android:app-passenger:assembleDevDebug \
+  :android:app-passenger:assembleStagingDebug \
   :android:app-partner:assembleDevDebug \
+  :android:app-partner:assembleStagingDebug \
   :core:designsystem:testDebugUnitTest \
-  :core:firebase:testDebugUnitTest
+  :core:firebase:testDebugUnitTest \
+  :core:identity:testDebugUnitTest
 ```
 
 Build the two web shells:
@@ -37,14 +40,15 @@ npm ci
 npm run build:web
 ```
 
-Start the Firebase Emulator Suite and run the default-deny Firestore/Storage rules tests:
+Run the Firestore/Storage rules and Phase 2 emulator integration checks sequentially because they use the same local ports:
 
 ```sh
 npm ci --prefix firebase/functions
 npm run test:rules
+npm run test:phase2
 ```
 
-The emulator command uses only the `demo-treep` project ID and local ports. Android's `devDebug` flavor points at `10.0.2.2`; configure the LAN address in user-level Gradle properties to test with a physical device. Web environment setup and staging property names are documented in [config/firebase/README.md](config/firebase/README.md).
+These commands use only synthetic identities/files and the `demo-treep` project ID. Android's `devDebug` flavor points at `10.0.2.2`; configure the LAN address in user-level Gradle properties to test with a physical device. Web environment setup, protected staging properties and emulator-only admin bootstrap are documented in [config/firebase/README.md](config/firebase/README.md) and [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ## Environment and deployment safety
 

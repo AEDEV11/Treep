@@ -1,0 +1,182 @@
+package com.aedev.treep.core.identity.auth
+
+import android.app.Activity
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.FirebaseUser
+import dagger.hilt.android.scopes.ViewModelScoped
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+class FirebaseIdentityAuthRepository @Inject constructor(
+    private val auth: FirebaseAuth,
+) : IdentityAuthRepository {
+    private val resendTokens = ConcurrentHashMap<String, PhoneAuthProvider.ForceResendingToken>()
+
+    override fun observeSignedInUser(): Flow<com.aedev.treep.core.identity.model.SignedInUser?> = callbackFlow {
+        val listener = FirebaseAuth.IdTokenListener { firebaseAuth ->
+            trySend(firebaseAuth.currentUser?.toTreepUser())
+        }
+        auth.addIdTokenListener(listener)
+        awaitClose { auth.removeIdTokenListener(listener) }
+    }.distinctUntilChanged()
+
+    override suspend fun signInWithGoogleIdToken(idToken: String): com.aedev.treep.core.identity.model.SignedInUser =
+        safeAuth {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val currentUser = auth.currentUser
+            val result = if (currentUser == null) {
+                auth.signInWithCredential(credential).awaitValue()
+            } else {
+                currentUser.linkWithCredential(credential).awaitValue()
+            }
+            result.user?.toTreepUser() ?: auth.currentUser?.toTreepUser()
+            ?: error("Firebase returned no user after Google authentication.")
+        }
+
+    override suspend fun reauthenticateWithGoogleIdToken(idToken: String): com.aedev.treep.core.identity.model.SignedInUser =
+        safeAuth {
+            val currentUser = auth.currentUser ?: error("Sign in before reauthenticating.")
+            currentUser.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).awaitValue()
+            currentUser.toTreepUser()
+        }
+
+    override suspend fun requestPhoneCode(
+        activity: Activity,
+        e164PhoneNumber: String,
+        resendVerificationId: String?,
+        reauthenticate: Boolean,
+    ): PhoneVerificationStart = safeAuth {
+        val forceResendToken = resendVerificationId?.let { resendTokens[it] }
+        if (resendVerificationId != null && forceResendToken == null) {
+            throw IdentityOperationException(
+                IdentityErrorMapper.map(IllegalStateException("Verification session expired.")),
+            )
+        }
+
+        suspendCancellableCoroutine { continuation ->
+            val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+                override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                    val currentUser = auth.currentUser
+                    if (reauthenticate && currentUser == null) {
+                        if (continuation.isActive) {
+                            continuation.resumeWithException(IllegalStateException("Sign in before reauthenticating."))
+                        }
+                        return
+                    }
+                    val task = when {
+                        reauthenticate && currentUser != null -> currentUser.reauthenticate(credential)
+                        currentUser == null -> auth.signInWithCredential(credential)
+                        else -> currentUser.linkWithCredential(credential)
+                    }
+                    task.addOnCompleteListener { completed ->
+                        if (completed.isSuccessful) {
+                            resendVerificationId?.let(resendTokens::remove)
+                            if (continuation.isActive) continuation.resume(PhoneVerificationStart.AutomaticallyVerified)
+                        } else if (continuation.isActive) {
+                            continuation.resumeWithException(completed.exception ?: IllegalStateException("Phone verification failed."))
+                        }
+                    }
+                }
+
+                override fun onVerificationFailed(error: com.google.firebase.FirebaseException) {
+                    if (continuation.isActive) continuation.resumeWithException(error)
+                }
+
+                override fun onCodeSent(
+                    verificationId: String,
+                    token: PhoneAuthProvider.ForceResendingToken,
+                ) {
+                    resendTokens[verificationId] = token
+                    if (continuation.isActive) continuation.resume(PhoneVerificationStart.CodeSent(verificationId))
+                }
+            }
+
+            val optionsBuilder = PhoneAuthOptions.newBuilder(auth)
+                .setPhoneNumber(e164PhoneNumber)
+                .setTimeout(60L, TimeUnit.SECONDS)
+                .setActivity(activity)
+                .setCallbacks(callbacks)
+            if (forceResendToken != null) optionsBuilder.setForceResendingToken(forceResendToken)
+            PhoneAuthProvider.verifyPhoneNumber(optionsBuilder.build())
+        }
+    }
+
+    override suspend fun verifyPhoneCode(
+        verificationId: String,
+        smsCode: String,
+        linkToCurrentUser: Boolean,
+        reauthenticate: Boolean,
+    ): com.aedev.treep.core.identity.model.SignedInUser = safeAuth {
+        val credential = PhoneAuthProvider.getCredential(verificationId, smsCode)
+        val currentUser = auth.currentUser
+        if (reauthenticate) {
+            val user = currentUser ?: error("Sign in before reauthenticating.")
+            user.reauthenticate(credential).awaitValue()
+            resendTokens.remove(verificationId)
+            user.toTreepUser()
+        } else {
+            val result = if (linkToCurrentUser && currentUser != null) {
+                currentUser.linkWithCredential(credential).awaitValue()
+            } else {
+                auth.signInWithCredential(credential).awaitValue()
+            }
+            resendTokens.remove(verificationId)
+            result.user?.toTreepUser() ?: auth.currentUser?.toTreepUser()
+            ?: error("Firebase returned no user after phone authentication.")
+        }
+    }
+
+    override suspend fun signOut() {
+        auth.signOut()
+        resendTokens.clear()
+    }
+
+    private suspend fun <T> safeAuth(block: suspend () -> T): T = try {
+        block()
+    } catch (error: Throwable) {
+        if (error is CancellationException) throw error
+        if (error is IdentityOperationException) throw error
+        val mapped = IdentityErrorMapper.map(error)
+        if (error is FirebaseAuthUserCollisionException || error is FirebaseAuthInvalidCredentialsException) {
+            throw IdentityOperationException(mapped, error)
+        }
+        throw IdentityOperationException(mapped, error)
+    }
+}
+
+private fun FirebaseUser.toTreepUser() = com.aedev.treep.core.identity.model.SignedInUser(
+    uid = uid,
+    displayName = displayName,
+    email = email,
+    phoneNumber = phoneNumber,
+    emailVerified = isEmailVerified,
+    phoneVerified = phoneNumber != null,
+    photoUrl = photoUrl?.toString(),
+)
+
+private suspend fun <T> Task<T>.awaitValue(): T = suspendCancellableCoroutine { continuation ->
+    addOnCompleteListener { completed ->
+        if (!continuation.isActive) return@addOnCompleteListener
+        if (completed.isSuccessful) {
+            continuation.resume(completed.result)
+        } else {
+            continuation.resumeWithException(completed.exception ?: IllegalStateException("Firebase operation failed."))
+        }
+    }
+}

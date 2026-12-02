@@ -2,6 +2,68 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeUser() {
+      return signedIn() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.accountStatus == 'ACTIVE';
+    }
+
+    function ownedEditableRequest(uid, requestId) {
+      let verification = firestore.get(/databases/(default)/documents/verificationRequests/$(requestId)).data;
+      return activeUser()
+        && uid == request.auth.uid
+        && verification.applicantUid == request.auth.uid
+        && verification.status in ['DRAFT', 'ADDITIONAL_INFORMATION_REQUIRED'];
+    }
+
+    function canReadVerification(uid, requestId) {
+      let verification = firestore.get(/databases/(default)/documents/verificationRequests/$(requestId)).data;
+      let user = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      let token = request.auth.token;
+      return signedIn()
+        && user.accountStatus == 'ACTIVE'
+        && (
+          (uid == request.auth.uid && verification.applicantUid == request.auth.uid) ||
+          (
+            token.platformRole in ['SUPER_ADMIN', 'VERIFICATION_STAFF']
+            && token.roleVersion == user.platformRoleVersion
+            && user.platformRole == token.platformRole
+            && verification.assignedReviewerUid == request.auth.uid
+          )
+          || (
+            token.platformRole == 'SUPER_ADMIN'
+            && token.roleVersion == user.platformRoleVersion
+            && user.platformRole == 'SUPER_ADMIN'
+            && verification.status in ['SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFORMATION_REQUIRED', 'APPROVED', 'REJECTED', 'SUSPENDED', 'EXPIRED']
+          )
+        );
+    }
+
+    match /profilePhotos/{uid}/{fileId} {
+      allow read: if activeUser() && request.auth.uid == uid;
+      allow create: if activeUser()
+        && request.auth.uid == uid
+        && fileId.matches('^[A-Za-z0-9_-]{16,80}$')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)');
+      allow update, delete: if false;
+    }
+
+    match /verification/{uid}/{requestId}/{documentId}/{fileId} {
+      allow read: if fileId.matches('^[A-Za-z0-9_-]{16,80}$')
+        && canReadVerification(uid, requestId);
+      allow create: if fileId.matches('^[A-Za-z0-9_-]{16,80}$')
+        && documentId.matches('^[A-Za-z0-9_-]{16,80}$')
+        && ownedEditableRequest(uid, requestId)
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('(image/jpeg|image/png|application/pdf)');
+      allow update, delete: if false;
+    }
+
     match /{path=**} {
       allow read, write: if false;
     }

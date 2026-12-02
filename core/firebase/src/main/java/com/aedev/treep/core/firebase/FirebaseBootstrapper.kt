@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
@@ -28,6 +30,11 @@ class FirebaseBootstrapper(
         val app = FirebaseApp.getApps(context)
             .firstOrNull { it.name == FirebaseApp.DEFAULT_APP_NAME }
             ?: FirebaseApp.initializeApp(context, options)
+
+        if (!environment.useEmulators) {
+            FirebaseAppCheck.getInstance(app)
+                .installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+        }
 
         if (environment.useEmulators) {
             FirebaseAuth.getInstance(app).useEmulator(environment.emulatorHost, AUTH_PORT)

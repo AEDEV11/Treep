@@ -1,22 +1,29 @@
-# Role and permission matrix
+# Role and permission matrix — Phase 2
 
-Authentication establishes UID, not authorization. Roles and scopes are server-managed. A user may have multiple legitimate roles on one identity. Operator access is based on an active operatorMembers record. Assigned-driver access is limited to trips explicitly assigned to that driver. Platform staff roles use controlled claims/membership and stronger account protections; never trust a role or operator ID from a client request.
+Authentication establishes a Firebase UID, not authorization. A user may use Passenger capability and apply for Partner verification on the same UID. Partner sign-in alone grants no partner status. Platform roles are server-controlled custom claims with a version stored on the profile; operator roles/scopes are server-controlled Firestore memberships.
 
-| Capability | Passenger | Independent driver / fleet owner | Fleet member | Assigned driver | Verification staff | Support staff | Super admin |
+| Capability | Passenger / unverified user | Applicant | Approved independent driver / fleet owner | Invited assigned driver | Verification staff | Support staff | Super admin |
 |---|---|---|---|---|---|---|---|
-| Read public trip search/details | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Read own profile/bookings/notifications | Own only | Own only | Own only | Own only | Own only | Own only | Own only |
-| Create online booking/payment | Own authenticated booking | No | No | No | No | No | Support-assisted only by audited procedure |
-| Read operator records | No | Own operator | Member scopes | Assigned operational fields only | Assigned review data | Ticket-required minimum | Authorized all |
-| Manage routes/vehicles/trips | No | Own operator scope | Explicit manager scope | No | No | No | Authorized audited function |
-| Add/cancel manual booking | No | Own operator | Explicit booking scope | No | No | No | Exceptional audited support only |
-| Read trip manifest | Own booking subset | Own operator | Explicit operations scope | Assigned trip only | No | Ticket and minimum fields | Authorized audited all |
-| Change trip operation state | No | Own operator authorized transitions | Explicit scope | Assigned trip allowed transitions | No | No | Emergency audited override only |
-| Review verification documents | No | Own submission status only | Own operator status only | No | Assigned cases | No | Authorized all |
-| Configure commission/payment/refund | No | No | No | No | No | No | Explicit finance permission; audited |
-| Read/write support tickets | Own ticket | Own ticket | Own ticket | Own ticket | No | Assigned/queue scope | Authorized all |
-| Assign platform roles / edit audit log | No | No | No | No | No | No | Separate controlled super-admin function; audit remains append-only |
+| Public completed profile | Read | Read | Read | Read | Read | Read | Read |
+| Own `users/{uid}` profile | Read; update via callable | Same | Same | Same | Same | Same | Same |
+| Terms/privacy and notification preferences | Own callable workflows | Same | Same | Same | Same | Same | Same |
+| Publicly browse Passenger shell | Yes without sign-in | Yes | Yes | Yes | Yes | Yes | Yes |
+| Create/update partner application | No | Own draft/revision | Eligible resubmission only | No self-assignment | No | No | No by default |
+| Upload/read verification docs | No | Own; upload only editable request | Own submitted records | No | Assigned review only | No | Authorized all cases |
+| See review queue counts and paginated cases | No | No | No | No | Yes, minimal queue data | No | Yes |
+| Read full verification details and documents | Own status only | Own submission summary | Own status only | No | Assigned case only | No | Yes |
+| Start/review/approve/reject/request info | No | No self-approval | No | No | Assigned case; reason required for decision | No | All cases; reason required |
+| Suspend partner/operator | No | No | No | No | No | No | Yes, reason required |
+| Create/revoke platform roles | No | No | No | No | No | No | Another existing active user only; audited; cannot self-change |
+| Invite/revoke operator membership | No | No | Active owner only | No | No | No | No ordinary operation |
+| Accept assigned-driver invitation | No | No | No | Invitation to verified email/phone, unexpired and single-use | No | No | No |
+| Request account deletion | Recent-auth owner | Same | Same | Same | Same | Same | Same |
 
 ## Enforcement
 
-Firestore/Storage Rules deny by default and enforce ownership/membership for client reads. Rules do not grant access to financial fields or privileged mutations. Every Admin SDK function repeats authentication, authorization, input and state validation. Verification and support staff permissions are scoped by assigned case and field. An assigned driver is not automatically an operator finance user. Use audited Cloud Functions for role changes and sensitive overrides; privileged accounts must not self-register.
+- Firestore rules: users may only get their own profile; only completed `publicProfiles` are public; operator and verification reads are owner/membership/assigned-review scoped; all writes are denied; default deny covers unimplemented collections.
+- Storage rules: profile-photo read is owner-only; verification upload is owner-only during DRAFT or ADDITIONAL_INFORMATION_REQUIRED; read is applicant, assigned reviewer, or current-version super admin; update/delete are denied.
+- Callable Functions independently check auth, active account, required current custom role, current `roleVersion`, ownership, operator membership and allowed state transitions. Admin SDK bypasses rules, so these checks are required.
+- Platform roles: `SUPER_ADMIN`, `VERIFICATION_STAFF`, `SUPPORT_STAFF`. Only super admin can change platform roles or suspend an operator. Support staff does not have verification access.
+- Operator membership roles: `OPERATOR_OWNER`, `INDEPENDENT_DRIVER`, `ASSIGNED_DRIVER`. Invitations, not self-selection, are required for assigned drivers. Membership lists do not go in token claims.
+- Phase 2 grants no vehicle, route, trip, booking, payment, finance, support-ticket or manifest permissions. Phase 3/other collection access stays denied.

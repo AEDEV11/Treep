@@ -4,6 +4,7 @@ import android.app.Application
 import com.aedev.treep.core.common.TreepEnvironment
 import com.aedev.treep.core.firebase.FirebaseBootstrapper
 import com.aedev.treep.core.firebase.FirebaseEnvironment
+import com.aedev.treep.core.identity.session.IdentityAppMode
 import com.aedev.treep.passenger.BuildConfig
 import dagger.Module
 import dagger.Provides
@@ -12,6 +13,7 @@ import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.inject.Named
 
 @HiltAndroidApp
 class PassengerApplication : Application() {
@@ -27,6 +29,11 @@ class PassengerApplication : Application() {
 @Module
 @InstallIn(SingletonComponent::class)
 object PassengerEnvironmentModule {
+    @Provides
+    @Singleton
+    @Named("treep.identity.mode")
+    fun provideIdentityAppMode(): IdentityAppMode = IdentityAppMode.PASSENGER
+
     @Provides
     @Singleton
     fun provideFirebaseEnvironment(): FirebaseEnvironment = FirebaseEnvironment(

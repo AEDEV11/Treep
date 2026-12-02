@@ -1,29 +1,40 @@
-# Security architecture
+# Security architecture — Phase 2
 
-## Security boundaries
+## Trust boundaries
 
-Firebase Authentication identifies a user. Server-managed custom claims identify platform-level privileges only where needed; operatorMembers records represent tenant membership and granular scope. Requests cannot assign themselves roles, memberships, approval, payment state, or inventory. Admin SDK bypasses Firestore Rules, so each privileged function independently authenticates and authorizes.
+Firebase Auth supplies identity and verified contact factors. Firebase UID is the canonical person identifier shared by both Android apps. Authentication is separate from authorization: an authenticated user does not gain Partner, operator-member or Admin rights by choosing the Partner app or a partner account type.
 
-## Firestore
+Android clients use Firebase Auth, Firestore, Functions and Storage SDKs. Admin SDK callable Functions are the only writers for profile, consent, partner, verification and role data. Admin SDK bypasses Firebase Rules, so each function repeats authentication, active-account, ownership, role, membership, input and state validation. React Admin calls callable functions for protected queue/review data; the web UI is not an authorization boundary.
 
-Begin with deny-all rules. Permit only explicitly public, sanitized published trip projections. Passenger access is limited to their own bookings and related allowed status; operator members see only records for their organization and scope; drivers see only currently assigned trip operations data. Payment and refund detail, commission settings, financial ledger, audit log, verification decisions, authoritative inventory, and role assignments are server-only. Constrain query shapes so rules can prove allowed access; do not use collection-wide reads.
+## Identity and platform authorization
 
-## Storage
+- One UID supports multiple capabilities; linking Google/phone credentials is available where Firebase supports it. Credential conflicts map to recoverable linking errors.
+- `ensureUserProfile` initializes idempotently from Auth and server timestamps. It never promotes roles. Profile completion requires current policy acceptance.
+- Platform claims contain `platformRole` and `roleVersion`, not fleet memberships. The profile stores the same version/role. Functions compare token claims, current Auth custom claims and Firestore profile; role changes increment the version and revoke refresh tokens. Rules also compare claim version to the current profile.
+- Account status is read server-side before protected operations. A stale client claim alone cannot keep a suspended account authorized.
+- Operator-specific membership and scopes live in `operatorMembers`; an active owner creates invitations, and acceptance validates the invited verified contact, expiry and single use. Membership revocation updates the source record used for future privileged authorization.
 
-Verification documents use private paths scoped by request/subject, strict MIME/size validation, authenticated uploads to an untrusted/quarantine state, malware/content review as appropriate, and short-lived authorized reads. Only assigned verification staff and super admins can review. Public vehicle images are separate reviewed assets. Never make document buckets or paths public; avoid long-lived download URLs for identity files.
+## Administrative bootstrap
 
-## API and payment
+There is no public Admin registration, email-based auto-promotion, hardcoded password or production bootstrap. `scripts/emulator/bootstrap.mjs` refuses to run unless `GCLOUD_PROJECT=demo-treep` and Auth/Firestore emulator hosts are loopback addresses. It may seed local draft policies or grant a role to an existing emulator UID and writes an audit event. Production administrator setup requires a trusted, owner-authorized process that is not part of this repository workflow.
 
-Apply App Check to mobile and web, rate limit sensitive callable operations, validate typed inputs and amounts, use idempotency keys, structured errors and correlation IDs, and audit sensitive operations. Payment secrets/webhook secrets are in Secret Manager. Webhooks verify provider signatures on raw request bytes, verify merchant/environment/reference/amount/currency/status, deduplicate event IDs, persist event history, and reconcile by provider API. Client redirects do not prove payment. External calls stay outside Firestore transaction retry callbacks.
+## Firestore and Storage
 
-## Identity and operations
+- Rules deny all writes to product documents. Reads are limited by collection to own profile, completed public profile, own operator membership, own or assigned verification request, reviewer/auditor scopes, and current active status. Unknown collections are default-denied.
+- Public user profile is an allowlisted projection. Operator records containing onboarding data are private, including approved operators. Contact details, verification metadata and review reasons are not made public.
+- Storage uses generated object IDs under `verification/{uid}/{requestId}/{documentId}/{fileId}`. Rules cap files at 10 MiB, restrict declared type to JPEG/PNG/PDF, require an active owner and an editable application for create, deny overwrite/delete, and restrict reads to applicant/assigned reviewer/current super admin. Profile-photo access is private and owner-only.
+- Functions check Cloud Storage metadata and file signatures (PDF markers, JPEG markers or PNG signature) and size before registering a document. These are format checks, not full decoder/content sanitization. No malware scanner is implemented; `malwareScanStatus` remains `NOT_SCANNED`. Do not upload real identity documents to local fixtures or source control.
+- No public download URL is returned by application code. Admin downloads with authenticated Firebase Storage access. Do not call `getDownloadURL` for verification files or distribute token URLs.
+- Replacements use a new path and revision; old object cleanup/retention is not automated yet. The owner/counsel must set document retention and malware-scanning requirements before production.
 
-Use Play Integrity for production Android App Check; use appropriate reCAPTCHA/App Check provider for web. Restrict Google Maps keys by app ID/signing cert, allowed APIs, HTTP referrer and environment. Use least-privilege IAM, separate Firebase projects, protected CI secrets, key rotation, dependency updates, log redaction, and monitoring alerts. Do not log OTPs, payment secrets, government IDs, full addresses, or provider payloads containing unnecessary PII.
+## App Check and environment separation
 
-## Privacy and incident handling
+Callable Functions enforce App Check outside emulators. Android installs Play Integrity outside emulator builds; web requires reCAPTCHA v3 site key and initializes App Check. Emulators bypass App Check only under Firebase emulator detection. Dev Android uses `demo-treep` and `10.0.2.2`; staging has no emulator fallback; production values are blank and the app returns a safe unavailable state. No live Firebase environment was configured or tested.
 
-Collect minimum operational passenger data, use generic push payloads, define consent and deletion flows, retention and access reviews, incident owner, escalation contacts, and breach notification process with counsel. Do not implement continuous location tracking in the MVP. The legal/privacy duties and timelines must be confirmed from current Philippine law and NPC guidance before launch.
+## Abuse, audit and privacy
 
-## Required security verification
+Functions use per-UID/per-operation rate buckets stored under hashed internal IDs and idempotency keys for draft creation. Role changes, verification transitions, invitations, membership changes and deletion requests write audit/event records with server timestamps. Logs contain operation and opaque UID/target identifiers, not file bytes or document contents. Review reasons are persisted for audit and must not contain unnecessary sensitive details. Raw invitation tokens are returned only on creation; token hashes are used for acceptance.
 
-Firebase Emulator Suite tests must prove anonymous users cannot read private data; passengers cannot access another booking; operators cannot access another operator; drivers cannot access unassigned manifests or finance; clients cannot write payment, commission, refund completion, approval, role, inventory, or audit fields; and Storage rejects unauthorized/private-document access. Add abuse tests for replay, duplicate requests, enumeration, stale claims/memberships, oversized uploads, and webhook signature failures.
+## Decisions still required
+
+Owner/counsel must approve: applicable Philippine licensing document matrix by partner type/vehicle, privacy/legal texts and versioning, retention and deletion behavior, malware scanning, production App Check providers/IDs, staff authorization/on-call, region/project/billing, and production administrator provisioning. No production resource or legal policy is provisioned by this Phase 2 implementation.

@@ -1,35 +1,41 @@
-# Firebase setup
+# Firebase setup — local Phase 2
 
-## Environment plan
+## Environment status
 
-Create separate projects after owner approval. Proposed IDs are treep-dev, treep-staging, treep-prod; each must be checked for global uniqueness and correct owner/billing account. Register Passenger Android, Partner Android, Admin web, and Public web apps in each applicable environment. Production has no development/test users or permissive rules.
+The repository contains no registered Firebase project, production credentials or downloaded app configuration. `.firebaserc` aliases are proposals only (`treep-dev`, `treep-staging`, `treep-prod`); no project/resource was created. Emulator tests use the demo project ID `demo-treep`. Proposed region `asia-southeast1` has not been provisioned.
 
-Use Android product flavors/build variants with non-production application ID suffixes and environment-specific resources. Base production package IDs are com.aedev.treep and com.aedev.treep.partner. Separate web config per environment; no production config in local or preview builds.
+## Local emulator suite
 
-## Region and billing
+Use Node 22/npm 10+, Java 17, Android SDK/Gradle wrapper and Firebase CLI pinned in the repository lockfiles. `firebase.json` configures Auth `9099`, Firestore `8080`, Functions `5001`, Hosting `5000`, Storage `9199`, and Emulator UI `4000`. Android emulator clients use host `10.0.2.2`; web and Node tests use loopback. Functions region is `asia-southeast1`.
 
-Proposed Firestore region is asia-southeast1 (Singapore), with Functions/Storage co-located where the products support it. No strict Philippines-only residency requirement was stated. Obtain owner approval and legal/privacy review before creating the production database; Firestore region is a creation-time choice. Current official docs list Singapore and regional location/SLA/pricing tradeoffs: [Firestore locations](https://firebase.google.com/docs/firestore/locations).
+Copy `config/firebase/web.development.env.example` to `config/firebase/.env.development.local` for the web dev server. Its demo config uses local emulators. Both existing Admin/Public web clients connect Auth, Firestore, Functions and Storage; Admin verification data/actions go through callable Functions. If a non-emulator web environment is configured, a reCAPTCHA v3 App Check site key is required. Do not silently use demo project IDs outside emulator mode.
 
-Functions, scheduled work, Storage, payment, phone verification, and related Google Cloud use require Blaze/Google Cloud billing or have per-use charges. Do not describe the system as entirely free. Set budgets and alerts, check quotas and Maps billing, restrict service accounts, and verify storage bucket location/plan terms before uploading sensitive documents.
+For Android `devDebug`, emulator configuration is built in, with `treepFirebaseEmulatorHost` override in user `~/.gradle/gradle.properties` for physical devices. Cleartext HTTP is permitted only for dev debug variants. Staging values come from protected Gradle properties and connect to staging without emulator fallback. Production fields remain blank, and no emulator fallback is allowed; current production app initialization therefore returns a safe unavailable state.
 
-## Services and safeguards
+Emulator-only policy seed and administrator setup require a running local emulator suite:
 
-Enable Auth phone and Google providers only after consent/legal copy and abuse controls are reviewed. Enable Firestore, Functions v2, Storage, Hosting sites, FCM, App Check, Crashlytics, Analytics, Performance, Remote Config and Emulator Suite as the relevant phase reaches them. Use Play Integrity for production Android and suitable App Check protection for web. Keep development App Check debug tokens out of production.
+```sh
+GCLOUD_PROJECT=demo-treep FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node scripts/emulator/bootstrap.mjs seed
+GCLOUD_PROJECT=demo-treep FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node scripts/emulator/bootstrap.mjs admin <existing-emulator-uid> SUPER_ADMIN
+```
 
-Use Secret Manager for provider credentials and webhook secrets. Restrict Maps API keys independently by package/signing certificate/API and web origin/API. Never commit google-services files containing environment identifiers when they are intended to be generated/managed separately, service-account JSON, secret values, or live keys.
+The script checks the exact demo project and loopback emulator hosts; it cannot bootstrap a Firebase cloud project. There are no hardcoded passwords. Sign in again after role changes to refresh the token. The seed creates explicitly labeled local-draft terms and provisional test checklists, not approved legal policy.
 
-## Local environment
+Run emulator verification **sequentially** because suites use the same local ports and Storage emulator working directory:
 
-Document Java/Android Studio/SDK, Node and Firebase CLI versions in the implementation repository at Phase 1. Use Firebase Emulator Suite for Auth, Firestore, Functions, Storage, and Hosting where supported. Maintain seed fixtures clearly marked test-only and reset data between cases. Test rules against emulators before any deployment. Use explicit project aliases and deployment checks that refuse production when environment variables/branch approval do not match.
+```sh
+npm run test:rules
+npm run test:phase2
+```
 
-### Phase 1 implementation
+Do not run both commands concurrently. `npm run test:emulators` runs both node test files in one Emulator Suite instance.
 
-The repository provides `dev`, `staging`, and `prod` aliases in `.firebaserc`; these are proposed IDs only and do not create or register projects. Local emulators run under the separate `demo-treep` ID. `firebase.json` configures Auth (9099), Firestore (8080), Functions (5001), Hosting (5000), Storage (9199), and Emulator UI (4000). The baseline rules deny all Firestore and Storage reads/writes until reviewed rules and role tests are added in a later phase.
+## Google, phone and App Check configuration
 
-Passenger/Partner `devDebug` variants use a nonfunctional `demo-treep` Firebase configuration and connect to the Android Emulator host `10.0.2.2`. Their `devDebug`-only manifest permits local HTTP emulator traffic. Staging variants read app config from user/CI Gradle properties; if those values are incomplete, startup skips Firebase initialization. Production variant fields remain blank throughout Phase 1. No `google-services.json`, live Firebase configuration, or service-account file is committed. Setup instructions and property names are in `config/firebase/README.md`.
+Google sign-in uses Credential Manager and needs a registered Firebase Android app plus matching web client ID for live OAuth. Phone OTP uses Firebase Auth phone provider; emulator tests use the Auth emulator's generated verification code. Real SMS requires an approved Firebase project/provider, valid app identity, billing/quota and abuse configuration. Neither live Google OAuth nor SMS is verified here.
 
-Both Vite applications share the web development environment file under `config/firebase/`; Firebase initialization is loaded only when the full environment configuration is present. With emulators enabled, client bootstraps require a `demo-*` project ID and connect to local emulator ports. `npm run test:rules` starts the configured local suite and runs the deny-by-default tests.
+Outside emulators, Android installs Play Integrity App Check; web initializes reCAPTCHA v3 App Check; callable functions enforce App Check. Live provider keys, project IDs, app signatures/authorized domains and release credentials must be configured in owner-controlled protected environments. No Firebase Authentication provider or App Check service was provisioned here.
 
-## Resource creation checklist
+## Security and resource gates
 
-Before provisioning: confirm owner, project IDs, region, billing account, support email/domain, legal links, API owners, IAM roles, data retention, backup/restore needs, budgets, and production change approver. Phase 1 created local emulator configuration only; no Firebase or Google Cloud project/resource was provisioned.
+Firestore and Storage rules in the repository are Phase 2 scoped; unimplemented collections remain default-denied. Functions are not deployed. Staging/production must never point at `demo-*`; missing values must fail safely. Before provisioning, owner must approve globally unique IDs, region, billing account, IAM, app registrations, legal texts, retention/deletion schedule, App Check providers, budgets, backups and production administrator procedure. No production credentials, identity documents or emulator data belong in source control.

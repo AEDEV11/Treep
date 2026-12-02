@@ -1,43 +1,26 @@
-# Firestore index plan
+# Firestore indexes — Phase 2
 
-Indexes support bounded, paginated queries only. Use explicit query cursors, stable tie-breaker document IDs, and limits. Build indexes from query fixtures in the Emulator Suite and retain the generated index manifest in firebase/firestore.indexes.json when implementation begins. This planning document is the query inventory; it is not an index manifest.
+`firebase/firestore.indexes.json` is the implemented index manifest for current Phase 2 callable queries. Local emulator tests use the Firestore emulator; no cloud index was deployed. The manifest is authoritative for fields/directions. All list APIs are capped and cursor-paginated.
 
-## Trip search projections
+## Implemented query families
 
-Search on tripSearchIndex by pairId equality, PUBLISHED/bookable status equality, and departureAt time range. Index each supported order mode with pairId and status first and a stable final tripId/document ID:
+| Collection | Query | Manifest support |
+|---|---|---|
+| `verificationRequests` | Applicant's recent/current requests ordered by update time | `applicantUid ASC, updatedAt DESC` |
+| `verificationRequests` | Admin queue by status and submitted date; by partner type/date; combined status/type/date | Separate composites for each pair and status+type+submittedAt |
+| `verificationRequests` | Prefix search on normalized `applicantNameSearch`, optionally combined with status/type | Single field and status/type composites with normalized search field |
+| `verificationRequests` | Expiry maintenance by status and update time | `status ASC, updatedAt ASC` |
+| `verificationDocuments` | Submission completeness and document replacement within a request/revision/category/status | Request/revision/status and request/revision/category/status composites |
+| `verificationDocuments` | Documents by request ordered by creation time | `requestId ASC, createdAt ASC` |
+| `verificationEvents` | Request history newest first | `requestId ASC, createdAt DESC` |
+| `operatorMembers` | Current memberships for a UID | `uid ASC, status ASC` |
 
-- Departure: pairId ASC, status ASC, departureAt ASC.
-- Fare: pairId ASC, status ASC, baseFareMinor ASC, departureAt ASC.
-- Availability: pairId ASC, status ASC, availableSeats DESC, departureAt ASC.
-- Rating: pairId ASC, status ASC, ratingAverage DESC, departureAt ASC; only actual moderated reviews contribute.
-- Date/time filter plus seats: pairId ASC, status ASC, departureAt ASC, availableSeats ASC where the query engine requires a composite index. Re-check Firestore’s inequality/order constraints when this query is implemented.
+The Admin queue supports status, partner type, submitted date range and normalized name-prefix search, 20 rows per page, stable cursor continuation. Firestore may request an additional composite after a concrete query combination; add only the index required by that query and test it locally. No index is required by the dashboard counts because it uses bounded aggregate queries by status.
 
-Availability is a projection and can lag. Search results are advisory; createBookingHold revalidates live trip capacity and eligibility transactionally. Filters on service flags should be represented as bounded discrete query modes or applied within a capped page. Do not build arbitrary unbounded filter combinations.
+## Future queries
 
-## Partner and operations
+The original trip search, vehicles, drivers, routes, trips, bookings, payments, support, reviews, notifications and audit reporting index proposals are not indexes for Phase 2. Add them with the corresponding approved phase and bounded query implementation. Do not treat this file as evidence that those collections or workflows exist.
 
-- trips: operatorId ASC, departureAt ASC, status ASC.
-- trips: driverId ASC, departureAt ASC, status ASC for assigned-driver schedule checks.
-- trips: vehicleId ASC, departureAt ASC, status ASC for overlap checks.
-- bookings: passengerId ASC, departureAt ASC, bookingStatus ASC.
-- bookings: operatorId ASC, departureAt ASC, bookingStatus ASC.
-- bookings: tripId ASC, createdAt ASC, bookingStatus ASC for manifest ordering.
-- bookings: driverId/assignedTrip scope only if denormalized for authorized manifests; otherwise derive through assigned trip IDs.
-- seatHolds: tripId ASC, holdStatus ASC, expiresAt ASC for expiry/reconciliation workers.
+## Operations
 
-## Payment, review and admin
-
-- payments: paymentStatus ASC, updatedAt ASC.
-- refunds: refundStatus ASC, updatedAt ASC; bookingId ASC, createdAt DESC.
-- paymentEvents: processedStatus ASC, receivedAt ASC.
-- verificationRequests: status ASC, submittedAt ASC; assignedReviewerId ASC, status ASC, submittedAt ASC.
-- supportTickets: status ASC, priority DESC, updatedAt ASC; assignedStaffId ASC, status ASC, updatedAt ASC; requesterUid ASC, createdAt DESC.
-- notifications: recipientUid ASC, createdAt DESC; recipientUid ASC, isRead ASC, createdAt DESC.
-- reviews: operatorId ASC, moderationStatus ASC, createdAt DESC.
-- commissionRules: active ASC, effectiveFrom ASC, priority DESC.
-- auditLogs: targetType ASC, targetId ASC, eventAt DESC; actorUid ASC, eventAt DESC.
-- dailyMetrics uses date document IDs and does not need collection scans.
-
-## Query controls
-
-Use composite indexes only for observed product queries. Exempt large maps, descriptions, private documents, event payload digests, and fields never queried from automatic indexing when safe. Review index storage and write amplification in cost analysis. Every new query must document security-rule compatibility and a bounded page size. Do not read an entire collection to compute a dashboard or route match.
+Index storage and write amplification must be included in production cost review. No production project, deployed index, index build, or cloud resource was created. Review Firestore's required index error for any newly added query and commit the manifest change with emulator tests.

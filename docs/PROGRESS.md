@@ -1,39 +1,54 @@
 # Project progress
 
-**As of:** 2 December 2026. **Current phase:** Phase 1 — foundation. **Implementation status:** complete and verified; awaiting owner review. Phase 2 has not started and requires approval of this Phase 1 review.
+**As of:** 2 December 2026. **Current phase:** Phase 2 — identity and verification. **Status:** Implemented; local service-level checks pass; Android UI runtime verification is blocked by the host emulator; owner review is pending. Phase 1 is conditionally approved; Phase 3 is not authorized and has not started.
 
-## Phase 1 delivered
+## Baseline and environment
 
-- Established the Gradle and npm monorepo with pinned Gradle wrapper, Android/Kotlin plugins, version catalog, npm lockfiles, shared TypeScript packages, and CI.
-- Added separate native Passenger and Partner Android applications, each with dev, staging, and production flavors, plus shared Kotlin common, design system, navigation, and Firebase modules.
-- Added shared Compose design tokens and components and used the supplied Treep logo from assets/branding/treep_logo.png unchanged in Android and web branding assets.
-- Added React, TypeScript, and Vite Admin and Public web shells with shared branding and lazy Firebase initialization.
-- Added environment-specific Firebase bootstrap and configuration patterns. Dev builds use the demo project and local emulators; staging values come from local/CI properties; production configuration is intentionally blank. Emulator HTTP permission is limited to Android dev debug builds.
-- Added Firebase Emulator Suite configuration for Auth, Firestore, Functions, Hosting, Storage, and Emulator UI, with default-deny Firestore and Storage rules.
-- Added Hilt dependency injection, app-specific Compose navigation hosts, and local run/build instructions.
-- Updated the project overview, architecture and implementation documentation, testing strategy, Firebase setup, deployment guidance, decisions, changelog, and this progress record.
+- Phase 1 baseline commit: `876f153 chore: establish phase 1 foundation baseline`.
+- Local Git was initialized because the repository had no metadata. Ignore rules exclude credentials, local Firebase configuration, build outputs, dependency directories, emulator data, and IDE state. No remote is configured and no source was pushed.
+- The supplied logo at `assets/branding/treep_logo.png` is unchanged (SHA-256 `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`).
+- No Firebase project, paid resource, production credential, or deployment was created.
 
-## Build and test evidence
+## Phase 1 foundation
 
-- Clean root dependency install: npm ci --no-audit — passed.
-- Clean Functions dependency install: npm ci --prefix firebase/functions --no-audit — passed.
-- Web production builds: npm run build:web — Admin and Public passed.
-- Cloud Functions TypeScript build: npm run build --prefix firebase/functions — passed.
-- Firebase CLI check: npm exec firebase -- --version — passed, version 15.37.0.
-- Android builds: ./gradlew :android:app-passenger:assembleDevDebug :android:app-passenger:assembleStagingDebug :android:app-partner:assembleDevDebug :android:app-partner:assembleStagingDebug :core:designsystem:testDebugUnitTest :core:firebase:testDebugUnitTest — passed. Four dev/staging APKs were produced. The Android unit tests passed: one design-token test and three Firebase-environment tests.
-- Clean-install Firebase rules suite: npm run test:rules — passed against the local demo-treep Emulator Suite. Firestore denied unauthenticated and authenticated reads/writes; Storage denied unauthenticated and authenticated uploads. Two rules tests passed, zero failed.
-- APK metadata inspection confirmed distinct Passenger and Partner dev/staging application IDs and labels. Manifest inspection confirmed cleartext emulator access is limited to the Passenger and Partner devDebug variants; staging has no cleartext opt-in.
+Phase 1 remains in the baseline commit: Gradle/npm monorepo, separate Passenger and Partner Android apps, shared Compose modules, web workspaces, Firebase emulator setup, branding, Hilt, and environment configuration. Phase 1 build/test evidence was recorded in the baseline report.
 
-The Android build emitted warnings that two native libraries contain symbols that cannot be stripped; the build packaged them as-is. The emulator run emitted expected permission-denied rule logs and a Java Unsafe deprecation warning from the emulator runtime. These did not fail builds or tests.
+The Android build has previously emitted native library stripping warnings for `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so`; both were packaged unstripped. Firebase emulator JVM output includes a `sun.misc.Unsafe` deprecation warning. These did not indicate a build or runtime failure in the completed checks. Admin web production bundle size exceeds Vite's 500 kB advisory threshold; it builds successfully.
 
-## External gates and remaining limits
+## Phase 2 delivered
 
-- No Firebase project or cloud resource was created. The dev/staging/prod aliases are proposed IDs; availability, region, billing ownership, and provisioning approval remain open.
-- Staging app configuration is not supplied in this workspace, so staging clients skip Firebase initialization until the required local or CI properties are provided. Production configuration remains blank by design.
-- The baseline rules deny all product data access. Authentication, role policy, data models, and product workflows belong to later approved phases.
-- Business and merchant eligibility, payment provider approval, legal/privacy/cancellation review, pilot geography/operators, support contacts, and cost assumptions remain open gates recorded in DECISIONS.md.
-- There are no known code blockers for the Phase 1 foundation. Phase 2 is not authorized by this implementation task and has not been started.
+- Added `:core:identity` with Firebase Auth, Credential Manager Google authentication, phone OTP, one-UID session/profile model, repositories/use cases, StateFlow session routing, Hilt bindings, verified-contact linking, profile photo/document upload support, and safe unavailable states when environment configuration is absent.
+- Integrated Passenger authentication, profile, consent, settings, logout and deletion-request screens while leaving public browsing available. Integrated Partner account-type selection, invitation-only assigned-driver path, draft onboarding, private document submissions, verification status/review details and revision-based resubmission.
+- Added Auth/Firestore/Storage/Functions emulator connectivity for both Android apps and the existing Admin and Public React applications. Added App Check enforcement to callable functions outside emulators and web App Check configuration requirements.
+- Added callable-backed profile, consent, account-deletion request, partner onboarding, document registration and server-side file validation, verification review, role assignment, invitation/membership, and audit workflows.
+- Replaced baseline deny-all product rules with narrow owner/reviewer access and retained default deny for unimplemented data. Storage documents are private and immutable after upload.
+- Extended Admin with authenticated role-gated verification queue, filters, details, private document viewing and confirmed review actions.
+- Added Firestore indexes, local admin bootstrap and synthetic end-to-end coverage. Legal document requirements and retention remain environment/owner/counsel gates.
+
+## Phase 2 verification
+
+All results below are local. Synthetic identities and documents only were used.
+
+- Android: Passenger and Partner `assembleDevDebug`, `assembleStagingDebug`, and `assembleProdDebug` succeeded. Shared design-system, Firebase bootstrap, and identity JVM suites passed **11 tests, 0 failures**. Compose instrumentation source compilation succeeded for `:core:identity`, Passenger, and Partner. Device execution was attempted but not possible: the API 37 emulator segfaulted (exit 139) before ADB boot; the available API 35 AVD exited because a snapshot operation remained pending past its timeout. Android UI test results are therefore **not run**, not passed.
+- Web: `npm run build:web` succeeded for Admin and Public. Admin emits a Vite chunk-size advisory (750.55 kB minified JS chunk); Public builds without that advisory.
+- Cloud Functions: TypeScript compilation succeeded; domain tests passed **2/2**.
+- Firebase integration: `npm run test:phase2` passed **1/1** integration journey using Auth, Firestore, Functions and Storage emulators. It covered synthetic profile/consent/deletion request, wrong and correct phone OTP, partner onboarding and PDF upload, duplicate-safe submission, privilege denials, reviewer scoping, additional information, rejection/resubmission/approval, invitation replay, expiry, and membership revocation.
+- Security Rules: `npm run test:rules` passed **6/6** Firestore/Storage Rules tests.
+- `git diff --check` passed. The supplied logo hash remains `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`. Git has no remote.
+
+This verifies the callable workflows and Rules locally; it does not prove that either Android binary has connected to the emulators on a device. Live Google OAuth and SMS delivery require approved Firebase configuration and credentials, which are not present. The emulator OTP check exercises the Auth Emulator endpoint rather than a live SMS service.
+
+## Known warnings and limits
+
+- The emulator JVM prints a Java `Unsafe` deprecation warning; Firebase tooling may also make a metadata-server probe in this non-GCP environment.
+- Native libraries `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so` are packaged without symbol stripping. No runtime, security or compatibility issue was identified in these build checks.
+- Admin web bundle-size warning is an optimization item, not a failed build.
+- Android device-level Compose tests remain unverified because the local API 37 emulator segfaulted and the available API 35 AVD could not start due to its pending snapshot lock. Re-run the instrumentation suites on a bootable emulator or physical test device before claiming complete UI verification.
+- Document file signatures, size and MIME are checked server-side. Malware scanning is **not implemented** (`NOT_SCANNED`).
+- The checklist is a versioned environment setting and is not legal advice or a confirmed statement of Philippine regulatory requirements. Legal requirements, retention/deletion policy and production consent text need owner/counsel review.
+- Account deletion currently records a request only. Deactivation, Firebase Auth deletion, personal-data erasure/anonymization and lawful record retention are separate operations and are not automated.
+- Verification expiry has an emulator-only callable for tests; no production schedule or deployment exists.
 
 ## Next step
 
-Review and approve the Phase 1 foundation. After explicit approval, begin Phase 2 — Identity and verification, subject to the relevant identity, role, document handling, and access-rule decisions.
+Resolve the Android device-level test environment, then owner review and explicit approval of the Phase 2 completion report. Do not begin Phase 3 until that approval is given.

@@ -9,6 +9,7 @@ const firebaseConfig = {
   storageBucket: import.meta.env.VITE_TREEP_FIREBASE_STORAGE_BUCKET,
   useEmulators: import.meta.env.VITE_TREEP_FIREBASE_USE_EMULATORS === "true",
   emulatorHost: import.meta.env.VITE_TREEP_FIREBASE_EMULATOR_HOST,
+  appCheckSiteKey: import.meta.env.VITE_TREEP_FIREBASE_APP_CHECK_SITE_KEY,
 };
 
 if (

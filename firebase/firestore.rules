@@ -2,6 +2,110 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function currentUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function activeUser() {
+      return signedIn() && currentUser().data.accountStatus == 'ACTIVE';
+    }
+
+    function hasPlatformRole(roles) {
+      return activeUser()
+        && request.auth.token.platformRole in roles
+        && request.auth.token.roleVersion == currentUser().data.platformRoleVersion
+        && currentUser().data.platformRole == request.auth.token.platformRole;
+    }
+
+    function isReviewer() {
+      return hasPlatformRole(['SUPER_ADMIN', 'VERIFICATION_STAFF']);
+    }
+
+    function isSuperAdmin() {
+      return hasPlatformRole(['SUPER_ADMIN']);
+    }
+
+    function isOperatorMember(operatorId) {
+      return activeUser()
+        && exists(/databases/$(database)/documents/operatorMembers/$(operatorId + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/operatorMembers/$(operatorId + '_' + request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function canReadVerificationRequest(data) {
+      return activeUser() && (
+        data.applicantUid == request.auth.uid ||
+        isSuperAdmin() ||
+        (hasPlatformRole(['VERIFICATION_STAFF']) && data.assignedReviewerUid == request.auth.uid)
+      );
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /publicProfiles/{uid} {
+      allow get, list: if resource.data.profileCompleted == true;
+      allow create, update, delete: if false;
+    }
+
+    match /operators/{operatorId} {
+      allow get: if activeUser() && (
+        resource.data.ownerUid == request.auth.uid || isOperatorMember(operatorId)
+      );
+      allow list, create, update, delete: if false;
+    }
+
+    match /operatorMembers/{membershipId} {
+      allow get: if activeUser() && resource.data.uid == request.auth.uid;
+      allow list: if activeUser() && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /verificationRequests/{requestId} {
+      allow get, list: if canReadVerificationRequest(resource.data);
+      allow create, update, delete: if false;
+    }
+
+    match /verificationDocuments/{documentId} {
+      allow get, list: if activeUser() && (
+        resource.data.applicantUid == request.auth.uid ||
+        (isReviewer() && get(/databases/$(database)/documents/verificationRequests/$(resource.data.requestId)).data.assignedReviewerUid == request.auth.uid) ||
+        (isSuperAdmin() && get(/databases/$(database)/documents/verificationRequests/$(resource.data.requestId)).data.status in ['SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFORMATION_REQUIRED', 'APPROVED', 'REJECTED', 'SUSPENDED'])
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /verificationEvents/{eventId} {
+      allow get, list: if activeUser() && (
+        resource.data.applicantUid == request.auth.uid ||
+        (isReviewer() && get(/databases/$(database)/documents/verificationRequests/$(resource.data.requestId)).data.assignedReviewerUid == request.auth.uid) ||
+        isSuperAdmin()
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /consentRecords/{recordId} {
+      allow get, list: if activeUser() && resource.data.uid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /accountDeletionRequests/{uid} {
+      allow get: if activeUser() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /auditLogs/{eventId} {
+      allow get, list: if isSuperAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // All other collections, including invitations, role assignments, platform settings,
+    // server rate limits, idempotency records, drivers, and future-phase data, are denied.
     match /{document=**} {
       allow read, write: if false;
     }

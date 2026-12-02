@@ -1,53 +1,41 @@
-# Screen specifications
+# Screen specifications — implemented Phase 2
 
-Every screen supports loading, empty, error/retry, and appropriate offline/stale states. Route/date/price truth comes from server data; never use fixture values in production.
+The shared Treep Compose design system and original supplied logo are retained. Screens support clear loading/configuration/error states and English/Filipino string resources. Product modules from later phases remain clearly identified as unavailable placeholders; no trip search, booking or fleet/vehicle management is implemented here.
 
-## Treep passenger app
+## Passenger Android
 
-| Screen | Required content and actions |
+| Screen | Phase 2 behavior |
 |---|---|
-| Splash/initialization | Brand mark, config/session loading, recoverable network/config error. |
-| Onboarding | Optional value proposition and permission rationale; skip available. |
-| Sign in/register | Phone OTP, supported Google sign-in, account linking, terms/privacy acceptance, profile completion, duplicate-account recovery. |
-| Home | Greeting, origin/destination locality pickers, travel date, passenger count, search; upcoming booking/recent searches only when actual data exists. |
-| Location search | Places suggestions and canonical locality, current location after consent, map/manual address, barangay/municipality/province, landmark and instructions, save address, service coverage validation. |
-| Search results | Paginated trip cards, real operator verification, vehicle, time/pickup window, stop pair, seats, fare/booking fee, genuine rating; sort/filter by price, departure, seats, rating, service. |
-| Trip details | Operator, approved vehicle photos/type/capacity, ordered route and service areas, fare/cancellation, baggage, amenities, verified reviews, select action. |
-| Passenger details | Party size, names/contact as required, travel/baggage instructions; minimum collection. |
-| Checkout | Trip, passenger count, pickup/drop-off, fare breakdown, booking fee, direct-pay balance, policy version/text, soft hold expiry, explicit confirm. |
-| Payment handoff/status | Hosted checkout launch, GCash deep-link return handling, pending verification, failure and safe retry; never infer PAID from redirect. |
-| Confirmation/ticket | Unique reference, verified trip details, passenger subset, pickup instructions, operator contact, fee/balance breakdown, one-time boarding code/QR, status. |
-| My bookings | Upcoming/in-progress/completed/cancelled tabs, status and payment/refund label, details, cancellation/support/review actions by eligibility. |
-| Booking details | Ticket, status history, policy, safe operator contact, cancel/request support, refund state/timing caveat, submit one review after completion. |
-| Notifications | Read/unread list with authenticated deep links and preferences respected. |
-| Profile/settings | Profile, saved addresses, locale and language, notification preferences, legal pages, help, deletion request, logout. |
+| Branded initialization/splash | Resolve Firebase configuration/session promptly; show recoverable configuration/network error and retry rather than a navigation loop. |
+| Welcome | Sign in/create account or browse the public placeholder without creating an account. Public browsing remains available before authentication. |
+| Sign-in options | Firebase Credential Manager Google sign-in and phone number. Report cancellation, missing credential, provider configuration, network, credential conflict and rate-limit errors distinctly. |
+| Phone entry / OTP | Philippine mobile input normalized to E.164; six digit OTP; resend cooldown, loading, retry and invalid/expired/rate-limit feedback; Firebase performs the verification. |
+| Profile completion | Display name, language, verified email/phone state and versioned terms/privacy acceptance. No role/status fields are editable. |
+| Passenger shell placeholder | Public Treep information plus a clear notice that trip browsing/booking is planned for a later phase. |
+| Account profile/settings | Own profile, notification preferences, locale, policy links, account deletion request, logout. |
+| Delete request | Explain that this submits a request and does not immediately delete Auth or retained records; recent authentication is required; confirmation shown. |
+| Logout | Confirmation then Firebase sign-out and session reset. |
 
-Bottom navigation: Home, My Bookings, Notifications, Profile.
+## Partner Android
 
-## Treep Partner app
-
-| Screen | Required content and actions |
+| Screen | Phase 2 behavior |
 |---|---|
-| Partner sign-in/account type | Independent driver, fleet operator, assigned driver; account linking and role-safe routing. |
-| Onboarding/verification | Person/business/contact, role-appropriate license/vehicle/insurance/authority files and expiry dates; draft, submitted, review, more-info, approved, rejected, suspended, expired states. |
-| Dashboard | Today/upcoming trips, confirmed passengers, seats, pickup tasks, completed count, estimated direct fare balance, Treep fee deductions, alerts. No driver wallet. |
-| Vehicles | Registration, make/model, plate, approved capacity, amenities/luggage, photos, active and verification status, assigned drivers. |
-| Drivers/membership | Invite, verify status, vehicle/trip assignment, scopes, suspend/remove membership with confirmation and audit. |
-| Routes/service areas | Ordered stops, pickup/drop-off locality coverage, fare matrix, duration, restrictions, baggage and amenities. Validate stop order. |
-| Trip list/detail | Status tabs, schedule, cutoff, vehicle/driver assignments, seats by category, publication state, allowed edits, duplicate/cancel. |
-| Trip create/edit/recurrence | Route, local departure time, vehicle/driver, approved capacity, fare, cutoff, service conditions; conflict and confirmed-booking protections before publish. |
-| Bookings/manual booking | Treep-paid booking vs external manual source, seat count, reference, pickup/drop-off, contact needed for operation, fee payment status and direct balance. Manual flow has no commission. |
-| Manifest/boarding | Assigned trip only; passenger list, pickup/drop-off sequence, contact, boarding status, remaining fare, one-time scan/code check. |
-| Trip operations | Preparing, pickup, in transit, drop-off, complete, cancel, incident; only server-confirmed transitions. Offline mode is read-only for a previously authorized manifest. |
-| Earnings/reports | Gross fares, Treep booking fees, estimated direct fare balances, manual fares, completed trips; clearly distinguish estimates from collected cash. No wallet or withdrawal. |
-| More/support | Account, membership, notification settings, help, policies, support, logout. |
-
-Bottom navigation: Dashboard, Trips, Bookings, Earnings, More.
+| Partner welcome/sign-in | Google Credential Manager or phone OTP. Partner app entry does not grant partner privileges. |
+| Account type | Independent Driver or Fleet Operator self-application; Assigned Driver proceeds only with an operator invitation. User cannot self-assign fleet membership. |
+| Profile completion | Same canonical UID/profile/legal acceptance as Passenger. |
+| Onboarding steps | Draft profile, required person/address contact fields and, for fleet operators, operator/contact/address/registration fields. Save draft and restore current request. |
+| Requirements/documents | Show environment version and configured document categories; Android Photo Picker or SAF; JPEG, PNG, PDF up to 10 MiB; progress/retry/cancel; no broad storage permission. The test checklist is provisional. |
+| Review/submit | Show submitted information, required declarations and explicit submission confirmation; prevent duplicate open requests through callable idempotency. |
+| Verification status | DRAFT, submitted/under review, more information, approved, rejected, suspended and expired states; display reviewer reason/instructions and eligible revision/resubmission action. |
+| Invitation acceptance | Verify authenticated contact, time-limited single-use invitation and operator status; show membership/revocation state. |
+| Approved landing | Verification-approved Partner shell with Phase 3 operations clearly marked not yet available. |
 
 ## Treep Admin web
 
-Responsive restricted console with sidebar: Overview, Operators, Drivers, Vehicles, Verification, Passengers, Trips, Bookings, Payments, Refunds, Commission, Locations, Promotions, Support, Reports, Audit Logs, Settings. Overview uses real aggregates and definitions. Detail views show permission scope, timestamps, status history, audit trail, and only necessary PII. Sensitive actions require confirmation/reason and server authorization. Financial exports are scoped and audited.
+The existing Vite SPA now has email/password Firebase sign-in, auth/session loading, role validation and sign-out. Verification navigation/data/actions are available only to `SUPER_ADMIN` and `VERIFICATION_STAFF`; `SUPPORT_STAFF` cannot enter review workflows. Without complete Firebase config, it shows an unavailable state, not demo metrics.
 
-## Public website
+Admin views current emulator/configured data: status counts, bounded 20-row cursor pages, status/type/submission-date/name-prefix filters, selected request and applicant profile, requirements, onboarding details, document metadata, revision and event history. Private documents are fetched through authenticated Storage access; no public download URL is used. Selecting a new submitted case starts review assignment; an unassigned staff member cannot retrieve full detail. Request-more-info, approve and reject actions require a non-empty reason and confirmation; suspension is super-admin-only with a reason. Dashboard values are actual callable results, never fabricated production metrics.
 
-Responsive home/product page, passenger/partner information, app download links, real public trip details and shareable booking deep links, Privacy, Terms, operator/passenger agreements as approved, cancellation/refund policy, account deletion instructions, and contact/support. Do not expose booking IDs, exact addresses, manifest, private documents, or unapproved claims. Provide a clear unavailable/expired trip page.
+## Public web and excluded screens
+
+The Public Vite app is an environment-aware public shell connected to Firebase/emulators, not a Phase 2 authentication or trip-search product. No passenger trip search, trip detail, booking, payment, full fleet/vehicle, route or trip management, support, finance or wallet screen is implemented. These belong to later authorized phases.

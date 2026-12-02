@@ -23,4 +23,5 @@ include(
     ":core:designsystem",
     ":core:navigation",
     ":core:firebase",
+    ":core:identity",
 )

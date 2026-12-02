@@ -1,37 +1,36 @@
 # Implementation plan
 
-This plan follows the owner’s phase sequence. The owner approved the architecture and Phase 1 implementation on 2 December 2026. Phase 1 foundation code and verification are complete and await owner review. Phase 2 must not start until the owner approves this Phase 1 review. Production resource creation, paid billing activation, and public launch each remain separate explicit gates.
+This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner conditionally approved Phase 1 and explicitly authorized Phase 2 on 2 December 2026. Phase 2 is implemented and awaiting review. **Do not start Phase 3 until the owner explicitly approves the Phase 2 report.** Production resource creation, paid billing, and deployment remain separate authorization gates.
 
-| Phase | Deliverable and exit condition |
-|---|---|
-| 0 — Discovery and architecture | This document set reviewed; unresolved business, legal, provider, region, and cost questions assigned and recorded. Owner approves baseline. |
-| 1 — Foundation | Monorepo, two native Android apps, shared core libraries, two web apps, version catalog, Firebase dev/staging config, emulators, CI, design tokens, and restricted environment setup. Builds and baseline emulator checks pass. |
-| 2 — Identity and verification | Passenger/partner auth, role and membership model, onboarding, private uploads, verification queue, and access-rule tests pass. |
-| 3 — Partner operations | Vehicles, drivers, routes, fare matrices, schedules, availability, manual bookings, and trip publication with overlap/capacity protections. |
-| 4 — Passenger discovery | Home/search, route-pair search, filters, trip details, address picker, coverage validation, passenger details, and checkout summary. |
-| 5 — Booking and payments | Transactional holds, provider adapter, hosted checkout, webhook verification/deduplication, payment reconciliation, expiry, confirmation, cancellation/refund handling. No live key until merchant approval. |
-| 6 — Trip operations | Manifest, boarding credential, server-validated pickup/transit/drop-off/completion, FCM, reports, and limited offline viewing of synchronized manifest data. |
-| 7 — Admin and public web | Secure admin overview and workflows, commission/audit/reporting, support, public policy pages and shareable trip pages. |
-| 8 — Quality assurance | Emulator rules, concurrency, webhook/refund, end-to-end, accessibility, privacy, Maps and cost review; defects closed or explicitly accepted. |
-| 9 — Production readiness | Legal and operator approvals, account and payment approval, production environments, monitoring/billing alerts, disclosures, beta sign-off, and owner authorization to launch. |
+| Phase | Deliverable and exit condition | Status |
+|---|---|---|
+| 0 — Discovery and architecture | Requirements and unresolved business, legal, provider, region and cost questions documented. | Complete |
+| 1 — Foundation | Monorepo, two native apps, shared modules/design system, web apps, dev/staging configuration, emulators and CI foundation. | Conditionally approved; baseline `876f153` |
+| 2 — Identity and verification | Shared authentication, profile/consent, roles, onboarding, private uploads, Admin review, access rules and local emulator tests. | Implemented; service-level builds/tests pass; Android device UI execution and owner review pending |
+| 3 — Partner operations | Vehicles, full fleet/driver management, routes, fare matrices, schedules, availability, manual bookings and trip publication. | Not started; owner approval required |
+| 4 — Passenger discovery | Search, filters, trip details, address selection, coverage, passenger details and checkout summary. | Not started |
+| 5 — Booking and payments | Transactional holds, hosted checkout, webhooks, reconciliation, expiry and refunds. | Not started; merchant approval required |
+| 6 — Trip operations | Manifest, boarding, validated pickup/transit/drop-off/completion, FCM and offline read-only manifest. | Not started |
+| 7 — Admin and Public web | Full operational/admin reporting, support, policy pages and public trip pages beyond Phase 2 verification. | Not started |
+| 8 — Quality assurance | End-to-end concurrency, payments, accessibility, privacy, Maps and cost review. | Not started |
+| 9 — Production readiness | Legal/operator/payment approvals, production environments, monitoring, budgets, beta and launch authorization. | Not started |
 
 ## Required working practice
 
-For each implementation issue: inspect current files; identify modules and risks; make a focused change; add/update the relevant tests; run applicable builds/tests; update docs, progress, decisions, and changelog; report actual results and blockers. Do not rewrite working modules or overwrite owner changes. Keep test fixtures and sample data isolated from production.
+For each phase: inspect existing files; make focused compatible changes; add tests for changed behavior; run applicable builds and tests; update architecture/security/UX docs, decisions, changelog and progress; report actual local evidence and blockers. Do not rewrite completed modules or overwrite owner changes. Use synthetic emulator-only test data. Do not provision or deploy cloud resources without owner approval.
 
-## Phase 1 review gate
+## Phase gates
 
-- [x] Phase 1 foundation implementation and applicable builds/tests completed.
-- [ ] Owner reviews and approves the Phase 1 implementation.
-- [ ] Begin Phase 2 only after explicit approval of this review.
+- [x] Phase 1 baseline implemented; conditionally approved by owner.
+- [x] Owner explicitly authorized Phase 2 — identity and verification.
+- [ ] Phase 2 local verification report reviewed and approved by owner.
+- [ ] Phase 3 authorization received. No Phase 3 work may begin before this approval.
 
-## Initial checklist
+## Cross-phase owner/legal gates
 
-- [x] Owner approves the Phase 0 architecture baseline and authorizes Phase 1 implementation.
-- [ ] AeDev confirms business entity and payment merchant onboarding path.
-- [ ] Counsel reviews marketplace, operator authority, consumer, privacy, tax, and cancellation treatment.
-- [ ] Owner approves Firebase region and globally unique project IDs before provisioning.
-- [ ] Product owner supplies pilot geography, real operators/routes, support contact, privacy/legal text, and content translations.
-- [ ] Payment provider confirms Treep booking-fee collection model and enabled payment methods.
-- [ ] Traffic, booking and support assumptions are supplied for numeric cost estimates.
-- [ ] Logo source and usage rights are confirmed for app icons/splash and public site.
+- [ ] Confirm business entity and payment merchant onboarding path.
+- [ ] Counsel reviews marketplace/carrier responsibilities, operator authority, consumer terms, privacy, identity-document requirements, retention and deletion.
+- [ ] Owner approves Firebase region, unique project IDs, billing and provisioning.
+- [ ] Owner supplies pilot geography, operators, support contact, final policy content and reviewed translations.
+- [ ] Payment provider confirms the Treep booking-fee collection model and enabled payment methods.
+- [ ] Supply traffic, booking and support assumptions for numerical cost forecasts.

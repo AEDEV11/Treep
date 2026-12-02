@@ -1,41 +1,35 @@
-# Testing strategy
+# Testing strategy — Phase 2
 
-Phase 1 adds a design-token unit test and Firebase Emulator rules tests for the default-deny Firestore and Storage baseline. Android app build, web build, Functions TypeScript build, and emulator command results are recorded in PROGRESS.md. The feature-level tests below remain future release evidence, not claims of completed verification.
+Phase 2 verification uses local emulator/synthetic data. Exact build/test evidence and limitations are recorded in `PROGRESS.md`. Emulator suites require serial execution or a single shared Emulator Suite instance because they bind the same Auth/Firestore/Functions/Storage ports and filesystem state.
 
-## Test layers
+## Implemented test layers
 
-- Kotlin: pure pricing/state/validation unit tests; Repository and ViewModel tests using coroutine test tools and fakes; Compose UI tests for navigation, accessible controls, loading/error/empty states, forms and booking summaries.
-- Cloud Functions: unit tests for authorization, input, rate math, transitions, idempotency, webhook signatures and ledger mapping; emulator integration tests for Firestore transaction and task flows.
-- Firebase Rules: Emulator Suite tests for every role, collection and Storage path; default-deny and query-shape tests.
-- Web: component/unit tests for routes, role guards, tables, forms, error/permission states, locale, accessible keyboard flows and export scope.
-- End-to-end: passenger search→hold→checkout→webhook→ticket; partner manual booking and manifest; verification review; cancellation/refund; operator trip cancellation; public share link.
-- Provider: test mode for redirect/deep links, payment methods, webhook retries/signatures, expiry, duplicate/out-of-order events, reconciliation and refunds.
+- Kotlin JVM tests: **11 passed** across phone number normalization/validation, session-state resolution, environment/bootstrap behavior and design tokens.
+- Compose UI tests: Passenger public-before-auth welcome, Partner entry/account type choice, verification additional-information/resubmission rendering, and OTP input validation with fake auth actions. Sources compile; runtime has not been verified because the available host emulators could not boot (see `PROGRESS.md`).
+- Android app instrumentation tests: both app shells show a recoverable configuration error when production Firebase config is absent, instead of silently connecting to emulators. Sources compile; runtime has not been executed.
+- Functions domain tests: **2 passed** for allowed/denied verification transitions and structured invalid-transition errors.
+- Firestore/Storage Rules tests: **6 passed** covering owner profile/privacy, immutable protected fields, public-profile allowlist behavior, operator tenant scope, assignment/versioned reviewer access, private document upload/read, MIME/size/state constraints, cross-account denial and submitted-document immutability.
+- Emulator integration test: **1 passed** synthetic passenger profile/consent/deletion request; Auth emulator phone OTP wrong/correct code; partner draft/document submission; super admin role grant and self/passenger escalation rejection; unassigned reviewer denial; request-more-info/revision resubmission/rejection/resubmission/approval; operator invite, expiry/replay denial and membership revoke.
+- Android build: Passenger and Partner dev, staging and prod debug variants assemble successfully. Instrumentation source compilation succeeds for all three targets.
+- Web/Functions checks: Admin and Public TypeScript/Vite production builds and callable Functions TypeScript compilation pass.
 
-## Phase 1 baseline
+## Current local workflow
 
-- Kotlin unit test checks the approved brand color token values.
-- Firebase Emulator Suite tests verify authenticated and unauthenticated Firestore reads/writes and Storage uploads are denied by the initial rules.
-- CI builds Passenger and Partner dev/staging debug variants, runs shared Kotlin unit tests, builds both web workspaces, compiles the Functions scaffold, and runs Firebase Emulator Suite rules checks.
-- The emulator test command uses the `demo-treep` project ID and does not contact a Firebase cloud project.
+The complete emulator test creates synthetic Auth users and one valid synthetic PDF in Firebase Storage emulator; it never includes real identity data. Auth emulator supplies the phone verification code through its local emulator endpoint. The test bootstraps roles directly through Admin SDK/emulator and then validates the callable API and Rules boundaries. This is not live Google OAuth or live SMS evidence.
 
-## Critical scenarios
+## Deferred / incomplete coverage
 
-1. Two passengers race for the last seat; exactly one valid reservation wins and counters remain invariant.
-2. Manual and online reservations contend for capacity; neither can oversell; manual source has zero Treep commission.
-3. Client retries the same hold/checkout request; one booking and one active payment attempt result.
-4. Payment fails, customer leaves checkout, network returns, and customer retries without duplicate charges.
-5. Payment succeeds after the application closes; signed event/reconciliation confirms once.
-6. Payment is pending at hold expiry; seat is not released until checkout/payment is terminal.
-7. Payment arrives after confirmed expiry or seat release; safe capacity may be confirmed, otherwise refund and support path runs without overbooking.
-8. Duplicate, malformed, invalid-signature, wrong-amount, wrong-currency, wrong-merchant, test/live-mismatched, and out-of-order webhook events.
-9. Operator cancels trip during checkout or after confirmation; affected bookings, inventory, notification and refunds reconcile correctly.
-10. Refund request fails or is delayed; status remains pending/failed truthfully, duplicate calls do not over-refund, ledger uses reversals.
-11. Commission changes after booking; the saved booking amounts remain unchanged.
-12. Passenger reads or edits another passenger’s booking; denied. Passenger cannot alter payment, refund, role, verification, ledger, audit, or inventory fields.
-13. Driver reads another operator/unassigned manifest or finance; denied. Unverified entities cannot publish.
-14. Vehicle/driver overlapping trips, invalid coverage, reverse route pair, capacity above approval, invalid boarding code, and invalid trip transition are rejected.
-15. Token refresh/invalid FCM token, localized notification preferences, offline manifest read, and stale data are handled without offline authority.
+- Android Compose tests are present and compile; full instrumentation requires a bootable Android emulator. In this run, API 37 emulator segfaulted (exit 139) and API 35 AVD timed out on a pending snapshot. A successful Gradle unit/build run does not imply instrumentation execution.
+- Storage signature validation is exercised indirectly by integration for a valid PDF; negative malformed-byte/signature tests and raster image decoder coverage remain incomplete.
+- Full E2E browser interaction tests are not configured. The Admin emulator workflow is exercised through Functions integration, not browser automation.
+- Additional-information, reject and approve transitions are covered in one local integration journey. Exhaustive transition pairs, concurrency/race cases, rate-limit behavior, every error code, expiry scheduled behavior, profile photo upload, invitation wrong-contact and all membership revocation races need more tests.
+- Live OAuth, SMS delivery, Android App Check attestation and Web reCAPTCHA verification require approved Firebase project configuration and cannot be claimed locally.
+- No production/staging deployment, legal compliance, malware scanning, retention cleanup or production-scale load behavior is tested.
+
+## Phase 3+ future test scenarios
+
+Trip capacity races, payment reconciliation/webhook/refund cases, route coverage, manifest authorization, vehicle/driver overlap, Maps and offline operations remain future-phase tests. Their appearance in the original plan does not mean those features exist in this codebase.
 
 ## Exit criteria
 
-Critical tests pass in CI and emulators; no unresolved severity-1 security or financial defect; payment/Maps enabled test flows work; accessibility and privacy review findings are resolved or explicitly accepted; evidence and version/environment are recorded in PROGRESS.md. Production testing requires separate authorization and live merchant configuration.
+Both mobile apps, Admin/Public web and Functions compile; required local Auth/Firestore/Storage/Functions scenarios pass; rules deny unauthorized access; results and warnings are recorded; no unhandled critical defect remains. Production integration readiness additionally requires external provider/configuration/legal/security gates and separate owner authorization.
