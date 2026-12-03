@@ -6,9 +6,9 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Latest focused Android checkpoint: `d6b504a` — `fix(android): localize identity errors and onboarding validation`. Passenger app shell: `9db1e04`; Partner shell: `f0e5fff`; shared identity/onboarding: `ff20604`; SDK catalog: `a98b05e`; live OAuth config: `199aaf2`.
+- Latest focused Android checkpoint: `2f01aea` — `fix(android): reject unsupported partner verification types`. Localization/onboarding validation: `d6b504a`; Passenger app shell: `9db1e04`; Partner shell: `f0e5fff`; shared identity/onboarding: `ff20604`; SDK catalog: `a98b05e`; live OAuth config: `199aaf2`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
-- Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`.
+- Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`; unsupported type guard `2f01aea`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
@@ -48,7 +48,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 - The safe `npm run firebase:whoami` helper currently reports no authorized Firebase CLI account, with no token or configuration values printed. No cloud reads or mutations were performed in this session. `adb devices -l` is empty and `/dev/kvm` is unavailable; connected UI tests and actual device screenshot recapture remain blocked.
 
 - Latest local source batch was committed as `d6b504a`: shared auth/session and upload errors map through English/Filipino resources without exposing raw exception text; Partner onboarding presents inline required-field and stage-specific missing document/declaration/phone guidance. Added `IdentityErrorResourcesTest` and a Partner UI test for inline validation. The identity JVM suite passed 10/10. The final Gradle batch passed identity unit tests, identity Android test APK assembly, Passenger and Partner `devDebug`/`stagingDebug`/`prodDebug` assembly, and both app `devDebug` Android test APK assembly tasks. Connected tests remain unrun.
-- The focused state review confirmed server-supported resubmission for `ADDITIONAL_INFORMATION_REQUIRED`, `REJECTED`, and `EXPIRED`. It found that unknown Partner verification types silently defaulted to independent driver; the current uncommitted fix rejects missing/unsupported types with a localized retry state, rejects assigned-driver as a verification application type, and adds parser coverage to the Partner UI test. `:android:app-partner:assembleDevDebug`, `:android:app-partner:assembleDevDebugAndroidTest`, and `:android:app-partner:testDevDebugUnitTest` succeeded; connected tests remain unrun.
+- The focused state review confirmed server-supported resubmission for `ADDITIONAL_INFORMATION_REQUIRED`, `REJECTED`, and `EXPIRED`. It found that unknown Partner verification types silently defaulted to independent driver; commit `2f01aea` now rejects missing/unsupported types with a localized retry state, rejects assigned-driver as a verification application type, and adds parser coverage to the Partner UI test. Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly, the Partner dev Android test APK, and `testDevDebugUnitTest` succeeded; connected tests remain unrun.
 - Final `git diff --check` passed and the official logo source hash still matches `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`.
 
 ## Next actionable task
