@@ -6,11 +6,11 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Current HEAD: `73d055e` — `security: harden Firebase CLI identity helper`
+- Current HEAD before the design-system checkpoint: `62d409f` — `docs: checkpoint Android redesign continuation`
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
-- The focused security/helper checkpoint includes the helper source, its unit test, this handover, and the persistent implementation checklist. It does not include inherited Android/UI changes or owner Gradle files.
+- Security helper checkpoint: `73d055e`; initial resume/checklist checkpoint: `62d409f`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
-- Preserve the remaining inherited tracked and untracked work; do not reset, stash, discard, or overwrite it.
+- Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
 ## Existing implementation at resume
 
@@ -20,24 +20,29 @@ The initial status included inherited changes in:
 - `:core:designsystem` build configuration, colors, theme, buttons, tests, previews, components, icons, font assets, and font license.
 - `:core:identity` build configuration, auth repository, models, identity/onboarding screens, English and Filipino resources, session tests, and UI instrumentation tests.
 - `:core:firebase` and `:core:navigation` build configuration.
-- `docs/PROGRESS.md`, `docs/SECURITY_DEPENDENCY_AUDIT.md`, untracked `docs/PHASE_2_1_LIVE_CONTINUATION.md`, and untracked Android redesign screenshot directories.
-- The helper source was already modified beyond HEAD; its unit test was untracked. The inherited changes included parsing/sanitization logic and safe diagnostics. This resume reviewed that work, expanded ANSI escape handling/tests, and committed it.
+- `docs/PROGRESS.md`, `docs/SECURITY_DEPENDENCY_AUDIT.md`, untracked `docs/PHASE_2_1_LIVE_CONTINUATION.md`, and untracked Android redesign screenshots/assets.
+- The helper source was modified beyond HEAD and its unit test was untracked. That work was reviewed and checkpointed separately.
 
-These remain inherited work. Stage only files deliberately included in focused commits. Review inherited screenshots/assets before treating them as sanitized rendered evidence.
+These are inherited changes. Stage only files deliberately included in focused commits.
 
 ## Completed and validated in this resume
 
-- Firebase CLI identity helper checkpoint committed as `73d055e`. The helper parses the active-account line and bullet-list multi-account output, strips CSI/OSC and other standard terminal controls, validates/deduplicates email addresses, suppresses raw CLI output, rejects JSON/debug invocations, and removes `FIREBASE_TOKEN` from the child environment.
-- Helper unit tests passed 2/2 using `env OPENSSL_CONF=/dev/null node --test scripts/live-development/firebase-cli-identity.test.mjs`. The default run fails before Node starts because the shell points OpenSSL at a missing system config.
-- `:core:designsystem:testDebugUnitTest` passed 3/3 through Android Studio Gradle.
-- Inspected shared CSS and Android brand tokens; inspected Android colors match the current shared CSS values.
-- Direct shell `./gradlew` cannot start because Java is absent from shell `PATH`; use Android Studio's `studio_gradle_build`, which successfully runs project tasks.
-- No Android app build, APK, connected device, or screenshot validation has been performed during this resume.
+- Firebase CLI identity helper checkpoint `73d055e`: tests passed 2/2. The helper parses active-account and bullet-list multi-account output, strips terminal controls, validates/deduplicates email addresses, suppresses raw CLI output, rejects JSON/debug invocations, and removes `FIREBASE_TOKEN` from the child environment.
+- Shared design system built with `:core:designsystem:assembleDebug`; `:core:designsystem:testDebugUnitTest` passed 3/3.
+- `:core:identity:testDebugUnitTest` passed 8/8.
+- Passenger and Partner `devDebug` assembly and unit-test tasks succeeded. Neither app has JVM unit-test source files.
+- Passenger, Partner and core identity Android test APK assembly tasks succeeded. Connected tests did not run.
+- Light and dark Compose previews rendered for the design-system catalog, Passenger home and Partner dashboard. Existing screenshots are under `docs/screenshots/android-redesign/{passenger,partner}/`; sampled home/dashboard/onboarding images were visually reviewed and correspond to synthetic UI test fixtures. No screenshot was recaptured in this resume.
+- The approved logo hash `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a` matches the source asset, branding-package copy and Android design-system copy. Adaptive icon XMLs and light/night window styles exist in both apps.
+- `adb devices -l` returned no attached device. `TreepPhase21Api35` could not start because this host lacks `/dev/kvm`, required by the installed x86_64 image. Connected UI tests and screenshot recapture are blocked by host/device availability.
+- Direct shell `./gradlew` cannot start because Java is absent from shell `PATH`; Android Studio's Gradle tool works. Node tests require process-local `OPENSSL_CONF=/dev/null` due a missing shell OpenSSL config file.
+- `docs/DESIGN_SYSTEM.md` and `docs/PROGRESS.md` were updated. A focused design-system commit is next; do not include unrelated inherited app or owner changes.
 
 ## Next actionable task
 
-1. Build Passenger and Partner development debug variants through Android Studio's Gradle tool and run their unit tests. Fix compile/test failures in separate small batches.
-2. Review the inherited shell, identity/onboarding flows, and UI tests against the checklist. Render existing light/dark design-system previews and continue with actual app validation.
+1. Commit only the shared design-system module, its focused documentation, and the current handover/checklist. Keep the separate inherited `docs/PROGRESS.md` delta for a documentation checkpoint.
+2. Verify live development BuildConfig selection using the requested Gradle flags `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`; inspect only safe generated fields such as package ID/project ID/emulator/debug booleans, never print key/token values.
+3. Build all Passenger and Partner environment variants, then continue screen/identity review. Run connected UI tests or recapture screenshots only when a device/accelerated emulator is available.
 
 ## Protected external state
 
@@ -50,7 +55,7 @@ These remain inherited work. Stage only files deliberately included in focused c
 
 - Firebase project: `treep-c0e36`; emulator project: `demo-treep`.
 - Last reported Admin Hosting version: `7e3035d4f2999005`; deployed source commit `9749d904fe45931befe048cfea63ad6cf5e99d80`; rollback version `f43ef12088863eaa`.
-- Live Firebase CLI grants were previously revoked after an unsafe JSON identity diagnostic. Reauthentication is unnecessary for current local Android work.
+- Live Firebase CLI grants were previously revoked after an unsafe JSON identity diagnostic. Reauthentication is unnecessary for local builds.
 - Dependency risks and the scheduled 9 December 2026 Firebase SDK re-audit remain documented in `docs/SECURITY_DEPENDENCY_AUDIT.md`.
 
-See `docs/PHASE_2_1_ANDROID_REDESIGN_CHECKLIST.md` for remaining work and validation evidence.
+See `docs/PHASE_2_1_ANDROID_REDESIGN_CHECKLIST.md` for remaining work and verification evidence.

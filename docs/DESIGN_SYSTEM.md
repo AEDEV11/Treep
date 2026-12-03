@@ -23,9 +23,9 @@ Gold is decorative/illustrative and is not used as low-contrast body text on whi
 
 ## Typography and layout
 
-Use rounded, highly legible sans-serif text with full English/Filipino glyph support. Android default family is Roboto/system. Public web uses locally hosted Plus Jakarta Sans variable WOFF2 subsets under the SIL Open Font License; the font license notice is `apps/public-web/public/fonts/OFL-Plus-Jakarta-Sans.txt`. Establish named display/title/body/label styles; use tabular numerals for fares and seats. Do not use decorative display type for prices or instructions.
+Use rounded, highly legible sans-serif text with full English/Filipino glyph support. Android and Public web use Plus Jakarta Sans; Android bundles the variable font with its SIL Open Font License notice in `core/designsystem/src/main/OFL-Plus-Jakarta-Sans.txt`, and the web license notice is `apps/public-web/public/fonts/OFL-Plus-Jakarta-Sans.txt`. Android defines named Material display/title/body/label styles and a tabular-numeral helper for amounts and counts. Do not use decorative display type for prices or instructions.
 
-Spacing scale: 4, 8, 12, 16, 24, 32, 48 dp (web uses corresponding responsive rem tokens). Corner radii: 8 for controls, 12 for inputs, 16 for cards, 24 for sheets/large surfaces. Standard controls and touch targets are at least 48 dp. Use restrained tonal elevation and consistent 1 dp dividers; no glassmorphism or heavy gradients.
+Spacing scale: 4, 8, 12, 16, 24, 32, 48 dp (web uses corresponding responsive rem tokens). Android also defines 2 dp and 20 dp layout steps. Corner radii: 10 for controls, 12 for inputs/buttons, 16 for cards, 24 for sheets/large surfaces. Standard controls and touch targets are at least 48 dp. Use restrained tonal elevation and consistent 1 dp dividers; no glassmorphism or heavy gradients.
 
 ## Components
 
@@ -54,3 +54,11 @@ The static Public pages use browser-native progressive enhancement: the HTML is 
 The Admin workspace uses the shared Treep blue/gold mark and Plus Jakarta Sans while keeping the Public light palette. Muted Admin text uses `--treep-muted-light: #65748A` so small labels meet readable contrast on white. Status is always communicated with text and icon as well as color. Keyboard focus is visible; dialogs and drawers manage Escape behavior and restore focus to their opener.
 
 Responsive queue filters reflow before they collide, and the narrow queue layout prioritizes applicant, status and action information. Queue and application details were checked at 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024 and 390×844. No horizontal overflow or clipped content was found. Axe returned zero WCAG 2.2 AA violations on the tested Admin states; see the synthetic screenshots in `screenshots/super-admin-emulator-validation/`.
+
+## Android Compose implementation
+
+The shared `:core:designsystem` module maps the current `packages/branding/tokens.css` palette into semantic light and dark Material 3 and Treep extended color schemes. Plus Jakarta Sans, tabular numerals, spacing, radii, border, elevation, motion, minimum touch-target, and system bar icon-appearance tokens are defined in `TreepTheme.kt`. Reusable Compose controls, forms, layout, domain, and feedback components are grouped in the same module; app and identity behavior remains in their owning modules.
+
+`TreepIcons.kt` contains 24 dp rounded-stroke vectors with 2 dp strokes and no icon dependency. Keep the Google sign-in mark isolated from Treep icon styling and preserve Google's official multicolor treatment. The original logo copy in the design-system resources must match the approved artwork hash.
+
+On 3 December 2026, `:core:designsystem:assembleDebug` succeeded and `:core:designsystem:testDebugUnitTest` passed 3/3. The component catalog preview rendered in light and dark themes, and both app workspace previews rendered in light and dark themes for visual review. These previews do not replace connected-device validation.

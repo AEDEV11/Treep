@@ -5,7 +5,11 @@ plugins {
 
 android {
     namespace = "com.aedev.treep.core.designsystem"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compile.sdk.get().toInt()) {
+            minorApiLevel = libs.versions.compile.minor.sdk.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.min.sdk.get().toInt()
@@ -23,10 +27,13 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.core.ktx)
     api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.graphics)
     api(libs.androidx.compose.ui.tooling.preview)
+    debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
 }
