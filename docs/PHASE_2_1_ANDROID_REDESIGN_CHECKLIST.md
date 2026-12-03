@@ -52,7 +52,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Partner Android test APK assembled successfully, including UI cases for checklist version, missing requirements and required-field inline errors; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
 - [ ] Validate blank-phone gate, keyboard/IME, upload progression, verification state, accessibility and role navigation on an actual device.
-- [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`. Full Partner acceptance remains partial until state review and connected tests.
+- [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`; latest localized-error/onboarding-validation batch: `d6b504a`. Full Partner acceptance remains partial until state review and connected tests.
 
 ## Stage G — Live Android Firebase configuration and device validation
 

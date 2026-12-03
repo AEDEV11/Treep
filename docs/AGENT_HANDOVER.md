@@ -6,9 +6,9 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Latest Android app checkpoint: `9db1e04` — `feat(android): redesign Passenger app shell`; Partner shell: `f0e5fff`; shared identity/onboarding: `ff20604`; SDK catalog: `a98b05e`; live OAuth config: `199aaf2`.
+- Latest focused Android checkpoint: `d6b504a` — `fix(android): localize identity errors and onboarding validation`. Passenger app shell: `9db1e04`; Partner shell: `f0e5fff`; shared identity/onboarding: `ff20604`; SDK catalog: `a98b05e`; live OAuth config: `199aaf2`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
-- Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`.
+- Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
@@ -47,7 +47,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 - `env OPENSSL_CONF=/dev/null npm run test:phase2` could not start the Firebase Emulator Suite because the shell could not spawn `java -version`; this session did not rerun emulator or Rules tests. A fresh `npm audit` attempt failed before results with `EAI_AGAIN registry.npmjs.org`; the existing 20 root / 6 high / 14 moderate, four production gRPC-chain rows, zero Functions findings, and `tar@7.5.24` remain last reported, not newly verified.
 - The safe `npm run firebase:whoami` helper currently reports no authorized Firebase CLI account, with no token or configuration values printed. No cloud reads or mutations were performed in this session. `adb devices -l` is empty and `/dev/kvm` is unavailable; connected UI tests and actual device screenshot recapture remain blocked.
 
-- Latest local source batch is ready for a focused checkpoint: shared auth/session and upload errors map through English/Filipino resources without exposing raw exception text; Partner onboarding now presents inline required-field and stage-specific missing document/declaration/phone guidance. Added `IdentityErrorResourcesTest` and a Partner UI test for inline validation. The identity JVM suite passed 10/10. The final Gradle batch passed identity unit tests, identity Android test APK assembly, Passenger and Partner `devDebug`/`stagingDebug`/`prodDebug` assembly, and both app `devDebug` Android test APK assembly tasks. Connected tests remain unrun.
+- Latest local source batch was committed as `d6b504a`: shared auth/session and upload errors map through English/Filipino resources without exposing raw exception text; Partner onboarding presents inline required-field and stage-specific missing document/declaration/phone guidance. Added `IdentityErrorResourcesTest` and a Partner UI test for inline validation. The identity JVM suite passed 10/10. The final Gradle batch passed identity unit tests, identity Android test APK assembly, Passenger and Partner `devDebug`/`stagingDebug`/`prodDebug` assembly, and both app `devDebug` Android test APK assembly tasks. Connected tests remain unrun.
 - Final `git diff --check` passed and the official logo source hash still matches `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`.
 
 ## Next actionable task
