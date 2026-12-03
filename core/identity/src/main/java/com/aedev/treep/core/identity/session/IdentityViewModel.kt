@@ -29,8 +29,13 @@ class IdentityViewModel @Inject constructor(
     suspend fun reauthenticateWithGoogle(activity: Activity, webClientId: String): SignedInUser =
         useCases.reauthenticateWithGoogle(activity, webClientId)
 
-    override suspend fun requestPhoneCode(activity: Activity, phoneNumber: String, resendId: String?, reauthenticate: Boolean) =
-        useCases.requestPhoneCode(activity, phoneNumber, resendId, reauthenticate)
+    override suspend fun requestPhoneCode(
+        activity: Activity,
+        phoneNumber: String,
+        resendId: String?,
+        linkToCurrentUser: Boolean,
+        reauthenticate: Boolean,
+    ) = useCases.requestPhoneCode(activity, phoneNumber, resendId, linkToCurrentUser, reauthenticate)
 
     override suspend fun verifyPhoneCode(verificationId: String, code: String, linkToCurrentUser: Boolean, reauthenticate: Boolean) =
         useCases.verifyPhoneCode(verificationId, code, linkToCurrentUser, reauthenticate)

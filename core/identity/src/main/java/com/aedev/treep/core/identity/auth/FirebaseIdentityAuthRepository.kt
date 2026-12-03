@@ -60,6 +60,7 @@ class FirebaseIdentityAuthRepository @Inject constructor(
         activity: Activity,
         e164PhoneNumber: String,
         resendVerificationId: String?,
+        linkToCurrentUser: Boolean,
         reauthenticate: Boolean,
     ): PhoneVerificationStart = safeAuth {
         val forceResendToken = resendVerificationId?.let { resendTokens[it] }
@@ -73,16 +74,24 @@ class FirebaseIdentityAuthRepository @Inject constructor(
             val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                 override fun onVerificationCompleted(credential: PhoneAuthCredential) {
                     val currentUser = auth.currentUser
-                    if (reauthenticate && currentUser == null) {
+                    val action = phoneCredentialAction(
+                        hasCurrentUser = currentUser != null,
+                        linkToCurrentUser = linkToCurrentUser,
+                        reauthenticate = reauthenticate,
+                    )
+                    if (action == PhoneCredentialAction.CURRENT_USER_REQUIRED) {
                         if (continuation.isActive) {
-                            continuation.resumeWithException(IllegalStateException("Sign in before reauthenticating."))
+                            continuation.resumeWithException(
+                                IllegalStateException("The signed-in account is no longer available."),
+                            )
                         }
                         return
                     }
-                    val task = when {
-                        reauthenticate && currentUser != null -> currentUser.reauthenticate(credential)
-                        currentUser == null -> auth.signInWithCredential(credential)
-                        else -> currentUser.linkWithCredential(credential)
+                    val task = when (action) {
+                        PhoneCredentialAction.SIGN_IN -> auth.signInWithCredential(credential)
+                        PhoneCredentialAction.LINK -> checkNotNull(currentUser).linkWithCredential(credential)
+                        PhoneCredentialAction.REAUTHENTICATE -> checkNotNull(currentUser).reauthenticate(credential)
+                        PhoneCredentialAction.CURRENT_USER_REQUIRED -> error("Signed-in account is required.")
                     }
                     task.addOnCompleteListener { completed ->
                         if (completed.isSuccessful) {
@@ -125,21 +134,28 @@ class FirebaseIdentityAuthRepository @Inject constructor(
     ): com.aedev.treep.core.identity.model.SignedInUser = safeAuth {
         val credential = PhoneAuthProvider.getCredential(verificationId, smsCode)
         val currentUser = auth.currentUser
-        if (reauthenticate) {
-            val user = currentUser ?: error("Sign in before reauthenticating.")
-            user.reauthenticate(credential).awaitValue()
-            resendTokens.remove(verificationId)
-            user.toTreepUser()
-        } else {
-            val result = if (linkToCurrentUser && currentUser != null) {
-                currentUser.linkWithCredential(credential).awaitValue()
-            } else {
-                auth.signInWithCredential(credential).awaitValue()
-            }
-            resendTokens.remove(verificationId)
-            result.user?.toTreepUser() ?: auth.currentUser?.toTreepUser()
-            ?: error("Firebase returned no user after phone authentication.")
+        val action = phoneCredentialAction(
+            hasCurrentUser = currentUser != null,
+            linkToCurrentUser = linkToCurrentUser,
+            reauthenticate = reauthenticate,
+        )
+        if (action == PhoneCredentialAction.CURRENT_USER_REQUIRED) {
+            error("The signed-in account is no longer available.")
         }
+        val result = when (action) {
+            PhoneCredentialAction.SIGN_IN -> auth.signInWithCredential(credential).awaitValue()
+            PhoneCredentialAction.LINK -> checkNotNull(currentUser).linkWithCredential(credential).awaitValue()
+            PhoneCredentialAction.REAUTHENTICATE -> {
+                val user = checkNotNull(currentUser)
+                user.reauthenticate(credential).awaitValue()
+                resendTokens.remove(verificationId)
+                return@safeAuth user.toTreepUser()
+            }
+            PhoneCredentialAction.CURRENT_USER_REQUIRED -> error("Signed-in account is required.")
+        }
+        resendTokens.remove(verificationId)
+        result.user?.toTreepUser() ?: auth.currentUser?.toTreepUser()
+        ?: error("Firebase returned no user after phone authentication.")
     }
 
     override suspend fun signOut() {

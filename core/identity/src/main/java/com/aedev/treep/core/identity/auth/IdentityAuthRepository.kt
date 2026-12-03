@@ -18,6 +18,7 @@ interface IdentityAuthRepository {
         activity: Activity,
         e164PhoneNumber: String,
         resendVerificationId: String? = null,
+        linkToCurrentUser: Boolean = false,
         reauthenticate: Boolean = false,
     ): PhoneVerificationStart
     suspend fun verifyPhoneCode(

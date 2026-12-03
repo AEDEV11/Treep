@@ -18,6 +18,7 @@ class UnavailableIdentityAuthRepository : IdentityAuthRepository {
         activity: Activity,
         e164PhoneNumber: String,
         resendVerificationId: String?,
+        linkToCurrentUser: Boolean,
         reauthenticate: Boolean,
     ): PhoneVerificationStart = unavailable()
 

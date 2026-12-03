@@ -508,6 +508,7 @@ fun PhoneAuthenticationScreen(
                         val result = authActions.requestPhoneCode(
                             activity ?: error("Phone verification is unavailable in this screen."),
                             normalized,
+                            linkToCurrentUser = linkToCurrentUser,
                             reauthenticate = reauthenticate,
                         )
                     ) {
@@ -647,6 +648,7 @@ fun PhoneAuthenticationScreen(
                                                 activity ?: error("Phone verification is unavailable in this screen."),
                                                 phone,
                                                 verificationId,
+                                                linkToCurrentUser,
                                                 reauthenticate,
                                             )
                                             if (result is PhoneVerificationStart.CodeSent) verificationId = result.verificationId

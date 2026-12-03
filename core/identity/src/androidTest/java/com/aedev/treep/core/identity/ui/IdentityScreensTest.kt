@@ -200,6 +200,30 @@ class IdentityScreensTest {
     }
 
     @Test
+    fun phoneFlowPreservesExplicitAccountLinkIntent() {
+        val actions = FakePhoneAuthenticationActions()
+        composeRule.setContent {
+            TreepTheme {
+                PhoneAuthenticationScreen(
+                    authActions = actions,
+                    linkToCurrentUser = true,
+                    onComplete = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onNode(hasSetTextAction()).performTextInput("09171234567")
+        composeRule.onNodeWithText("Send code").performClick()
+        composeRule.onNodeWithText("6-digit code").performTextInput("123456")
+        composeRule.onNodeWithText("Verify and continue").performClick()
+        composeRule.runOnIdle {
+            assertTrue(actions.requestedLinkToCurrentUser.single())
+            assertTrue(actions.verifiedLinkToCurrentUser.single())
+        }
+    }
+
+    @Test
     fun policyConsentRequiresBothCheckboxesBeforeEnablingAccept() {
         val viewModel = createTestIdentityViewModel()
         val policies = PolicyDocuments(
@@ -276,17 +300,21 @@ class IdentityScreensTest {
 
     private class FakePhoneAuthenticationActions : PhoneAuthenticationActions {
         val requestedNumbers = mutableListOf<String>()
+        val requestedLinkToCurrentUser = mutableListOf<Boolean>()
         val requestedReauthentication = mutableListOf<Boolean>()
         val verifiedCodes = mutableListOf<String>()
+        val verifiedLinkToCurrentUser = mutableListOf<Boolean>()
         val verifiedReauthentication = mutableListOf<Boolean>()
 
         override suspend fun requestPhoneCode(
             activity: Activity,
             phoneNumber: String,
             resendId: String?,
+            linkToCurrentUser: Boolean,
             reauthenticate: Boolean,
         ): PhoneVerificationStart {
             requestedNumbers += phoneNumber
+            requestedLinkToCurrentUser += linkToCurrentUser
             requestedReauthentication += reauthenticate
             return PhoneVerificationStart.CodeSent("synthetic-verification-session")
         }
@@ -298,6 +326,7 @@ class IdentityScreensTest {
             reauthenticate: Boolean,
         ): SignedInUser {
             verifiedCodes += code
+            verifiedLinkToCurrentUser += linkToCurrentUser
             verifiedReauthentication += reauthenticate
             return SignedInUser("synthetic-user", "Synthetic", null, "+639171234567", false, true, null)
         }

@@ -9,6 +9,7 @@ interface PhoneAuthenticationActions {
         activity: Activity,
         phoneNumber: String,
         resendId: String? = null,
+        linkToCurrentUser: Boolean = false,
         reauthenticate: Boolean = false,
     ): PhoneVerificationStart
 

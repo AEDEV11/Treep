@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-03 — Shared identity state review
+
+- Rejected missing or unknown verification statuses and unsupported partner types instead of falling back to editable drafts. Phone OTP now preserves the caller's explicit sign-in, account-link, or reauthentication intent during automatic verification and code entry; link/reauth require the original current account.
+- Added parser, phone-action and Compose intent coverage. Identity JVM tests passed 17/17; Passenger/Partner dev, staging and production Android builds and their dev test APKs passed/compiled. Connected UI tests remain unrun because no device is attached and the available API 35/API 37 emulators crash during startup.
+- Emulator regression passed 7/7 in `demo-treep`; Functions tests passed 2/2; Public browser tests passed 19 with one Hosting-only skip; the compiled Admin login smoke passed at desktop and mobile sizes. Dependency audits remain at 20 root findings (6 high, 14 moderate), four production gRPC-chain rows and zero Functions findings. No cloud mutation or deployment occurred. Phase 2.1 remains open.
+
+## 2026-12-03 — Admin compiled-live smoke wait
+
+- Updated the compiled Admin browser smoke to wait for `domcontentloaded` instead of full network idle, since optional external App Check/reCAPTCHA traffic can continue after the login view is usable. The Chromium smoke passed render, reload, assets and error checks at 1440×900 and 390×844. It made no App Check request from the login page; protected-call verification remains open.
+
 ## 2026-12-03 — Android error handling and onboarding validation
 
 - Localized shared identity/auth/session and upload errors in English and Filipino instead of showing raw exception text. Partner onboarding now shows inline missing-field validation and stage-specific guidance for required documents, declarations and Philippine phone verification.

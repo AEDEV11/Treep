@@ -25,8 +25,15 @@ class IdentityUseCases @Inject constructor(
         activity: Activity,
         e164PhoneNumber: String,
         resendId: String? = null,
+        linkToCurrentUser: Boolean = false,
         reauthenticate: Boolean = false,
-    ): PhoneVerificationStart = authRepository.requestPhoneCode(activity, e164PhoneNumber, resendId, reauthenticate)
+    ): PhoneVerificationStart = authRepository.requestPhoneCode(
+        activity,
+        e164PhoneNumber,
+        resendId,
+        linkToCurrentUser,
+        reauthenticate,
+    )
 
     suspend fun verifyPhoneCode(
         verificationId: String,

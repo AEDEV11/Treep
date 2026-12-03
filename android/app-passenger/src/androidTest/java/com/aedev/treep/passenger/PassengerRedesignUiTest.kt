@@ -118,7 +118,13 @@ class PassengerRedesignUiTest {
             phoneNumber = "+639171234567",
         )
         val fakePhoneActions = object : PhoneAuthenticationActions {
-            override suspend fun requestPhoneCode(activity: Activity, phoneNumber: String, resendId: String?, reauthenticate: Boolean) =
+            override suspend fun requestPhoneCode(
+                activity: Activity,
+                phoneNumber: String,
+                resendId: String?,
+                linkToCurrentUser: Boolean,
+                reauthenticate: Boolean,
+            ) =
                 PhoneVerificationStart.CodeSent("synthetic-session")
             override suspend fun verifyPhoneCode(verificationId: String, code: String, linkToCurrentUser: Boolean, reauthenticate: Boolean) =
                 SignedInUser("uid", "Juan", null, "+639171234567", false, true, null)

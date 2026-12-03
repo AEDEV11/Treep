@@ -76,6 +76,12 @@ During deployment preflight, `firebase login:list --json` emitted cached local C
 
 The unchanged lockfiles were re-audited: root `npm audit` reports 20 findings (6 high, 14 moderate), `npm audit --omit=dev` reports four high rows from the same `@grpc/grpc-js` chain, and the Functions workspace reports zero. No dependency was upgraded, overridden, suppressed or marked fixed. The compatible Firebase JS SDK release containing the upstream gRPC fix is still pending the previously documented 9 December release window; recheck published metadata before a future dependency change. The `tar@7.5.24` finding remains in development/install tooling, including the reachable Re2/node-gyp header extraction fallback during installation. This continuation built Android and ran local tests but did not deploy new Hosting, Functions or Rules artifacts; it did not change the exposure of the browser-unreachable Node gRPC transport or the installation-time `tar` path. See [PHASE_2_1_LIVE_CONTINUATION.md](PHASE_2_1_LIVE_CONTINUATION.md) for current validation and approval gates.
 
-## Audit refresh attempt — 3 December 2026
+## Fresh audit refresh — 3 December 2026
 
-A fresh root audit was attempted with the process-local OpenSSL workaround, but npm could not resolve `registry.npmjs.org` (`EAI_AGAIN`) and returned no new audit report. Therefore the counts above remain the last reported findings, not a fresh confirmation from this attempt. No dependency, lockfile, override or risk status changed. Retry after registry connectivity returns and retain the required review on or after 9 December 2026.
+Registry access is available again. The unchanged dependency graph was freshly audited with `env OPENSSL_CONF=/dev/null npm audit --json`, `env OPENSSL_CONF=/dev/null npm audit --omit=dev --json`, and `env OPENSSL_CONF=/dev/null npm audit --prefix firebase/functions --json`. Results match the existing baseline: **20** root package findings (6 high, 14 moderate), **4** production-only high rows from the same `@grpc/grpc-js` advisory chain, and **0** Functions findings. The root report still includes the development-tooling `tar@7.5.24` advisories. Npm's suggested remediation requires major Firebase/tooling range changes; no compatible complete fix was verified. No dependency, lockfile, override, suppression, or risk acceptance changed. Re-audit after the Firebase SDK release window on or after 9 December 2026.
+
+An earlier same-day attempt recorded below failed on registry DNS (`EAI_AGAIN`) and did not produce results; this successful refresh supersedes that attempt.
+
+## Earlier audit refresh attempt — 3 December 2026
+
+A fresh root audit was attempted with the process-local OpenSSL workaround, but npm could not resolve `registry.npmjs.org` (`EAI_AGAIN`) and returned no new audit report. Therefore the counts above were then only the last reported findings. No dependency, lockfile, override or risk status changed.

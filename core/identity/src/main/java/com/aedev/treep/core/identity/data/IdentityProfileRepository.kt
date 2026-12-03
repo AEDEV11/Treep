@@ -94,17 +94,21 @@ class FirebaseIdentityProfileRepository @Inject constructor(
                 if (error != null) {
                     close(error)
                 } else {
-                    val latest = snapshot?.documents?.firstOrNull()?.let { document ->
-                        VerificationSummary(
-                            requestId = document.id,
-                            status = enumOr(VerificationStatus.DRAFT, document.getString("status")),
-                            partnerType = enumOr(PartnerType.INDEPENDENT_DRIVER, document.getString("partnerType")),
-                            decisionReason = document.getString("decisionReason"),
-                            additionalInformation = document.getString("additionalInformation"),
-                            updatedAt = document.getTimestamp("updatedAt"),
-                        )
+                    try {
+                        val latest = snapshot?.documents?.firstOrNull()?.let { document ->
+                            VerificationSummary(
+                                requestId = document.id,
+                                status = parseVerificationStatus(document.getString("status")),
+                                partnerType = parseVerificationPartnerType(document.getString("partnerType")),
+                                decisionReason = document.getString("decisionReason"),
+                                additionalInformation = document.getString("additionalInformation"),
+                                updatedAt = document.getTimestamp("updatedAt"),
+                            )
+                        }
+                        trySend(latest)
+                    } catch (failure: Exception) {
+                        close(failure)
                     }
-                    trySend(latest)
                 }
             }
         awaitClose { registration.remove() }
@@ -227,6 +231,16 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toUserProfile(): User
 
 private inline fun <reified T : Enum<T>> enumOr(fallback: T, value: String?): T =
     value?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: fallback
+
+internal fun parseVerificationStatus(value: String?): VerificationStatus =
+    VerificationStatus.entries.firstOrNull { it.name == value }
+        ?: throw IllegalStateException("Unsupported verification status.")
+
+internal fun parseVerificationPartnerType(value: String?): PartnerType = when (value) {
+    PartnerType.INDEPENDENT_DRIVER.name -> PartnerType.INDEPENDENT_DRIVER
+    PartnerType.FLEET_OPERATOR.name -> PartnerType.FLEET_OPERATOR
+    else -> throw IllegalStateException("Unsupported verification partner type.")
+}
 
 private suspend fun <T> com.google.android.gms.tasks.Task<T>.awaitValue(): T =
     kotlinx.coroutines.suspendCancellableCoroutine { continuation ->

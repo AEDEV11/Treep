@@ -12,6 +12,49 @@ Updated: 2026-12-03
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
+## Latest continuation update — 3 December 2026
+
+- Start of this continuation: branch `main`, HEAD `7ab035e` (`docs: record Partner phone validation checkpoint`). The owner changes in `gradle.properties`, untracked `gradle/gradle-daemon-jvm.properties`, and inherited `docs/screenshots/android-redesign/` were preserved and excluded from commits.
+- Shared identity review found that unknown/missing Firestore verification status/type fell back to an editable `DRAFT`/`INDEPENDENT_DRIVER`, and OTP automatic verification selected link versus sign-in from the current Firebase user instead of the explicit UI intent. The source batch now rejects unsupported verification values, carries explicit sign-in/link/reauth intent through phone-code request/resend, and fails closed if the original account is missing. Added parser, action-selection, and Compose intent-coverage tests.
+- Verification: identity JVM suite 17/17; design-system 3/3; Firebase 4/4. Passenger and Partner dev/staging/prod Android builds succeeded. Passenger, Partner and core identity `devDebug` Android test APKs compiled; connected UI tests did not run. Both live `devDebug` app builds passed with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`.
+- Regression: `env OPENSSL_CONF=/dev/null npm run test:emulators` passed 7/7 against `demo-treep`; Functions domain unit tests passed 2/2; `npm run build:web` passed; Public Playwright passed 19 with one Hosting-only skip. The Admin compiled-live Chromium smoke passed 1440×900 and 390×844 after changing its navigation wait to `domcontentloaded`; it tested the login screen only and made no App Check request. No credential submission occurred.
+- Dependency audit refreshed successfully: root 20 findings (6 high, 14 moderate), production-only 4 high package rows from the same gRPC chain, Functions 0. No dependency or lockfile change was made; retain the 9 December 2026 Firebase re-audit.
+- Emulator conditions changed since the previous handover: `/dev/kvm`, Android SDK and Playwright Chromium are present; DNS to npm and Google storage resolves. `adb devices -l` is empty and API 37/API 35 AVD launches crashed in emulator `RenderThread` with SIGSEGV. Firebase CLI `projects:list` can see `treep-c0e36`, but the active gcloud identity receives permission denied for that project. Do not infer a valid GCP role from Firebase CLI visibility.
+- The implementation and test-source changes are compiled but not yet committed at this point in the handover. APK outputs were inspected after the final live dev build; `devDebug` uses the live Firebase selector and debug App Check flag, while staging/production outputs use their normal flavor configuration.
+- No cloud writes, Hosting/Functions/Rules deployment, real SMS, App Check enforcement change, Git push or Phase 3 work occurred.
+
+### Verified APK outputs
+
+| Variant | Exact repository path | Size | SHA-256 |
+|---|---|---:|---|
+| Passenger `devDebug` (live config) | `android/app-passenger/build/outputs/apk/dev/debug/app-passenger-dev-debug.apk` | 22,922,674 bytes | `3a1f99d45f6311ddef7fbb5893fc02f15e4bb03e6d930be0dad4ce6191345647` |
+| Passenger `stagingDebug` | `android/app-passenger/build/outputs/apk/staging/debug/app-passenger-staging-debug.apk` | 22,922,662 bytes | `10b1d18eb8ce5e28a753173013915bc69d074a1316146238525fd68f449a2576` |
+| Passenger `prodDebug` | `android/app-passenger/build/outputs/apk/prod/debug/app-passenger-prod-debug.apk` | 22,922,638 bytes | `082f2430da2a397d6f73fcce6fb78e293df95dc342483c3f038e274a401b9e8b` |
+| Partner `devDebug` (live config) | `android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk` | 22,935,426 bytes | `fe71f879f15b54a07a2d8dd095d3a27bd46cbb1a88116a070dcd909164f9cf04` |
+| Partner `stagingDebug` | `android/app-partner/build/outputs/apk/staging/debug/app-partner-staging-debug.apk` | 22,935,418 bytes | `db288bb77810f12c698bb612e1a295af9782620857eaec472fa7bec5d019f281` |
+| Partner `prodDebug` | `android/app-partner/build/outputs/apk/prod/debug/app-partner-prod-debug.apk` | 22,935,398 bytes | `0c069dbda2268c717d68251e198038e0eacdcb13fca82d978719a97312b4e5d7` |
+
+Compiled test APKs: Passenger `android/app-passenger/build/outputs/apk/androidTest/dev/debug/app-passenger-dev-debug-androidTest.apk` (1,156,479 bytes, SHA-256 `4e5efc8fd10e726bb9380f4598f566671f080df78627279fa55c7ce8361d7206`); Partner `android/app-partner/build/outputs/apk/androidTest/dev/debug/app-partner-dev-debug-androidTest.apk` (1,136,252 bytes, SHA-256 `fba702037802b7b8ba170270a8e8e86224d0bc7af03d87a3b0aa800c1d2966a6`); shared identity `core/identity/build/outputs/apk/androidTest/debug/identity-debug-androidTest.apk` (23,461,924 bytes, SHA-256 `0e90a91372a7d51df7e8d29dfc45246ce390768fe7479c5597015d1a1fdbdee8`). They compiled; they were not executed on a device.
+
+### Last executed validation commands
+
+- Android unit tests and test APK compile: `./gradlew :core:identity:testDebugUnitTest :core:identity:assembleDebugAndroidTest :android:app-passenger:assembleDevDebugAndroidTest`.
+- All Passenger/Partner variants, Android test APKs and shared JVM suites: `./gradlew :android:app-passenger:assembleDevDebug :android:app-passenger:assembleStagingDebug :android:app-passenger:assembleProdDebug :android:app-passenger:assembleDevDebugAndroidTest :android:app-partner:assembleDevDebug :android:app-partner:assembleStagingDebug :android:app-partner:assembleProdDebug :android:app-partner:assembleDevDebugAndroidTest :core:designsystem:testDebugUnitTest :core:firebase:testDebugUnitTest :core:identity:testDebugUnitTest`.
+- Live Android dev builds: `./gradlew :android:app-passenger:assembleDevDebug :android:app-partner:assembleDevDebug -PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`.
+- Emulator and Functions: `env OPENSSL_CONF=/dev/null npm run test:emulators` (7/7, `demo-treep` only); `env OPENSSL_CONF=/dev/null npm run test:functions:unit` (2/2).
+- Web build and browser regression: `env OPENSSL_CONF=/dev/null npm run build:web`; `env OPENSSL_CONF=/dev/null npm --workspace @treep/public-web run test:e2e` (19 passed, one Hosting-only skip); `env OPENSSL_CONF=/dev/null npm --workspace @treep/admin-web run test:e2e:compiled-live` (Chromium passed at 1440×900 and 390×844).
+- Dependency audit: `env OPENSSL_CONF=/dev/null npm audit --json`; `env OPENSSL_CONF=/dev/null npm audit --omit=dev --json`; `env OPENSSL_CONF=/dev/null npm audit --prefix firebase/functions --json`.
+- Firebase CLI readbacks `firebase projects:list` and `firebase apps:list ANDROID --project treep-c0e36` succeeded. `gcloud projects describe treep-c0e36` failed because the active gcloud account lacks project access.
+
+The first full Public browser run had one privacy-page visibility timeout; the focused retry and clean full rerun passed. Admin smoke only exercised login rendering and did not request an App Check token or call a protected endpoint. No credential was submitted.
+
+### Exact next action
+
+1. Run `git diff --check`, review the identity source/test and Admin smoke changes, stage only those sources/tests and the updated docs, then make focused local commits. Do not stage `gradle.properties`, `gradle/gradle-daemon-jvm.properties`, or any screenshot.
+3. Continue the remaining Passenger/Partner state review. Revisit connected tests and actual Android screenshots when a device is attached or an AVD can boot. Do not describe compiled instrumentation tests as executed UI tests.
+4. For more live GCP readbacks, use the owner-authorized gcloud identity; the current active gcloud account cannot read `treep-c0e36`. Firebase CLI visibility alone does not grant GCP IAM access.
+5. Recheck the dependency graph on/after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
+
 ## Existing implementation at resume
 
 The initial status included inherited changes in:
@@ -25,7 +68,7 @@ The initial status included inherited changes in:
 
 These are inherited changes. Stage only files deliberately included in focused commits.
 
-## Completed and validated in this resume
+## Earlier resume record (historical; superseded by the latest continuation update)
 
 - Firebase CLI identity helper checkpoint `73d055e`: tests passed 2/2. The helper parses active-account and bullet-list multi-account output, strips terminal controls, validates/deduplicates email addresses, suppresses raw CLI output, rejects JSON/debug invocations, and removes `FIREBASE_TOKEN` from the child environment.
 - Shared design system built with `:core:designsystem:assembleDebug`; `:core:designsystem:testDebugUnitTest` passed 3/3.
@@ -52,7 +95,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 - Further phone-flow review found the onboarding gate checked only for a `+63` prefix. Commit `b30b5e3` uses `PhilippinePhoneNumber.normalize` for full canonical validation and adds an instrumentation case for malformed `+63` input. `:core:identity:testDebugUnitTest` passed 10/10; Partner dev/staging/prod builds and its dev Android test APK built successfully. Connected execution remains blocked by missing device/KVM.
 - Final `git diff --check` passed and the official logo source hash still matches `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`.
 
-## Next actionable task
+## Earlier next tasks (superseded by the latest continuation update)
 
 1. Continue the focused review of shared account/auth, Partner verification and invitation states using the existing Android implementation and tests; keep Phase 2.1 open until device and emulator acceptance is available.
 2. For current cloud read-only assessments, the owner must run `firebase login` locally; the safe identity helper currently reports no authorized account. Do not use JSON login-list diagnostics or expose tokens.
@@ -70,7 +113,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 
 - Firebase project: `treep-c0e36`; emulator project: `demo-treep`.
 - Last reported Admin Hosting version: `7e3035d4f2999005`; deployed source commit `9749d904fe45931befe048cfea63ad6cf5e99d80`; rollback version `f43ef12088863eaa`.
-- The current safe `npm run firebase:whoami` check reports no authorized Firebase CLI account and emits only a generic status. Local builds do not require reauthentication; owner login is required for remaining live read-only assessments.
+- `npm run firebase:whoami` now reports a cached Firebase CLI account without exposing its address in this document; `firebase projects:list` showed `treep-c0e36`. This does not establish GCP IAM access. The active gcloud identity was denied by `gcloud projects describe treep-c0e36`; use an owner-authorized identity for IAM, Storage, App Check and billing readbacks.
 - Dependency risks and the scheduled 9 December 2026 Firebase SDK re-audit remain documented in `docs/SECURITY_DEPENDENCY_AUDIT.md`.
 
 See `docs/PHASE_2_1_ANDROID_REDESIGN_CHECKLIST.md` for remaining work and verification evidence.

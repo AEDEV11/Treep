@@ -38,6 +38,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [ ] Review all shared authentication, account, navigation and screen states against the Phase 2 requirements.
 - [x] Passenger Home shows a planned state and explicitly says routes, schedules and seat booking are unavailable. Removed placeholder pickup/drop-off values and future booking walkthrough copy; English/Filipino resources match.
 - [x] Shared auth/session error codes and upload failures map to English/Filipino resources instead of displaying raw exception text.
+- [x] The shared identity review found and fixed two fail-closed gaps: unknown/missing verification states and invitation-only partner types no longer become editable drafts; phone OTP now follows explicit sign-in, account-link, or reauthentication intent and requires the original signed-in user for link/reauth.
 - [x] Passenger `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
 - [x] Passenger Android test APK assembled successfully, including the Home/guest navigation test against truthful pre-launch copy; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/passenger/`; inspected home light/dark. Test fixtures use synthetic sample data.
@@ -48,6 +49,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 - [ ] Review all onboarding, draft persistence, upload, verification, invitation, role navigation and account states against Phase 2 requirements.
 - [x] Partner onboarding carries the server `requirementsVersion` into the document step, displays an explicit unavailable state when the server returns no required document categories, and uses localized upload-success copy. State is keyed by request ID. Missing required fields now show inline validation and stage-specific document, declaration, and Philippine phone guidance. Missing or unsupported verification types now show a localized retry state instead of silently selecting another type. The phone gate uses the shared Philippine mobile-number normalizer, not a country-code prefix check.
+- [x] Verification-listener decoding rejects unknown or missing backend status/type values, including invitation-only `ASSIGNED_DRIVER`, rather than treating them as an editable draft. Parser tests cover every supported status and both supported self-service partner types.
 - [x] Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
 - [x] Partner Android test APK assembled successfully, including UI cases for checklist version, missing requirements, required-field inline errors, unsupported verification types, and malformed Philippine phone input; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
@@ -60,30 +62,32 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Ran both live `devDebug` builds with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`; they succeeded. Gradle source asserts Firebase project `treep-c0e36`, a matching app registration, live emulator isolation and debug-only App Check selection.
 - [x] Required a configured OAuth web client ID for both live builds because Google sign-in consumes it. Both builds passed after this validation was made mandatory; config change is committed in `199aaf2`.
 - [x] SDK 37 minor API catalog and dependent Android library build scripts are committed in `a98b05e`.
-- [ ] Read back safe generated BuildConfig fields and directly verify signing SHA-1/SHA-256 against Firebase registration. Generated outputs/Google Services JSON are hidden by IDE exclusion rules; signingReport succeeded but its fingerprint output was not exposed by Android Studio.
-- [ ] Check device availability. Current `adb devices -l` is empty; `TreepPhase21Api35` failed to start because `/dev/kvm` is absent and x86_64 emulation requires acceleration.
+- [x] Read-only Firebase CLI app listing returned the Passenger Development and Partner Development Android registrations in `treep-c0e36`; the Gradle live-build assertions matched the configured project/application registration. This does not verify signing fingerprints.
+- [ ] Read back safe generated BuildConfig fields and directly verify signing SHA-1/SHA-256 against Firebase registration. Generated outputs/Google Services JSON are hidden by IDE exclusion rules; matching Firebase Console fingerprints remain unverified.
+- [ ] Check device availability. `adb devices -l` is empty. `/dev/kvm` exists, but API 37 and API 35 emulator launches crashed in Android emulator `RenderThread` with SIGSEGV; no instrumentation test executed.
 - [ ] If hardware becomes available, install development APKs and validate startup/session restoration and permitted auth paths. Do not send real SMS or delete live accounts.
-- [ ] APK output paths could not be verified because build output directories are excluded from IDE file listing. Continue after exclusion/hardware availability.
+- [x] APK output paths were located under each app's `build/outputs/apk/{dev,staging,prod}/debug/`; current sizes and hashes are recorded in `AGENT_HANDOVER.md`.
 
 ## Stage H — Remaining Phase 2.1
 
-- [ ] Rerun the documented synthetic verification lifecycle against `demo-treep`. The prior continuation document records an earlier 1/1 pass. A follow-up `test:phase2` run with explicit JDK 25 reached the emulator launcher and confirmed `demo-treep`, but DNS resolution for `storage.googleapis.com` failed while downloading the Firestore emulator v1.22.0; no integration or Rules tests ran and no cloud mutation occurred.
-- [ ] Continue the App Check investigation without weakening protection. Existing evidence records headless Chromium 403 responses and prior interactive protected success; this session produced no new browser evidence because the Playwright Chromium executable is absent.
-- [ ] Refresh read-only IAM, Storage, App Check, billing, privacy/legal/retention/deletion assessments. Prior partial readbacks are documented in `PHASE_2_1_LIVE_CONTINUATION.md`; the current safe Firebase CLI identity helper reports no authorized account, so new cloud inspection needs owner login.
-- [ ] Refresh dependency findings after registry access and the documented upstream release window. The current audit attempt failed with `EAI_AGAIN registry.npmjs.org`; last reported findings remain 20 root (6 high, 14 moderate), four production gRPC-chain high rows, zero Functions findings, and unresolved `tar@7.5.24`. Do not force upgrades or mark findings fixed.
+- [x] Synthetic `demo-treep` Firestore/Storage Rules and Phase 2 emulator regression passed 7/7 using `env OPENSSL_CONF=/dev/null npm run test:emulators`; no live project was targeted.
+- [ ] Continue App Check review without weakening protection. The compiled Admin login smoke passed in Chromium at 1440×900 and 390×844, with no App Check request from the login screen. It did not call protected endpoints; the prior headless 403 versus interactive protected-success discrepancy remains unverified.
+- [ ] Refresh read-only IAM, Storage, App Check, billing, privacy/legal/retention/deletion assessments. Firebase CLI `projects:list` and `apps:list ANDROID` show the project and Android registrations, but the active gcloud identity received permission denied for `gcloud projects describe treep-c0e36`; use an owner-authorized gcloud identity before further GCP readbacks. No cloud resource was changed.
+- [x] Fresh dependency audits completed after registry access: root 20 findings (6 high, 14 moderate), production-only 4 high rows from the same gRPC chain, Functions 0. No lockfile, dependency, override, or risk status changed; re-audit Firebase on or after 9 December 2026.
 
 ## Stage I — Final regression
 
-- [x] Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks; exact live `devDebug` build with requested Firebase flags.
-- [x] Design-system and identity JVM tests: 3/3 and 10/10. App JVM test tasks succeeded, with no app JVM test sources. Passenger, Partner and core identity Android test APKs compiled.
-- [x] Functions domain unit tests passed 2/2. Public and Admin web builds completed with `env OPENSSL_CONF=/dev/null npm run build:web`.
+- [x] Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks; both live `devDebug` builds also passed with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`.
+- [x] Design-system, Firebase, and identity JVM tests passed 3/3, 4/4, and 17/17. Passenger, Partner, and core identity Android test APKs compiled; connected tests did not run.
+- [x] Functions domain unit tests passed 2/2. Public and Admin production builds completed with `env OPENSSL_CONF=/dev/null npm run build:web`.
+- [x] Public Playwright suite passed 19 tests with 1 Hosting-only test skipped. One earlier full run had a transient privacy-page visibility timeout; the focused retry and subsequent complete run passed.
 - [ ] Compose UI tests; connected tests only when hardware is available.
-- [ ] Firestore/Storage Rules and Phase 2 emulator integration rerun; blocked downloading the Firestore emulator because `storage.googleapis.com` did not resolve. Earlier results remain documented separately.
-- [ ] Admin compiled browser smoke; static artifact assertions/local preview startup passed, browser launch failed because the Playwright Chromium executable is missing. Dependency audit refresh failed with registry DNS `EAI_AGAIN`; prior findings remain unchanged and unresolved.
+- [x] Firestore/Storage Rules and Phase 2 emulator integration passed 7/7 in `demo-treep`.
+- [x] Admin compiled browser smoke passed in Chromium at 1440×900 and 390×844 with successful render/reload, loaded assets, no exceptions or failed requests, and no App Check request on the login page. Firefox/WebKit binaries are unavailable. No credentials were submitted.
 - [x] `git diff --check` and official logo hash verified for this checkpoint.
 - [ ] Sanitized actual light/dark screenshots for both apps; inherited rendered screenshots are present, but no connected recapture occurred in this resume.
-- [ ] Update remaining project docs and report only executed tests/results. Phase 2.1 remains open; Phase 3 has not started.
+- [x] Update project handover, checklist, progress, changelog and dependency audit with executed results. Phase 2.1 remains open; Phase 3 has not started.
 
 ## Toolchain note
 
-Direct shell `./gradlew` lacks Java on `PATH`; use Android Studio Gradle. Firebase CLI works with JDK 25 at `/usr/lib/jvm/java-25-openjdk` set as `JAVA_HOME`, but this host currently cannot resolve `storage.googleapis.com` to download the Firestore emulator. Node requires `OPENSSL_CONF=/dev/null` per process because the configured system OpenSSL path is missing. Playwright Chromium is not installed in the browser cache.
+Use `/usr/lib/jvm/java-25-openjdk` as process-local `JAVA_HOME` and prepend its `bin` to `PATH`. Android SDK and Playwright Chromium are available; DNS to npm and Google storage resolves. Node commands require process-local `OPENSSL_CONF=/dev/null`. `/dev/kvm` exists, but AVD startup currently segfaults in emulator `RenderThread`; no device is attached. Firebase CLI can list `treep-c0e36`; the active gcloud account cannot read that project and must be replaced with an owner-authorized identity for GCP assessments.
