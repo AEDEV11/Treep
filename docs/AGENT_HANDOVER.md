@@ -6,7 +6,7 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Latest focused Android checkpoint: `3a02eb0` — `fix(identity): preserve explicit auth actions`. The intervening Admin smoke harness checkpoint is `88fcc63`. Previous Android checkpoints: `6e8af4a` fail-closed identity state; `b30b5e3` phone validation; `2f01aea` unsupported Partner verification type guard; `d6b504a` localization/onboarding validation; Passenger shell `9db1e04`; Partner shell `f0e5fff`; shared identity/onboarding `ff20604`; SDK catalog `a98b05e`; live OAuth config `199aaf2`.
+- Latest auth implementation checkpoint: `3a02eb0` — `fix(identity): preserve explicit auth actions`; latest test-only checkpoint: `200ca2a` — `test(android): align connected UI expectations`. The Admin smoke harness checkpoint is `88fcc63`. Previous Android checkpoints: `6e8af4a` fail-closed identity state; `b30b5e3` phone validation; `2f01aea` unsupported Partner verification type guard; `d6b504a` localization/onboarding validation; Passenger shell `9db1e04`; Partner shell `f0e5fff`; shared identity/onboarding `ff20604`; SDK catalog `a98b05e`; live OAuth config `199aaf2`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
 - Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`; unsupported type guard `2f01aea`; phone validation `b30b5e3`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
@@ -51,10 +51,11 @@ The first full Public browser run had one privacy-page visibility timeout; the f
 
 ### Exact next action
 
-1. Continue the wider Passenger/Partner auth, account, navigation, verification, invitation and resubmission state review. Revisit connected tests and actual Android screenshots when a device is attached or an AVD can boot. Do not describe compiled instrumentation tests as executed UI tests.
-2. For more live GCP readbacks, use the owner-authorized gcloud identity; the current active gcloud account cannot read `treep-c0e36`. Firebase CLI visibility alone does not grant GCP IAM access.
-3. Continue the protected-call App Check investigation without weakening enforcement; the current compiled login smoke did not request a token or exercise a protected endpoint.
-4. Recheck the dependency graph on/after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
+1. Use the persistent [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md). Connected production-config UI tests and screenshots are complete for the existing synthetic tests.
+2. Obtain a safe provider-supported fictional Philippine test number before OTP/Partner live-flow validation. Do not submit live verification data or process the previously submitted `REQUESTED` account-deletion request without explicit approval and a legal/retention plan.
+3. Resolve the Admin App Check provider-list discrepancy and headless 403 after the one-day SDK throttle expires; do not weaken the provider score, domains or enforcement. Current Auth/Firestore/Storage enforcement is Unenforced.
+4. Ask the owner for gcloud project viewer/read access to refresh IAM, Storage CORS/UBLA/PAP and billing readbacks. Prior GCP readbacks are historical. Obtain legal/business decisions for retention, deletion lifecycle and final consent policy.
+5. Re-audit Firebase/root dependencies on or after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
 
 ## Existing implementation at resume
 
@@ -118,3 +119,14 @@ These are inherited changes. Stage only files deliberately included in focused c
 - Dependency risks and the scheduled 9 December 2026 Firebase SDK re-audit remain documented in `docs/SECURITY_DEPENDENCY_AUDIT.md`.
 
 See `docs/PHASE_2_1_ANDROID_REDESIGN_CHECKLIST.md` for remaining work and verification evidence.
+
+## Final Phase 2.1 validation update — 3 December 2026
+
+- Starting checkpoint: `30d2bde` from the continuation request, with the previously protected owner files/screenshots preserved. The test-only alignment checkpoint at validation start was `200ca2a`; a focused documentation/screenshots commit follows this update.
+- Fresh physical-device run on Samsung SM-A366B / Android 17 passed `:core:identity:connectedDebugAndroidTest` **10/10**, Passenger `connectedProdDebugAndroidTest` **4/4**, Partner `connectedProdDebugAndroidTest` **9/9**. Two focused screenshot methods then passed **1/1** each. Production-config tests have empty Firebase settings; no live sign-in or App Check token exchange occurred on the device.
+- Device captures: 30 synthetic images, 1080×2340, 15 per app, in `docs/screenshots/phase-2.1-device/{passenger,partner}/`. Inherited `docs/screenshots/android-redesign/` remains untouched. Temporary prod and test APKs used for extraction were uninstalled; the existing Passenger/Partner `.dev` packages remained installed.
+- Fresh CLI/config check: development Android package/app IDs and Web OAuth clients match `treep-c0e36`; Firebase SHA readback matches local debug SHA-1 and SHA-256. `signingReport` succeeded. Fresh `appcheck:services:list` reports Auth/Firestore/Storage Unenforced, AI Logic/Realtime Database Off and replay protection Off. App-specific Admin provider query says Enterprise configured (TTL 1h, score 0.5), while aggregate app listing says not configured. A direct headless modular SDK token request returned `appCheck/initial-throttle` with SDK 403 / one-day retry; no token, database call or configuration change.
+- Firebase emulators passed **7/7**, Functions domain tests **2/2**, earlier Admin compiled emulator UI suite passed, Public screenshot-preserving browser suite **18 passed / 1 Hosting-only skip**, compiled Admin live smoke passed at 1440×900 and 390×844. Fresh audit remains root **20** (6 high/14 moderate), production-only **4** high gRPC-chain rows and Functions **0**.
+- All six app APK outputs were rechecked; sizes and hashes remain in `Verified APK outputs`. Fresh Passenger/Partner `prodDebugAndroidTest` artifacts: 1,156,437 bytes / SHA-256 `e2b804b4e638653ad9fc21b11c27a68708fc8ea986533e595fe286c5ba74a526`; 1,164,571 bytes / SHA-256 `d48202408976569011287beeed40a99b95db1c1d15c85863506efc88b838ed90`.
+- Toolchain: Fedora host; Java 25.0.5, Gradle 9.9.3, Node 22.23.1, npm 10.9.8, Firebase CLI 15.34.1, gcloud 594.0.1, Android SDK at `/home/adrielespiritu/Android/Sdk`; `ANDROID_HOME` unset, emulator not on PATH, `/dev/kvm` present, and physical ADB available. DNS resolves for npm/Google Storage.
+- Open gates: safe Philippine OTP path, live Partner verification lifecycle, App Check discrepancy/403, fresh GCP IAM/Storage/billing readback, Filipino/large text/IME/insets/accessibility checks, legal/retention decisions, and dependency re-audit on/after 9 December. No cloud mutation, live verification, real SMS, permanent deletion, push, publish or Phase 3 work.

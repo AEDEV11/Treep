@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Phase 2.1 connected validation and acceptance matrix
+
+- Aligned three Android instrumentation assertions with the user-visible localized error and scrollable settings layout (`200ca2a`). Physical Android 17 connected suites passed: identity 10/10, Passenger 4/4, Partner 9/9.
+- Captured and reviewed 30 actual synthetic-fixture Android screenshots (15 per app) at `docs/screenshots/phase-2.1-device/`.
+- Added a persistent Phase 2.1 acceptance matrix and updated current Android, live-integration, App Check and security evidence. No Firebase resource or live dev-app data was changed.
+
 ## 2026-12-03 — Explicit Android auth actions and deletion errors
 
 - Google sign-in now always signs in rather than implicitly linking an existing Firebase account. Phone automatic verification distinguishes a cancelled in-flight request from normal completion, preserving auto-verification after `CodeSent` while ignoring callbacks for a cancelled request and releasing its resend token.

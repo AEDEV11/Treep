@@ -85,3 +85,11 @@ An earlier same-day attempt recorded below failed on registry DNS (`EAI_AGAIN`) 
 ## Earlier audit refresh attempt — 3 December 2026
 
 A fresh root audit was attempted with the process-local OpenSSL workaround, but npm could not resolve `registry.npmjs.org` (`EAI_AGAIN`) and returned no new audit report. Therefore the counts above were then only the last reported findings. No dependency, lockfile, override or risk status changed.
+
+## Phase 2.1 App Check and dependency status readback — 3 December 2026
+
+Fresh read-only Firebase CLI checks show the Super Admin web app's app-specific `recaptcha-enterprise` provider is configured with a one-hour token TTL and minimum score 0.5. The aggregate `appcheck:apps:list` output simultaneously reported providers as “not configured,” so the two CLI views disagree and need owner-console/API reconciliation. `appcheck:services:list` reports Auth, Firestore and Storage as **Unenforced**, AI Logic and Realtime Database **Off**, and replay protection **Off**. No setting was changed.
+
+A direct modular Firebase App Check SDK token request from headless Chromium on the live Admin origin failed with `appCheck/initial-throttle`; the SDK reported a 403 and a one-day retry interval. No token was exposed, no protected database/function call was made, and no second retry was attempted. The App Check 403's provider-level cause remains unknown. Do not lower the reCAPTCHA score, widen site-key domains, or change enforcement to make automated checks pass.
+
+The dependency graph was not changed in this validation. The audit results above remain current: 20 root findings (6 high, 14 moderate), four production-only high rows from the same gRPC chain, zero Functions findings, and unresolved `tar@7.5.24` tooling advisories. Keep the re-audit on or after 9 December 2026.
