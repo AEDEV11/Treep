@@ -6,7 +6,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Resume checkpoint and protections
 
-- Branch `main`; resume HEAD was `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` (`security: sanitize Firebase CLI identity diagnostics`).
+- Branch `main`; resume HEAD was `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; focused helper/docs checkpoint is now `73d055e`.
 - The inherited worktree already held extensive Android redesign changes and screenshots/assets. Preserve all work; do not reset, stash, discard, or overwrite it.
 - Keep owner files `gradle.properties` and `gradle/gradle-daemon-jvm.properties` untouched and unstaged.
 - No live deployment, live infrastructure mutation, unapproved live data change, real SMS, Git push, publishing, or Phase 3 work.
@@ -14,29 +14,29 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Stage B — Credential helper
 
-- [x] Inspect safe Firebase CLI identity helper and existing supported formats.
-- [x] Parse the active-account line and bullet-list multi-account output, remove ANSI styling/hyperlink sequences, deduplicate, and return only validated email addresses.
+- [x] Inspect safe Firebase CLI identity helper and supported output formats.
+- [x] Parse active-account and bullet-list multi-account output, remove ANSI styling/hyperlink/control sequences, deduplicate, and return only validated email addresses.
 - [x] Keep diagnostics generic; do not print raw CLI stdout/stderr, token values, credential contents, or CLI configuration. The child process does not inherit `FIREBASE_TOKEN`.
 - [x] Unit tests: 2 passed, 0 failed with `env OPENSSL_CONF=/dev/null node --test scripts/live-development/firebase-cli-identity.test.mjs`.
 - [x] Secret scan and `firebase:whoami` helper safety were previously reported complete. No new broad secret scan was repeated.
-- [ ] Commit the focused helper/test/docs checkpoint.
+- [x] Commit focused helper/test/docs checkpoint: `73d055e`.
 - Not run: live CLI identity check. Prior handover records that CLI grants were revoked; local Android work does not require reauthentication.
 
 ## Stage D — Shared Compose design system
 
 - [x] Brand and semantic palette values in `TreepColors.kt` match the current shared web tokens inspected in `packages/branding/tokens.css`.
 - [x] Light/dark semantic color schemes, Plus Jakarta Sans typography, tabular numeral helper, spacing, radii, borders, elevation, motion, and system bar icon appearance are implemented.
-- [ ] Render light and dark previews and inspect output; current previews exist but were not rendered in this session.
+- [ ] Render light and dark previews and inspect output; current previews exist but were not rendered.
 - [ ] Audit actual screens for component needs and unused additions; current component files are present.
-- [x] Design-system focused Gradle test: `:core:designsystem:testDebugUnitTest` passed 3/3.
+- [x] Focused Gradle test: `:core:designsystem:testDebugUnitTest` passed 3/3.
 - [ ] Verify approved logo SHA-256 and inspect launcher/splash resources.
-- [ ] Complete design-system build/preview/a11y review and commit a focused checkpoint.
+- [ ] Complete design-system build/preview/accessibility review and commit a focused checkpoint.
 
 ## Stage E — Passenger redesign
 
 - [ ] Review inherited Passenger shell and shared identity flows against Phase 2 screen requirements.
 - [ ] Build Passenger dev/staging/prod variants and run applicable unit tests.
-- [ ] Run available Compose UI tests; validate auth/navigation, empty states, light/dark, large text, IME, and accessibility.
+- [ ] Run available Compose UI tests; validate auth/navigation, truthful empty states, light/dark, large text, IME, and accessibility.
 - [ ] Capture sanitized rendered screenshots in `docs/screenshots/android-redesign/passenger/`.
 - [ ] Commit Passenger checkpoint and update handover.
 
@@ -77,4 +77,4 @@ Current evidence: substantial `MainActivity.kt`, shared identity/onboarding UI/m
 
 ## Current environment note
 
-The shell lacks `java`/ `JAVA_HOME`, so direct `./gradlew` invocation could not start. Android Studio's Gradle build tool works and passed the design-system unit task. Node tests require a process-local `OPENSSL_CONF=/dev/null` override because the default OpenSSL config path in the shell is missing; no project configuration was changed.
+The shell lacks `java`/`JAVA_HOME`, so direct `./gradlew` invocation could not start. Android Studio's Gradle build tool works and passed the design-system unit task. Node tests require a process-local `OPENSSL_CONF=/dev/null` override because the default OpenSSL config path in the shell is missing; no project configuration was changed.
