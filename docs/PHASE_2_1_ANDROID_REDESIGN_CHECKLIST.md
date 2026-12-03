@@ -6,7 +6,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Resume checkpoint and protections
 
-- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; latest Android code/config checkpoint is `199aaf2`. Prior checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`; handover/checklist update `67df148`.
+- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; Partner app checkpoint `f0e5fff`, shared identity `ff20604`, Android SDK catalog `a98b05e`, OAuth config `199aaf2`. Earlier checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`.
 - The inherited worktree held extensive Android redesign changes and screenshots/assets. Preserve all work; do not reset, stash, discard, or overwrite it.
 - Keep owner files `gradle.properties` and `gradle/gradle-daemon-jvm.properties` untouched and unstaged.
 - No live deployment, infrastructure mutation, unapproved live data change, real SMS, Git push, publishing, or Phase 3 work.
@@ -45,17 +45,19 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 ## Stage F — Partner redesign
 
 - [ ] Review all onboarding, draft persistence, upload, verification, invitation, role navigation and account states against Phase 2 requirements.
+- [x] Partner onboarding carries the server `requirementsVersion` into the document step, displays an explicit unavailable state when the server returns no required document categories, and uses localized upload-success copy. State is keyed by request ID.
 - [x] Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
-- [x] Partner Android test APK assembled successfully; connected UI tests remain pending because no device/accelerated emulator is available.
+- [x] Partner Android test APK assembled successfully, including UI cases for checklist version and missing requirements; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
 - [ ] Validate blank-phone gate, keyboard/IME, upload progression, verification state, accessibility and role navigation on an actual device.
-- [ ] Commit Partner checkpoint and update handover.
+- [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`. Full Partner acceptance remains partial until state review and connected tests.
 
 ## Stage G — Live Android Firebase configuration and device validation
 
 - [x] Verified Gradle application IDs: Passenger `com.aedev.treep.dev`, Partner `com.aedev.treep.partner.dev`.
 - [x] Ran both live `devDebug` builds with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`; they succeeded. Gradle source asserts Firebase project `treep-c0e36`, a matching app registration, live emulator isolation and debug-only App Check selection.
 - [x] Required a configured OAuth web client ID for both live builds because Google sign-in consumes it. Both builds passed after this validation was made mandatory; config change is committed in `199aaf2`.
+- [x] SDK 37 minor API catalog and dependent Android library build scripts are committed in `a98b05e`.
 - [ ] Read back safe generated BuildConfig fields and directly verify signing SHA-1/SHA-256 against Firebase registration. Generated outputs/Google Services JSON are hidden by IDE exclusion rules; signingReport succeeded but its fingerprint output was not exposed by Android Studio.
 - [ ] Check device availability. Current `adb devices -l` is empty; `TreepPhase21Api35` failed to start because `/dev/kvm` is absent and x86_64 emulation requires acceleration.
 - [ ] If hardware becomes available, install development APKs and validate startup/session restoration and permitted auth paths. Do not send real SMS or delete live accounts.
