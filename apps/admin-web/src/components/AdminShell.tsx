@@ -191,9 +191,10 @@ export function AdminShell({ user, role, view, onNavigate, onSignOut, children, 
           </div>
 
           <details className="account-menu">
-            <summary aria-label={`Account menu for ${accountName}`}>
+            <summary>
               <span className="avatar" aria-hidden="true">{initials}</span>
               <span className="account-menu__name">{user.displayName || user.email}</span>
+              <span className="visually-hidden">Account menu</span>
               <ChevronDown className="account-menu__chevron" aria-hidden="true" />
             </summary>
             <div className="account-menu__panel">

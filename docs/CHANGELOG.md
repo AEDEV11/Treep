@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03 — Super Admin final validation and security hardening
+
+- Added a loopback-guarded Firebase Emulator + Playwright/axe workflow with synthetic Admin and applicant accounts, synthetic verification records/document, responsive checks, action coverage and screenshot capture. No live identity or document is used.
+- Fixed the additional-information callable payload to send `additionalInformation`, added an accessible post-action announcement, restored focus to the drawer opener, marked loading feedback as a status, and corrected the Admin account menu accessible name.
+- Preserved drawer focus restoration when review refresh replaces the original queue row, with a stable request-based opener fallback.
+- Raised muted Admin text contrast and adjusted queue filters/table layouts for tablet and mobile widths.
+- Audited dependencies against parent commit `27260bd`: the same 20 package findings remain (6 high, 14 moderate), none introduced by the redesign. No safe compatible dependency remediation was available; details are in `SECURITY_DEPENDENCY_AUDIT.md`.
+- Passed Admin production/live-development builds, Public production/prerender and E2E, Admin emulator UI E2E (dashboard, queue and details at six viewport sizes), Phase 2 integration, Rules, Functions domain tests, trusted bootstrap tests and `git diff --check`.
+- Measured the Admin production bundle at 802,729 JS bytes across chunks, largest 202,520 bytes; the parent was 752,997 JS bytes in one chunk. The largest chunk is now below Vite's 500 kB advisory.
+- Prepared the Admin-only Hosting plan and verified the current release/rollback version. No Hosting deployment, push, live role grant, or backend/security configuration change was made.
+
 ## 2026-12-03 — Treep Super Admin redesign (local review)
 
 - Reworked Admin sign-in and the authenticated workspace around the Public site's Plus Jakarta Sans, Treep blue/gold identity, bright surfaces, compact controls, and semantic status colors. The shared branding package now provides Admin font assets and tokens; the supplied PNG logo remains unchanged, and the Admin uses the existing derived WebP mark with the Treep wordmark used by Public.

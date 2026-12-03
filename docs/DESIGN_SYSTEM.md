@@ -10,7 +10,7 @@ Use assets/branding/treep_logo.png as the official source. Preserve its blue rou
 | Deep blue | #004BE8 |
 | Road gold | #FFB000 |
 | Primary text | #0F172A |
-| Muted text | #526176 |
+| Muted text | #65748A (Admin contrast-safe light token) |
 | Light background | #F8FAFC |
 | Surface | #FFFFFF |
 | Success | #166534 |
@@ -48,3 +48,9 @@ The Public site is the visual source of truth for the Admin web tokens. The supp
 Treep blue is the primary action color; golden yellow is a limited accent and is not used for small text on white. Body text and status labels meet contrast requirements tested with axe on the Public routes. The official logo source remains unchanged; header/footer WebP, favicon, touch icon, and social card are derived exports.
 
 The static Public pages use browser-native progressive enhancement: the HTML is complete before JavaScript, and below-the-fold home sections use `content-visibility` with reserved intrinsic sizes. Print styles reveal all sections and remove navigation-only controls. Keep visible content and anchor behavior intact when changing these optimizations.
+
+## Super Admin workspace validation
+
+The Admin workspace uses the shared Treep blue/gold mark and Plus Jakarta Sans while keeping the Public light palette. Muted Admin text uses `--treep-muted-light: #65748A` so small labels meet readable contrast on white. Status is always communicated with text and icon as well as color. Keyboard focus is visible; dialogs and drawers manage Escape behavior and restore focus to their opener.
+
+Responsive queue filters reflow before they collide, and the narrow queue layout prioritizes applicant, status and action information. Queue and application details were checked at 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024 and 390×844. No horizontal overflow or clipped content was found. Axe returned zero WCAG 2.2 AA violations on the tested Admin states; see the synthetic screenshots in `screenshots/super-admin-emulator-validation/`.

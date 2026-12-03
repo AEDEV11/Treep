@@ -24,6 +24,8 @@ import { formatBytes, formatDate, formatDateTime, normalizeCategory } from "../u
 
 export default function VerificationDrawer({
   requestId,
+  openerElement,
+  actionMessage,
   detail,
   loading,
   error,
@@ -41,6 +43,8 @@ export default function VerificationDrawer({
   onReviewAction,
 }: {
   requestId: string;
+  openerElement: HTMLElement | null;
+  actionMessage: string | null;
   detail: VerificationDetail | null;
   loading: boolean;
   error: string | null;
@@ -61,7 +65,7 @@ export default function VerificationDrawer({
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus = openerElement ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     closeRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -84,9 +88,15 @@ export default function VerificationDrawer({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      if (previousFocus?.isConnected) previousFocus.focus();
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      } else {
+        const refreshedOpener = Array.from(document.querySelectorAll<HTMLElement>("[data-detail-request-id]"))
+          .find((element) => element.dataset.detailRequestId === requestId);
+        refreshedOpener?.focus();
+      }
     };
-  }, [requestId, onClose]);
+  }, [openerElement, requestId, onClose]);
 
   const request = detail?.request;
   const canReview = Boolean(request && request.status === "UNDER_REVIEW" && (request.assignedReviewerUid === user.uid || role === "SUPER_ADMIN"));
@@ -100,6 +110,7 @@ export default function VerificationDrawer({
           <button className="icon-button" ref={closeRef} type="button" onClick={onClose} aria-label="Close application details"><span className="visually-hidden">Close</span><span aria-hidden="true">×</span></button>
         </header>
         <div className="drawer-content">
+          {actionMessage && <InlineAlert tone="success">{actionMessage}</InlineAlert>}
           {loading ? <DrawerLoading /> : error ? <EmptyState icon={AlertCircle} title="Application details couldn’t load" description={error} action={<button className="button button--secondary" type="button" onClick={onRetry}>Try again</button>} /> : request && detail ? (
             <>
               {actionError && <InlineAlert tone="error">{actionError}</InlineAlert>}

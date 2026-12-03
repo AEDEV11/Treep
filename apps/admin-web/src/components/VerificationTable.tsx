@@ -20,7 +20,7 @@ export function VerificationTable({ rows, onOpen, disabled, compact = false }: {
             <td data-label="Documents"><span className="document-count"><FileText aria-hidden="true" />{row.documentCount}</span></td>
             <td data-label="Submitted">{formatDate(row.submittedAt)}</td>
             <td data-label="Status"><StatusBadge status={row.status} /></td>
-            <td data-label="Action"><button className="table-action" type="button" onClick={() => onOpen(row.requestId)} disabled={disabled}>View details<ArrowUpRight aria-hidden="true" /></button></td>
+            <td data-label="Action"><button className="table-action" type="button" data-detail-request-id={row.requestId} onClick={() => onOpen(row.requestId)} disabled={disabled}>View details<ArrowUpRight aria-hidden="true" /></button></td>
           </tr>
         ))}</tbody>
       </table>
@@ -33,5 +33,5 @@ function humanizePartner(value: string): string {
 }
 
 export function TableLoading({ rows }: { rows: number }) {
-  return <div className="table-loading" aria-label="Loading applications">{Array.from({ length: rows }, (_, index) => <div className="table-loading__row" key={index}><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div>)}</div>;
+  return <div className="table-loading" role="status" aria-label="Loading applications">{Array.from({ length: rows }, (_, index) => <div className="table-loading__row" key={index}><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div>)}</div>;
 }

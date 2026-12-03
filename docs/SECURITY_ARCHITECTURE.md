@@ -1,5 +1,7 @@
 # Security architecture — Phase 2
 
+The final Admin dependency review and security boundaries are recorded in [SECURITY_DEPENDENCY_AUDIT.md](SECURITY_DEPENDENCY_AUDIT.md). Admin UI validation used synthetic Emulator Suite data only; it did not change live roles, App Check, Authentication, IAM, Functions or Rules.
+
 ## Trust boundaries
 
 Firebase Auth supplies identity and verified contact factors. Firebase UID is the canonical person identifier shared by both Android apps. Authentication is separate from authorization: an authenticated user does not gain Partner, operator-member or Admin rights by choosing the Partner app or a partner account type.

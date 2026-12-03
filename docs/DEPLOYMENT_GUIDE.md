@@ -90,6 +90,27 @@ Use immutable release tags and retain prior web assets. Rollback code/config whe
 
 Set alerts for function errors/latency, webhook failures/backlog, expired holds, inventory invariant mismatch, payment reconciliation lag, refund failures, auth abuse, denied-rule spikes, storage access anomalies, Maps quota, crash-free sessions, Hosting errors, and budget thresholds. Define on-call owner, provider contacts, customer messaging, privacy incident escalation, audit preservation, and rollback authority before pilot.
 
+## Super Admin redesign — Admin-only deployment plan
+
+No deployment was made during the 3 December 2026 final validation. The verified Admin target is `admin`, mapped in `.firebaserc` to Hosting site `treep-c0e36-admin` in project `treep-c0e36`. `firebase hosting:sites:list` confirmed the site, and the read-only live channel lookup confirmed that `live` currently serves finalized version `f43ef12088863eaa`, release `1796251639087000`. Preserve that active version as the rollback target for the next Admin-only release:
+
+```sh
+firebase hosting:clone treep-c0e36-admin@f43ef12088863eaa treep-c0e36-admin:live --project treep-c0e36
+```
+
+After owner approval, build the live-development configuration from the reviewed commit, then deploy only the Admin target:
+
+```sh
+npm --workspace @treep/admin-web run build -- --mode live-development
+firebase deploy --only hosting:admin --project treep-c0e36
+```
+
+This target serves `apps/admin-web/dist` with the SPA rewrite and existing Admin security/cache headers. Do not include `hosting:public`, Functions, Firestore indexes/Rules, Storage Rules, IAM, Authentication, or App Check in the deployment. The project configuration and `.firebaserc` were not changed in this validation.
+
+Both supported Admin domains, `https://treep-c0e36-admin.web.app/` and `https://treep-admin.aesprt.com/`, returned HTTP 200 during the read-only check and showed the current Admin release timestamp/security headers. They map to the same Admin Hosting site, so one Admin-only deployment updates both. After an approved release, smoke-test root and deep links on both domains, Google account selection, App Check-backed authenticated dashboard/queue reads, unprivileged-account denial, private-document access, review transitions/audit history, sign-out/session restoration, response headers and hashed asset caching. If the smoke test fails, clone the recorded `f43ef12088863eaa` version back to `live` with the command above. No deploy or rollback command was executed.
+
+This is a live-development Hosting plan, not production launch approval. Dependency findings remain documented in [SECURITY_DEPENDENCY_AUDIT.md](SECURITY_DEPENDENCY_AUDIT.md); review them before a production promotion.
+
 ## Phase 2.1 live-development execution record
 
 The owner approved the live-development provisioning and deployment scope for project `treep-c0e36`. Existing Singapore Firestore and Storage resources and existing Admin/Public web registrations were reused. The default Hosting site is the Public target; one separate Admin Hosting site was created because no Admin site existed. No duplicate web app, project, database, or bucket was created. Staging and production remain independent and unprovisioned.

@@ -12,19 +12,28 @@ Phase 2 verification uses local emulator/synthetic data. Exact build/test eviden
 - Emulator integration test: **1 passed** synthetic passenger profile/consent/deletion request; Auth emulator phone OTP wrong/correct code; partner draft/document submission; super admin role grant and self/passenger escalation rejection; unassigned reviewer denial; request-more-info/revision resubmission/rejection/resubmission/approval; operator invite, expiry/replay denial and membership revoke.
 - Android build: Passenger and Partner dev, staging and prod debug variants assemble successfully. Instrumentation source compilation succeeds for all three targets.
 - Web/Functions checks: Admin and Public TypeScript/Vite production builds and callable Functions TypeScript compilation pass.
+- Super Admin browser E2E: Playwright drives an authenticated synthetic `SUPER_ADMIN` through the real Admin client against Auth, Firestore, Functions and Storage emulators. It creates synthetic queue states and a synthetic private PDF; it uses the trusted emulator bootstrap and loopback-only project guard. Screenshots and axe accessibility scans are part of `npm run test:admin:ui`.
+- Public browser E2E: `npm --workspace @treep/public-web run test:e2e` checks public routes, navigation, mobile behavior, metadata, accessibility, responsive widths and browser errors.
 
 ## Current local workflow
 
-The complete emulator test creates synthetic Auth users and one valid synthetic PDF in Firebase Storage emulator; it never includes real identity data. Auth emulator supplies the phone verification code through its local emulator endpoint. The test bootstraps roles directly through Admin SDK/emulator and then validates the callable API and Rules boundaries. This is not live Google OAuth or live SMS evidence.
+The complete emulator test creates synthetic Auth users and one valid synthetic PDF in Firebase Storage emulator; it never includes real identity data. Auth emulator supplies the phone verification code through its local emulator endpoint. The test bootstraps roles directly through Admin SDK/emulator and then validates the callable API and Rules boundaries. The separate Admin browser harness signs in through the Auth emulator UI, provisions only a synthetic role in the Emulator Suite, then uses the same client guards and protected functions as the app. Neither harness is live Google OAuth or live SMS evidence. The existing emulator-only Functions configuration does not enforce App Check, so these local runs do not validate live App Check.
 
 ## Deferred / incomplete coverage
 
 - Android Compose tests are present and compile; full instrumentation requires a bootable Android emulator. In this run, API 37 emulator segfaulted (exit 139) and API 35 AVD timed out on a pending snapshot. A successful Gradle unit/build run does not imply instrumentation execution.
 - Storage signature validation is exercised indirectly by integration for a valid PDF; negative malformed-byte/signature tests and raster image decoder coverage remain incomplete.
-- Full E2E browser interaction tests are not configured. The Admin emulator workflow is exercised through Functions integration, not browser automation.
 - Additional-information, reject and approve transitions are covered in one local integration journey. Exhaustive transition pairs, concurrency/race cases, rate-limit behavior, every error code, expiry scheduled behavior, profile photo upload, invitation wrong-contact and all membership revocation races need more tests.
 - Live OAuth, SMS delivery, Android App Check attestation and Web reCAPTCHA verification require approved Firebase project configuration and cannot be claimed locally.
 - No production/staging deployment, legal compliance, malware scanning, retention cleanup or production-scale load behavior is tested.
+
+## Super Admin final validation — 3 December 2026
+
+The authenticated Admin E2E command is `npm run test:admin:ui`. It provisions 27 synthetic applications across the supported statuses, a private emulator PDF, an authenticated synthetic administrator and reviewer history. It covers backend-sourced dashboard/queue data, filters, pagination, loading/empty/error states, the private preview, required review reasons, approve/reject/request-information/suspend actions, audit history, sign-out, re-login and session restoration. It refuses non-loopback emulator endpoints or a project other than `demo-treep`. It does not grant a live role or edit production security configuration.
+
+Responsive overflow/clipping checks run for dashboard, queue and details at 1920×1080, 1440×900, 1280×800, 1024×768, 768×1024 and 390×844. Axe WCAG 2.2 AA returned zero violations on login, desktop/mobile dashboard, queue, details, approval/rejection dialogs and mobile navigation. Login keyboard order, Escape behavior, focus restoration after review refresh, and mobile navigation keyboard behavior passed. Representative screenshots are stored at `docs/screenshots/super-admin-emulator-validation/`.
+
+Final local regression run: Admin production/live-development builds, Public production/prerender, Public E2E (19 passed, 1 Hosting-only test skipped), Admin authenticated emulator E2E, Phase 2 integration (1/1), Rules (6/6), Functions domain tests (2/2), trusted bootstrap tests (2/2), `git diff --check`. Current and parent dependency audits are unchanged at 20 package rows (6 high, 14 moderate); the Functions audit is clear. See `SECURITY_DEPENDENCY_AUDIT.md` for exposure and remediation detail.
 
 ## Phase 3+ future test scenarios
 

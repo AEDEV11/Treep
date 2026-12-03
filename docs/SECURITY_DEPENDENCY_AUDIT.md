@@ -1,0 +1,56 @@
+# Dependency security audit — Admin final validation
+
+**Reviewed:** 3 December 2026
+
+**Baseline:** `27260bd` (parent of redesign commit `fba892d`)
+
+**Toolchain:** Node.js 22.23.1, npm 10.9.8
+
+## Results
+
+| Audit | Findings |
+|---|---:|
+| `npm audit` (all workspaces) | 20 package findings: 6 high, 14 moderate |
+| `npm audit --omit=dev` | 4 high package findings, all the same `@grpc/grpc-js` advisory chain |
+| `npm --prefix firebase/functions audit` | 0 |
+| Parent commit `27260bd` | 20 package findings: 6 high, 14 moderate |
+
+The baseline was installed from its committed lockfile with `npm ci --ignore-scripts` and audited. The redesigned commit has the same findings and package versions; the redesign introduced none. The added Playwright and axe packages are Admin development dependencies. `npm audit fix` (without `--force`), `npm update --dry-run`, and `npm dedupe --dry-run` produced no reduction in findings. The standard audit fix only made unrelated OpenTelemetry peer/hoisting churn and left all 20 findings; that churn was removed. Npm's suggested `firebase-tools@13.11.2` remediation is a major downgrade from the pinned/current `15.37.0`; it is not an acceptable compatible fix. No overrides, forced upgrades, or breaking dependency changes were applied. `npm view` reports Firebase 12.19.0 and Firebase CLI 15.37.0 as the latest published versions at review time.
+
+## High findings
+
+| Package and locked version | Dependency path and runtime | Advisory, reachability, and impact | Fix and action |
+|---|---|---|---|
+| `firebase@12.19.0`; `@firebase/firestore@4.17.2`; `@firebase/firestore-compat@0.4.14`; `@grpc/grpc-js@1.9.16` | `@treep/firebase-web → firebase → @firebase/firestore → @grpc/grpc-js`. The dev-only `@firebase/rules-unit-testing@5.0.2 → firebase` path also reports this same issue. The four high package rows are duplicate propagation of one vulnerable transitive package, not four independent exploit paths. | High [GHSA-m9gg-hp2v-232j / CVE-2026-101916](https://github.com/advisories/GHSA-m9gg-hp2v-232j) covers gRPC authentication-context handling; npm also reports low [GHSA-f596-whhp-79r4](https://github.com/advisories/GHSA-f596-whhp-79r4) for error-message disclosure. Firestore currently pins gRPC to `~1.9.0`; the fixed line is outside that range. **Inference from the Firebase SDK issue and the shipped browser build:** Treep's Admin/Public clients use Firestore's WebChannel transport, so this Node gRPC implementation is not loaded or reachable in browser runtime. It remains a production dependency-manifest finding for any Node consumer. The rules-testing copy is development-only. | Fixed gRPC releases begin at 1.13.6 (with patched 1.14.x releases); the locked Firestore range cannot select them. Firebase's upstream issue says the widened pin is committed and scheduled for release on 9 December 2026: [issue #10400](https://github.com/firebase/firebase-js-sdk/issues/10400), [upstream commit](https://github.com/firebase/firebase-js-sdk/commit/6e8b0eb). Latest Firestore 4.20.0 was also checked and still pins `~1.9.0`. Re-audit and update Firebase within its supported range after a release carries the fix. Do not force an npm override outside Firestore's range; it can retain the old nested copy or create unsupported duplicate versions. |
+| `tar@7.5.24` | Development-only `firebase-tools@15.37.0 → tar`; also `firebase-tools → superstatic → re2@1.27.2 → node-gyp@13.1.0 → tar`. It is not a shipped Admin dependency. | High, with multiple extraction/parser denial-of-service and path-containment advisories. `npm audit` includes (among others) [GHSA-7c32-79xj-j3jp / CVE-2026-140240](https://github.com/isaacs/node-tar/security/advisories/GHSA-7c32-79xj-j3jp); the advisory says the issue is in archive unpacking and fixes it in 8.0.2. Firebase CLI source uses `tar.create` in its App Hosting archive utility; this repository has no App Hosting target, and the Admin Hosting deploy path does not invoke it. **Reachability limit:** Re2's install hook falls back to `node-gyp`, whose install code calls `tar.extract` to unpack Node headers if the prebuilt binary is unavailable. That is a development/install-time path that may parse a downloaded or locally supplied archive; node-gyp filters extracted files to headers/GYP data. It is not part of Admin runtime. | Patched release is `tar@8.0.2`; it is a major-version change outside both Firebase CLI's `^7.5.21` and node-gyp's `^7.5.7` ranges. The current CLI is 15.37.0. Keep the dependency graph intact; use trusted packages and archive sources, and re-audit when Firebase CLI/Re2/node-gyp adopt the patched major. Do not override their declared ranges. |
+
+`@firebase/rules-unit-testing@5.0.2` is listed by npm as high because its development-only Firebase dependency reaches the same gRPC package. It has no separate high advisory in this audit. The proposed npm fix downgrades it to major version 2.0.7, so that is not a compatible update.
+
+The Tar entry aggregates the following high advisories in the current npm audit report: `GHSA-25mm-r35j-6hgm`, `GHSA-mhqm-9wj8-w7r4`, `GHSA-jmj2-9c5q-vw73`, `GHSA-hqgx-p3r3-2cfg`, `GHSA-gvrf-jx37-rjv5`, `GHSA-6wwr-g865-f46r`, `GHSA-4pf9-5fpx-xmr6`, `GHSA-3wwj-8j6r-q339`, `GHSA-98v3-7xjr-fg83`, `GHSA-wpwg-r92p-fjjh`, `GHSA-rgjp-p5j7-w36x`, `GHSA-qv2w-fc3h-pm27`, `GHSA-mpg7-vg3p-wc3m`, `GHSA-ffhw-4r4q-5cwv`, `GHSA-72fp-85cc-g945`, `GHSA-xm6h-2993-3ch9`, `GHSA-9hmx-4f52-v64x`, and `GHSA-7c32-79xj-j3jp`. The moderate `GHSA-p96f-8xj2-g85p` also applies to the locked 7.x line. Npm maps these to one high package row for `tar` (plus one moderate package advisory).
+
+## Moderate findings (all development-only Firebase CLI dependency paths)
+
+All 14 moderate package rows are under the root development dependency `firebase-tools@15.37.0`; none appear in `npm audit --omit=dev` or the Functions workspace. The affected locked packages and dependency paths are:
+
+| Package and version | Dependency path / advisory detail |
+|---|---|
+| `@google-cloud/pubsub@5.3.1` | `firebase-tools → @google-cloud/pubsub → @opentelemetry/core` / `google-gax` |
+| `@opentelemetry/core@1.30.1` | Pub/Sub path; W3C Baggage unbounded-allocation [GHSA-8988-4f7v-96qf](https://github.com/advisories/GHSA-8988-4f7v-96qf); patched in 2.8.0 |
+| `archiver@7.0.1` | `firebase-tools → archiver → archiver-utils` / `zip-stream` |
+| `archiver-utils@5.0.2` | `archiver → archiver-utils → glob@10.5.0` |
+| `exegesis@4.3.0` | `firebase-tools → exegesis → glob@10.5.0` |
+| `firebase-tools@15.37.0` | Aggregate row for the vulnerable development-tool dependencies below; no distinct CLI core advisory |
+| `gaxios@6.7.1` | `firebase-tools → google-auth-library@9.15.1 → gaxios → uuid@9.0.1` |
+| `gcp-metadata@8.1.4` | Pub/Sub / Google Auth path → `gcp-metadata → gaxios@7.1.3` |
+| `glob@10.5.0` | Firebase CLI, Archiver, Exegesis and Google GAX paths; cancellation traversal [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4); vulnerable minimatch is nested beneath it |
+| `google-gax@5.0.8` | `firebase-tools → @google-cloud/pubsub → google-gax → rimraf@5.0.10 → glob@10.5.0` |
+| `minimatch@9.0.9` | `glob@10.5.0 → minimatch`; denial-of-service and escape semantics [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
+| `rimraf@5.0.10` | Pub/Sub / Google GAX path → `rimraf → glob@10.5.0` |
+| `uuid@9.0.1` | `firebase-tools → google-auth-library@9.15.1 → gaxios@6.7.1 → uuid`; missing output-buffer bounds [GHSA-w5hq-g745-h8pq](https://github.com/advisories/GHSA-w5hq-g745-h8pq) |
+| `zip-stream@6.0.1` | `firebase-tools → archiver → zip-stream → archiver-utils` |
+
+Available patched releases for the underlying moderate advisories include `@google-cloud/pubsub@6.0.1+`, `@opentelemetry/core@2.8.0+`, `glob@13.0.8+` (the cancellation issue alone is fixed at 13.0.7), `minimatch@11.0.8+`, `rimraf@6.1.2+`, and `uuid@11.1.1+`. Current registry versions at review were Pub/Sub 6.4.1, OpenTelemetry Core 3.1.2, Glob 15.0.0, minimatch 11.0.10, rimraf 6.1.4, and uuid 14.0.3. Each exceeds the major/range pinned by the Firebase CLI chain; current parent ranges are `@google-cloud/pubsub@^5.2.0`, `@opentelemetry/core@^1.30.1`, `glob@^10.x`, `minimatch@^9.0.4`, `rimraf@^5.0.1`, and `uuid@^9.0.1`. `archiver@8.0.0` and `zip-stream@7.0.5` move to new major lines, while current `archiver-utils@5.0.2` and `exegesis@4.3.0` remain latest but still depend on vulnerable Glob 10. `gaxios@6.7.1` is the latest v6 release; the other affected `gaxios@7.1.3` is pinned exactly by `gcp-metadata@8.1.4`. Although gaxios 7.1.4+ exists, that nested fix does not remove the v6.7.1 finding. `gcp-metadata@8.1.4` and `google-gax@5.0.8` are latest in their selected parent lines; newer clean major lines exist, but Firebase CLI still pins this chain. Firebase CLI 15.37.0 itself is current and still resolves these packages. No verified compatible remediation for the complete locked graph was available, so no transitive overrides were introduced. Re-run the root and Functions audits after Firebase CLI/Firebase JS SDK releases and before the next release candidate.
+
+## Security-sensitive behavior preserved
+
+This validation changes Admin presentation and review UI behavior only. `firebase/functions/src/phase2.ts`, `packages/firebase-web/src/index.ts`, Firestore/Storage Rules, Firebase configuration, Authentication providers, IAM, and App Check configuration were not modified. Emulator tests use `demo-treep` and preserve real Auth and role checks; the existing emulator-only Functions setting does not enforce App Check, so local UI results do not validate live App Check. Live App Check remains enabled and unchanged.

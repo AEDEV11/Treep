@@ -74,6 +74,7 @@ export default function App({ firebase, configError }: Props) {
   const objectUrls = useRef<string[]>([]);
   const authEventSequence = useRef(0);
   const currentAuthUid = useRef<string | null>(null);
+  const detailOpenerRef = useRef<HTMLElement | null>(null);
   const refreshedRoleUid = useRef<string | null>(null);
   const pendingSignOutMessage = useRef<string | null>(null);
   const listRequestSequence = useRef(0);
@@ -302,8 +303,9 @@ export default function App({ firebase, configError }: Props) {
     }
   }, [call, role]);
 
-  const loadDetail = useCallback(async (requestId: string, startReview = true) => {
+  const loadDetail = useCallback(async (requestId: string, startReview = true, captureOpener = true) => {
     const uid = currentAuthUid.current;
+    if (captureOpener) detailOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSelectedId(requestId);
     setDetail(null);
     setDetailLoading(true);
@@ -385,15 +387,18 @@ export default function App({ firebase, configError }: Props) {
     setActionError(null);
     setActionMessage(null);
     try {
-      await call(pendingReview.action, { requestId: detail.request.requestId, reason: pendingReview.reason });
-      setActionMessage(`${pendingReview.label} was recorded.`);
+      const reasonPayload = pendingReview.action === "requestAdditionalInformation"
+        ? { additionalInformation: pendingReview.reason }
+        : { reason: pendingReview.reason };
+      await call(pendingReview.action, { requestId: detail.request.requestId, ...reasonPayload });
       setPendingReview(null);
       await Promise.all([
         loadDashboard(),
         loadRecentApplications(),
         loadList(cursorStack[pageIndex] ?? null, filters),
       ]);
-      await loadDetail(detail.request.requestId, false);
+      await loadDetail(detail.request.requestId, false, false);
+      setActionMessage(`${pendingReview.label} was recorded.`);
     } catch (error) {
       setActionError(messageFor(error));
     } finally {
@@ -509,6 +514,8 @@ export default function App({ firebase, configError }: Props) {
 
       {selectedId && <Suspense fallback={null}><VerificationDrawer
         requestId={selectedId}
+        openerElement={detailOpenerRef.current}
+        actionMessage={actionMessage}
         detail={detail}
         loading={detailLoading}
         error={detailError}
@@ -521,7 +528,7 @@ export default function App({ firebase, configError }: Props) {
         openingDocumentId={openingDocumentId}
         onReviewNoteChange={setReviewNote}
         onPreviewDocument={(document) => void previewDocument(document)}
-        onRetry={() => void loadDetail(selectedId, false)}
+        onRetry={() => void loadDetail(selectedId, false, false)}
         onClose={closeDetail}
         onReviewAction={beginReviewAction}
       /></Suspense>}
