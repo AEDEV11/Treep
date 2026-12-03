@@ -39,12 +39,7 @@ class FirebaseIdentityAuthRepository @Inject constructor(
     override suspend fun signInWithGoogleIdToken(idToken: String): com.aedev.treep.core.identity.model.SignedInUser =
         safeAuth {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
-            val currentUser = auth.currentUser
-            val result = if (currentUser == null) {
-                auth.signInWithCredential(credential).awaitValue()
-            } else {
-                currentUser.linkWithCredential(credential).awaitValue()
-            }
+            val result = auth.signInWithCredential(credential).awaitValue()
             result.user?.toTreepUser() ?: auth.currentUser?.toTreepUser()
             ?: error("Firebase returned no user after Google authentication.")
         }
@@ -71,8 +66,12 @@ class FirebaseIdentityAuthRepository @Inject constructor(
         }
 
         suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation {
+                resendVerificationId?.let(resendTokens::remove)
+            }
             val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                 override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                    if (continuation.isCancelled) return
                     val currentUser = auth.currentUser
                     val action = phoneCredentialAction(
                         hasCurrentUser = currentUser != null,
@@ -111,8 +110,9 @@ class FirebaseIdentityAuthRepository @Inject constructor(
                     verificationId: String,
                     token: PhoneAuthProvider.ForceResendingToken,
                 ) {
+                    if (!continuation.isActive) return
                     resendTokens[verificationId] = token
-                    if (continuation.isActive) continuation.resume(PhoneVerificationStart.CodeSent(verificationId))
+                    continuation.resume(PhoneVerificationStart.CodeSent(verificationId))
                 }
             }
 

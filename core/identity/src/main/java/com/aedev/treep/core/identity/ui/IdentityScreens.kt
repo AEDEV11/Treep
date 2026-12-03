@@ -1385,9 +1385,9 @@ fun AccountSettingsScreen(
                             exception.identityError.code == IdentityErrorCode.RECENT_LOGIN_REQUIRED
                         ) {
                             reauthenticationRequired = true
-                            showDeletion = false
                         }
                         error = identityUserMessage(context, exception)
+                        showDeletion = false
                     } finally {
                         busy = false
                     }

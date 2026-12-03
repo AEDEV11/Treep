@@ -280,6 +280,40 @@ class IdentityScreensTest {
         composeRule.onNodeWithText("Link a phone number").assertIsDisplayed()
     }
 
+    @Test
+    fun deletionRequestFailureDismissesConfirmationAndShowsError() {
+        val viewModel = createTestIdentityViewModel()
+        val session = IdentitySession(
+            status = IdentityStatus.PROFILE_COMPLETE,
+            profile = UserProfile.previewSample(
+                displayName = "Synthetic Traveler",
+                email = "traveler@example.test",
+                phoneNumber = null,
+            ),
+        )
+
+        composeRule.setContent {
+            TreepTheme {
+                AccountSettingsScreen(
+                    session = session,
+                    viewModel = viewModel,
+                    onChangePhoto = {},
+                    onLinkPhone = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Request account deletion").performClick()
+        composeRule.onNodeWithText("Confirm deletion request").performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText(
+                "This sign-in method is not configured for this environment.",
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onAllNodesWithText("Confirm deletion request").assertCountEquals(0)
+    }
+
     private fun createTestIdentityViewModel(): IdentityViewModel {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val authRepo = UnavailableIdentityAuthRepository()
