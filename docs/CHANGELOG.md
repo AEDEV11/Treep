@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Corrected Super Admin deployed to Admin Hosting
+
+- Owner approved corrected commit `9749d904fe45931befe048cfea63ad6cf5e99d80`, exact artifact manifest `90c8f32b690bd9f6b5982781a05bc73a500a091927ab730aa9c49175603d6d36`, and the documented unresolved dependency risks for this deployment only. Rechecked Git, target, last-known-good version, artifact/security scan and compiled Chromium browser gate without rebuilding.
+- Deployed only `hosting:admin` to site `treep-c0e36-admin` in project `treep-c0e36`: version `7e3035d4f2999005`, release `1796268066596000`, released `2026-12-03T03:21:06.596Z`. Firebase readback confirms it is active; `f43ef12088863eaa` remains available for rollback. No rollback or other cloud-resource deployment occurred.
+- Both Admin domains serve the new assets and pass login render/reload. Interactive authorized sessions passed Google account selection, logout/relogin, protected dashboard and empty queue reads, session restoration, responsive dashboard/queue and mobile navigation. The available unprivileged account was denied on the custom domain. Headless Chromium's reCAPTCHA/App Check exchange returned 403, while interactive protected requests succeeded and browser error logs were clear. No live review mutation was performed; record-dependent queue actions remain untested live.
+- Root audit remains 20 findings (6 high, 14 moderate), production-manifest audit four high gRPC-chain rows, Functions audit zero; `tar` and gRPC findings remain unresolved. Phase 2.1 remains open and Phase 3 blocked.
+
 ## 2026-12-03 — Corrected Admin production bundle prepared locally
 
 - Reproduced the blank-page crash from the failed compiled artifact and traced `l is not a constructor` to a circular import between generated Firebase vendor chunks, with Firebase Logger used before initialization. Removed the manual Vite vendor-group configuration, restoring a stable compiled bundle without changing Admin behavior or Firebase dependencies.
