@@ -39,6 +39,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Passenger Home shows a planned state and explicitly says routes, schedules and seat booking are unavailable. Removed placeholder pickup/drop-off values and future booking walkthrough copy; English/Filipino resources match.
 - [x] Shared auth/session error codes and upload failures map to English/Filipino resources instead of displaying raw exception text.
 - [x] The shared identity review found and fixed two fail-closed gaps: unknown/missing verification states and invitation-only partner types no longer become editable drafts; phone OTP now follows explicit sign-in, account-link, or reauthentication intent and requires the original signed-in user for link/reauth.
+- [x] Continued auth/account review found that Google sign-in could implicitly link to any current user and a cancelled phone request could still start automatic authentication. Google now follows explicit sign-in; callbacks from a cancelled in-flight request are ignored and its resend state is released, while automatic verification after a normal code-sent return remains enabled. Failed account-deletion requests close the confirmation so the localized error is visible; added Compose coverage. Source checkpoint: `3a02eb0`.
 - [x] Passenger `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
 - [x] Passenger Android test APK assembled successfully, including the Home/guest navigation test against truthful pre-launch copy; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/passenger/`; inspected home light/dark. Test fixtures use synthetic sample data.
@@ -77,8 +78,8 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Stage I — Final regression
 
-- [x] Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks; both live `devDebug` builds also passed with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`.
-- [x] Design-system, Firebase, and identity JVM tests passed 3/3, 4/4, and 17/17. Passenger, Partner, and core identity Android test APKs compiled; connected tests did not run.
+- [x] Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks; both live `devDebug` builds also passed with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`. Latest matrix passed after checkpoint `3a02eb0`.
+- [x] Design-system, Firebase, and identity JVM tests passed 3/3, 4/4, and 17/17. Passenger, Partner, and core identity Android test APKs compiled, including the account-deletion error Compose case; connected tests did not run.
 - [x] Functions domain unit tests passed 2/2. Public and Admin production builds completed with `env OPENSSL_CONF=/dev/null npm run build:web`.
 - [x] Public Playwright suite passed 19 tests with 1 Hosting-only test skipped. One earlier full run had a transient privacy-page visibility timeout; the focused retry and subsequent complete run passed.
 - [ ] Compose UI tests; connected tests only when hardware is available.

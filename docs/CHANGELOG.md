@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Explicit Android auth actions and deletion errors
+
+- Google sign-in now always signs in rather than implicitly linking an existing Firebase account. Phone automatic verification distinguishes a cancelled in-flight request from normal completion, preserving auto-verification after `CodeSent` while ignoring callbacks for a cancelled request and releasing its resend token.
+- Failed account-deletion requests now close the confirmation and show the localized error. Added Compose coverage for this failure state. Checkpoint: `3a02eb0`.
+- Passenger/Partner dev, staging, and prod builds, live dev builds, identity JVM tests (17/17), design-system tests (3/3), Firebase tests (4/4), and Android test APK compilation passed. Connected UI tests remain unrun because no Android device/working AVD is available; Phase 2.1 remains open.
+
 ## 2026-12-03 — Shared identity state review
 
 - Rejected missing or unknown verification statuses and unsupported partner types instead of falling back to editable drafts. Phone OTP now preserves the caller's explicit sign-in, account-link, or reauthentication intent during automatic verification and code entry; link/reauth require the original current account.
