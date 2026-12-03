@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "com.aedev.treep.core.identity"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compile.sdk.get().toInt()) {
+            minorApiLevel = libs.versions.compile.minor.sdk.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.min.sdk.get().toInt()
@@ -40,11 +44,14 @@ dependencies {
     api(libs.androidx.activity.compose)
     api(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.metadata.jvm)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
