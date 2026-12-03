@@ -3,33 +3,34 @@ package com.aedev.treep.core.identity.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,10 +38,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.aedev.treep.core.designsystem.TreepBorders
+import com.aedev.treep.core.designsystem.TreepButton
+import com.aedev.treep.core.designsystem.TreepCard
+import com.aedev.treep.core.designsystem.TreepDimensions
+import com.aedev.treep.core.designsystem.TreepDivider
+import com.aedev.treep.core.designsystem.TreepDocumentUploadCard
+import com.aedev.treep.core.designsystem.TreepExtendedTheme
+import com.aedev.treep.core.designsystem.TreepIcons
+import com.aedev.treep.core.designsystem.TreepInlineBanner
+import com.aedev.treep.core.designsystem.TreepListItem
+import com.aedev.treep.core.designsystem.TreepOutlinedButton
+import com.aedev.treep.core.designsystem.TreepProgressIndicator
+import com.aedev.treep.core.designsystem.TreepRadii
+import com.aedev.treep.core.designsystem.TreepScaffold
+import com.aedev.treep.core.designsystem.TreepSectionHeader
+import com.aedev.treep.core.designsystem.TreepSpacing
+import com.aedev.treep.core.designsystem.TreepStatusBadge
+import com.aedev.treep.core.designsystem.TreepStatusTone
+import com.aedev.treep.core.designsystem.TreepTextAction
+import com.aedev.treep.core.designsystem.TreepTextField
+import com.aedev.treep.core.designsystem.TreepTheme
+import com.aedev.treep.core.designsystem.TreepTopAppBar
 import com.aedev.treep.core.identity.R
 import com.aedev.treep.core.identity.model.PartnerType
 import com.aedev.treep.core.identity.session.IdentityViewModel
@@ -55,12 +82,15 @@ fun PartnerOnboardingScreen(
     userPhoneNumber: String,
     initialData: Map<String, Any?>,
     requiredDocuments: List<String>,
+    requirementsVersion: String? = null,
     uploadedCategoriesForRevision: List<String>,
     startResubmission: Boolean,
     onSubmitted: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val extended = TreepExtendedTheme.colors
     var stage by remember(requestId) { mutableIntStateOf(0) }
     val totalSteps = if (partnerType == PartnerType.FLEET_OPERATOR) 4 else 3
     val uploadedCategories = remember(requestId) {
@@ -81,12 +111,13 @@ fun PartnerOnboardingScreen(
     var registrationType by remember(requestId) { mutableStateOf(initialData["registrationType"] as? String ?: "") }
     var registrationReference by remember(requestId) { mutableStateOf(initialData["registrationReference"] as? String ?: "") }
     var declarationAccepted by remember(requestId) { mutableStateOf(initialData["declarationAccepted"] as? Boolean ?: false) }
-    var selectedCategory by remember { mutableStateOf<String?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var progress by remember { mutableIntStateOf(0) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var saveAttempt by remember { mutableIntStateOf(0) }
+    var selectedCategory by remember(requestId) { mutableStateOf<String?>(null) }
+    var loading by remember(requestId) { mutableStateOf(false) }
+    var progress by remember(requestId) { mutableIntStateOf(0) }
+    var error by remember(requestId) { mutableStateOf<String?>(null) }
+    var message by remember(requestId) { mutableStateOf<String?>(null) }
+    var saveAttempt by remember(requestId) { mutableIntStateOf(0) }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val category = selectedCategory
         if (uri != null && category != null) {
@@ -98,11 +129,15 @@ fun PartnerOnboardingScreen(
                 try {
                     viewModel.uploadVerificationDocument(uri, requestId, category) { progress = it }
                     if (category !in uploadedCategories) uploadedCategories.add(category)
-                    message = "${categoryLabel(context, category)} uploaded for review."
+                    message = context.getString(
+                        R.string.identity_document_uploaded,
+                        categoryLabel(context, category),
+                    )
                 } catch (failure: Throwable) {
                     error = safeIdentityMessage(failure)
                 } finally {
                     loading = false
+                    selectedCategory = null
                 }
             }
         }
@@ -134,7 +169,11 @@ fun PartnerOnboardingScreen(
         if (includeDeclaration) data["declarationAccepted"] = declarationAccepted
         viewModel.call(
             "updateVerificationDraft",
-            mapOf("requestId" to requestId, "onboarding" to data, "startResubmission" to (startResubmission && saveAttempt == 0)),
+            mapOf(
+                "requestId" to requestId,
+                "onboarding" to data,
+                "startResubmission" to (startResubmission && saveAttempt == 0),
+            ),
         )
         saveAttempt += 1
     }
@@ -144,140 +183,422 @@ fun PartnerOnboardingScreen(
     val operatorComplete = partnerType != PartnerType.FLEET_OPERATOR ||
         (operatorName.isNotBlank() && operatorContactName.isNotBlank() && operatingAddress.isNotBlank())
     val documentsComplete = requiredDocuments.isNotEmpty() && requiredDocuments.all { it in uploadedCategories }
+    val isReview = stage == totalSteps - 1
+    val isFormStage = stage == 0 || (partnerType == PartnerType.FLEET_OPERATOR && stage == 1)
+    val canAdvance = when {
+        stage == 0 -> personalComplete
+        partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> operatorComplete
+        !isReview -> documentsComplete
+        else -> declarationAccepted
+    }
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(stringResource(R.string.identity_onboarding_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.identity_step_count, stage + 1, totalSteps))
+    val currentStepTitle = when {
+        stage == 0 -> stringResource(R.string.identity_step_personal_title)
+        partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> stringResource(R.string.identity_step_operator_title)
+        !isReview -> stringResource(R.string.identity_step_documents_title)
+        else -> stringResource(R.string.identity_step_review_title)
+    }
 
-        when {
-            stage == 0 -> {
-                FormField(legalName, { legalName = it }, R.string.identity_legal_name)
-                FormField(email, { email = it }, R.string.identity_email, keyboardType = KeyboardType.Email)
-                OutlinedTextField(
-                    value = userPhoneNumber,
-                    onValueChange = {},
-                    label = { Text(stringResource(R.string.identity_phone_label)) },
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                FormField(addressLine, { addressLine = it }, R.string.identity_address_line)
-                FormField(barangay, { barangay = it }, R.string.identity_barangay)
-                FormField(city, { city = it }, R.string.identity_city)
-                FormField(province, { province = it }, R.string.identity_province)
-                FormField(postalCode, { postalCode = it }, R.string.identity_postal_code, required = false)
-            }
-            partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> {
-                FormField(operatorName, { operatorName = it }, R.string.identity_business_name)
-                FormField(operatorContactName, { operatorContactName = it }, R.string.identity_business_contact)
-                FormField(operatorContactEmail, { operatorContactEmail = it }, R.string.identity_business_email, keyboardType = KeyboardType.Email, required = false)
-                FormField(operatorContactPhone, { operatorContactPhone = it }, R.string.identity_business_phone, keyboardType = KeyboardType.Phone, required = false)
-                FormField(operatingAddress, { operatingAddress = it }, R.string.identity_operating_address)
-                FormField(registrationType, { registrationType = it }, R.string.identity_registration_type, required = false)
-                FormField(registrationReference, { registrationReference = it }, R.string.identity_registration_reference, required = false)
-            }
-            (partnerType == PartnerType.FLEET_OPERATOR && stage == 2) ||
-                (partnerType == PartnerType.INDEPENDENT_DRIVER && stage == 1) -> {
-                Text(stringResource(R.string.identity_documents_title), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.identity_documents_policy_note))
-                Text(stringResource(R.string.identity_document_not_scanned), color = MaterialTheme.colorScheme.tertiary)
-                requiredDocuments.forEach { category ->
-                    val uploaded = category in uploadedCategories
-                    OutlinedButton(
-                        enabled = !loading,
-                        onClick = {
-                            selectedCategory = category
-                            picker.launch(arrayOf("image/jpeg", "image/png", "application/pdf"))
-                        },
-                        modifier = Modifier.fillMaxWidth(),
+    val topBackHandler: (() -> Unit)? = when {
+        loading -> null
+        stage > 0 -> ({ stage -= 1 })
+        onBack != null -> onBack
+        else -> null
+    }
+
+    TreepScaffold(
+        topBar = {
+            TreepTopAppBar(
+                title = stringResource(R.string.identity_onboarding_title),
+                subtitle = partnerTypeLabel(context, partnerType),
+                onBack = topBackHandler,
+                backContentDescription = stringResource(R.string.identity_back),
+            )
+        },
+        bottomBar = {
+            Surface(color = extended.cardSurface, shadowElevation = 0.dp) {
+                Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+                    TreepDivider()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = TreepSpacing.screenHorizontal, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("${if (uploaded) stringResource(R.string.identity_document_replace) else stringResource(R.string.identity_choose_file)} · ${categoryLabel(context, category)}")
-                    }
-                }
-                if (loading) {
-                    androidx.compose.material3.LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.identity_uploading, progress))
-                }
-                Text(stringResource(R.string.identity_document_uploaded) + " (${uploadedCategories.size}/${requiredDocuments.size})")
-            }
-            else -> {
-                Text(stringResource(R.string.identity_review_title), style = MaterialTheme.typography.titleLarge)
-                Text("$legalName · ${partnerTypeLabel(context, partnerType)}")
-                Text("$addressLine, $barangay, $city, $province")
-                if (partnerType == PartnerType.FLEET_OPERATOR) {
-                    Text("$operatorName · $operatorContactName")
-                    Text(operatingAddress)
-                }
-                Text("${stringResource(R.string.identity_documents_title)}: ${requiredDocuments.joinToString { categoryLabel(context, it) }}")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = declarationAccepted, onCheckedChange = { declarationAccepted = it })
-                    Text(stringResource(R.string.identity_declaration))
-                }
-            }
-        }
-
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-
-        val isReview = stage == totalSteps - 1
-        val canAdvance = when {
-            stage == 0 -> personalComplete
-            partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> operatorComplete
-            !isReview -> documentsComplete
-            else -> declarationAccepted
-        }
-        Button(
-            enabled = canAdvance && !loading,
-            onClick = {
-                scope.launch {
-                    loading = true
-                    error = null
-                    try {
-                        if (isReview) {
-                            saveDraft(includeDeclaration = true)
-                            viewModel.call("submitVerification", mapOf("requestId" to requestId, "declarationAccepted" to true))
-                            onSubmitted()
-                        } else if (stage == 0 || partnerType == PartnerType.FLEET_OPERATOR && stage == 1) {
-                            saveDraft()
-                            stage += 1
-                        } else {
-                            stage += 1
+                        TreepButton(
+                            text = stringResource(
+                                if (isReview) R.string.identity_submit_application else R.string.identity_continue,
+                            ),
+                            enabled = canAdvance && !loading,
+                            loading = loading && selectedCategory == null,
+                            trailingIcon = if (isReview) TreepIcons.Check else TreepIcons.ArrowForward,
+                            onClick = {
+                                scope.launch {
+                                    loading = true
+                                    error = null
+                                    message = null
+                                    try {
+                                        if (isReview) {
+                                            saveDraft(includeDeclaration = true)
+                                            viewModel.call(
+                                                "submitVerification",
+                                                mapOf("requestId" to requestId, "declarationAccepted" to true),
+                                            )
+                                            onSubmitted()
+                                        } else if (isFormStage) {
+                                            saveDraft()
+                                            stage += 1
+                                        } else {
+                                            stage += 1
+                                        }
+                                    } catch (failure: Throwable) {
+                                        error = safeIdentityMessage(failure)
+                                    } finally {
+                                        loading = false
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (stage > 0 && !loading) {
+                                TreepTextAction(
+                                    text = stringResource(R.string.identity_back),
+                                    leadingIcon = TreepIcons.ArrowBack,
+                                    onClick = { stage -= 1 },
+                                )
+                            } else {
+                                Spacer(Modifier.height(1.dp))
+                            }
+                            if (isFormStage) {
+                                val draftSavedMsg = stringResource(R.string.identity_draft_saved)
+                                TreepTextAction(
+                                    text = stringResource(R.string.identity_save_draft),
+                                    enabled = !loading,
+                                    onClick = {
+                                        scope.launch {
+                                            loading = true
+                                            error = null
+                                            try {
+                                                saveDraft()
+                                                message = draftSavedMsg
+                                            } catch (failure: Throwable) {
+                                                error = safeIdentityMessage(failure)
+                                            } finally {
+                                                loading = false
+                                            }
+                                        }
+                                    },
+                                )
+                            }
                         }
-                    } catch (failure: Throwable) {
-                        error = safeIdentityMessage(failure)
-                    } finally {
-                        loading = false
                     }
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
+            }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (loading) CircularProgressIndicator() else Text(stringResource(if (isReview) R.string.identity_submit_application else R.string.identity_continue))
-        }
-        if (stage > 0 && !loading) {
-            TextButton(onClick = { stage -= 1 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.identity_back)) }
+            TreepProgressIndicator(
+                currentStep = stage + 1,
+                totalSteps = totalSteps,
+                stepLabel = stringResource(R.string.identity_step_count, stage + 1, totalSteps),
+                stepTitle = currentStepTitle,
+            )
+
+            error?.let {
+                TreepInlineBanner(message = it, tone = TreepStatusTone.Danger)
+            }
+            message?.let {
+                TreepInlineBanner(message = it, tone = TreepStatusTone.Success, icon = TreepIcons.CheckCircle)
+            }
+
+            when {
+                stage == 0 -> {
+                    TreepCard {
+                        Text(
+                            text = stringResource(R.string.identity_section_applicant),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = extended.ink,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OnboardingFormField(
+                                value = legalName,
+                                onValueChange = { legalName = it },
+                                labelRes = R.string.identity_legal_name,
+                                leadingIcon = TreepIcons.User,
+                            )
+                            OnboardingFormField(
+                                value = email,
+                                onValueChange = { email = it },
+                                labelRes = R.string.identity_email,
+                                keyboardType = KeyboardType.Email,
+                                required = false,
+                                leadingIcon = TreepIcons.Mail,
+                            )
+                            TreepTextField(
+                                value = userPhoneNumber,
+                                onValueChange = {},
+                                label = stringResource(R.string.identity_phone_label),
+                                enabled = false,
+                                readOnly = true,
+                                leadingIcon = TreepIcons.Phone,
+                                trailingContent = {
+                                    TreepStatusBadge(
+                                        label = stringResource(R.string.identity_status_verified),
+                                        tone = TreepStatusTone.Success,
+                                        modifier = Modifier.padding(end = 8.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    TreepCard {
+                        Text(
+                            text = stringResource(R.string.identity_section_address),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = extended.ink,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OnboardingFormField(addressLine, { addressLine = it }, R.string.identity_address_line, leadingIcon = TreepIcons.MapPin)
+                            OnboardingFormField(barangay, { barangay = it }, R.string.identity_barangay)
+                            OnboardingFormField(city, { city = it }, R.string.identity_city)
+                            OnboardingFormField(province, { province = it }, R.string.identity_province)
+                            OnboardingFormField(postalCode, { postalCode = it }, R.string.identity_postal_code, required = false)
+                        }
+                    }
+                }
+
+                partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> {
+                    TreepCard {
+                        Text(
+                            text = stringResource(R.string.identity_section_business),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = extended.ink,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OnboardingFormField(operatorName, { operatorName = it }, R.string.identity_business_name, leadingIcon = TreepIcons.Briefcase)
+                            OnboardingFormField(operatorContactName, { operatorContactName = it }, R.string.identity_business_contact, leadingIcon = TreepIcons.User)
+                            OnboardingFormField(
+                                operatorContactEmail,
+                                { operatorContactEmail = it },
+                                R.string.identity_business_email,
+                                keyboardType = KeyboardType.Email,
+                                required = false,
+                                leadingIcon = TreepIcons.Mail,
+                            )
+                            OnboardingFormField(
+                                operatorContactPhone,
+                                { operatorContactPhone = it },
+                                R.string.identity_business_phone,
+                                keyboardType = KeyboardType.Phone,
+                                required = false,
+                                leadingIcon = TreepIcons.Phone,
+                            )
+                            OnboardingFormField(operatingAddress, { operatingAddress = it }, R.string.identity_operating_address, leadingIcon = TreepIcons.MapPin)
+                            OnboardingFormField(registrationType, { registrationType = it }, R.string.identity_registration_type, required = false)
+                            OnboardingFormField(registrationReference, { registrationReference = it }, R.string.identity_registration_reference, required = false)
+                        }
+                    }
+                }
+
+                (partnerType == PartnerType.FLEET_OPERATOR && stage == 2) ||
+                    (partnerType == PartnerType.INDEPENDENT_DRIVER && stage == 1) -> {
+                    TreepSectionHeader(
+                        eyebrow = stringResource(R.string.identity_eyebrow_onboarding),
+                        title = stringResource(R.string.identity_documents_title),
+                        subtitle = stringResource(
+                            R.string.identity_documents_progress,
+                            uploadedCategories.size,
+                            requiredDocuments.size,
+                        ),
+                    )
+
+                    TreepInlineBanner(
+                        message = stringResource(R.string.identity_documents_policy_note),
+                        tone = TreepStatusTone.Info,
+                    )
+                    TreepStatusBadge(
+                        label = requirementsVersion
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { stringResource(R.string.identity_requirements_version, it) }
+                            ?: stringResource(R.string.identity_requirements_version_unavailable),
+                        tone = TreepStatusTone.Info,
+                        icon = TreepIcons.Info,
+                    )
+                    if (requiredDocuments.isEmpty()) {
+                        TreepInlineBanner(
+                            message = stringResource(R.string.identity_documents_not_configured),
+                            tone = TreepStatusTone.Danger,
+                            icon = TreepIcons.ShieldAlert,
+                        )
+                    } else {
+                        TreepInlineBanner(
+                            message = stringResource(R.string.identity_document_not_scanned),
+                            tone = TreepStatusTone.Warning,
+                        )
+                    }
+
+                    requiredDocuments.forEach { category ->
+                        val uploaded = category in uploadedCategories
+                        val uploadingThis = loading && selectedCategory == category
+                        TreepDocumentUploadCard(
+                            categoryTitle = categoryLabel(context, category),
+                            actionLabel = stringResource(
+                                if (uploaded) R.string.identity_document_replace else R.string.identity_choose_file,
+                            ),
+                            statusLabel = stringResource(
+                                if (uploaded) R.string.identity_status_uploaded else R.string.identity_status_required,
+                            ),
+                            uploaded = uploaded,
+                            uploading = uploadingThis,
+                            progressPercent = if (uploadingThis) progress else 0,
+                            formatHint = stringResource(R.string.identity_document_format_hint),
+                            enabled = !loading,
+                            onSelectFile = {
+                                selectedCategory = category
+                                picker.launch(arrayOf("image/jpeg", "image/png", "application/pdf"))
+                            },
+                        )
+                    }
+                }
+
+                else -> {
+                    TreepSectionHeader(
+                        eyebrow = stringResource(R.string.identity_eyebrow_onboarding),
+                        title = stringResource(R.string.identity_review_title),
+                    )
+
+                    TreepCard {
+                        Text(
+                            text = stringResource(R.string.identity_review_applicant_section),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = extended.ink,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        ReviewSummaryRow(stringResource(R.string.identity_legal_name), legalName)
+                        TreepDivider()
+                        ReviewSummaryRow(stringResource(R.string.identity_account_type_title), partnerTypeLabel(context, partnerType))
+                        TreepDivider()
+                        ReviewSummaryRow(stringResource(R.string.identity_phone_label), userPhoneNumber)
+                        if (email.isNotBlank()) {
+                            TreepDivider()
+                            ReviewSummaryRow(stringResource(R.string.identity_invite_email), email)
+                        }
+                        TreepDivider()
+                        ReviewSummaryRow(
+                            stringResource(R.string.identity_section_address),
+                            listOf(addressLine, barangay, city, province, postalCode.takeIf { it.isNotBlank() })
+                                .filterNotNull()
+                                .joinToString(", "),
+                        )
+                    }
+
+                    if (partnerType == PartnerType.FLEET_OPERATOR) {
+                        TreepCard {
+                            Text(
+                                text = stringResource(R.string.identity_review_operator_section),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = extended.ink,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            ReviewSummaryRow(stringResource(R.string.identity_business_name), operatorName)
+                            TreepDivider()
+                            ReviewSummaryRow(stringResource(R.string.identity_business_contact), operatorContactName)
+                            TreepDivider()
+                            ReviewSummaryRow(stringResource(R.string.identity_operating_address), operatingAddress)
+                        }
+                    }
+
+                    TreepCard {
+                        Text(
+                            text = stringResource(R.string.identity_review_documents_section),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = extended.ink,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        requiredDocuments.forEachIndexed { index, category ->
+                            if (index > 0) TreepDivider()
+                            TreepListItem(
+                                title = categoryLabel(context, category),
+                                leadingIcon = TreepIcons.FileText,
+                                iconTone = TreepStatusTone.Success,
+                                trailing = {
+                                    TreepStatusBadge(
+                                        label = stringResource(R.string.identity_status_uploaded),
+                                        tone = TreepStatusTone.Success,
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    ConsentCheckboxCard(
+                        label = stringResource(R.string.identity_declaration),
+                        checked = declarationAccepted,
+                        onCheckedChange = { declarationAccepted = it },
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun FormField(
+private fun ReviewSummaryRow(label: String, value: String) {
+    val extended = TreepExtendedTheme.colors
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = extended.muted,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = extended.ink,
+        )
+    }
+}
+
+@Composable
+private fun OnboardingFormField(
     value: String,
     onValueChange: (String) -> Unit,
-    label: Int,
+    labelRes: Int,
     keyboardType: KeyboardType = KeyboardType.Text,
     required: Boolean = true,
+    leadingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
-    OutlinedTextField(
+    val baseLabel = stringResource(labelRes)
+    val optionalSuffix = stringResource(R.string.identity_optional).lowercase()
+    val resolvedLabel = if (required || baseLabel.contains(optionalSuffix, ignoreCase = true)) {
+        baseLabel
+    } else {
+        "$baseLabel ($optionalSuffix)"
+    }
+
+    TreepTextField(
         value = value,
         onValueChange = { onValueChange(it.take(240)) },
-        label = { Text(stringResource(label) + if (required) "" else " (${stringResource(R.string.identity_optional).lowercase()})") },
+        label = resolvedLabel,
+        leadingIcon = leadingIcon,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -310,35 +631,87 @@ private fun safeIdentityMessage(failure: Throwable): String {
 @Composable
 fun AssignedDriverInvitationScreen(
     viewModel: IdentityViewModel,
+    onBack: (() -> Unit)? = null,
     onAccepted: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var token by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.identity_assigned_driver), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.identity_assigned_driver_help))
-        OutlinedTextField(token, { token = it.take(128) }, label = { Text(stringResource(R.string.identity_invitation_token)) }, modifier = Modifier.fillMaxWidth())
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
-            enabled = token.length >= 32 && !loading,
-            onClick = {
-                scope.launch {
-                    loading = true
-                    error = null
-                    try {
-                        viewModel.call("acceptOperatorInvitation", mapOf("token" to token.trim()))
-                        onAccepted()
-                    } catch (failure: Throwable) {
-                        error = safeIdentityMessage(failure)
-                    } finally {
-                        loading = false
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { if (loading) CircularProgressIndicator() else Text(stringResource(R.string.identity_join_operator)) }
+
+    TreepScaffold(
+        topBar = {
+            TreepTopAppBar(
+                title = stringResource(R.string.identity_assigned_driver),
+                subtitle = stringResource(R.string.identity_role_partner),
+                onBack = onBack,
+                backContentDescription = stringResource(R.string.identity_back),
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            TreepSectionHeader(
+                eyebrow = stringResource(R.string.identity_eyebrow_onboarding),
+                title = stringResource(R.string.identity_assigned_driver),
+                subtitle = stringResource(R.string.identity_invitation_subtitle),
+            )
+
+            TreepInlineBanner(
+                message = stringResource(R.string.identity_assigned_driver_help),
+                tone = TreepStatusTone.Info,
+                icon = TreepIcons.Users,
+            )
+
+            TreepCard {
+                TreepTextField(
+                    value = token,
+                    onValueChange = {
+                        token = it.take(128)
+                        if (error != null) error = null
+                    },
+                    label = stringResource(R.string.identity_invitation_token),
+                    leadingIcon = TreepIcons.Lock,
+                    errorMessage = error,
+                    enabled = !loading,
+                )
+                Spacer(Modifier.height(16.dp))
+                TreepButton(
+                    text = stringResource(R.string.identity_join_operator),
+                    enabled = token.trim().length >= 32 && !loading,
+                    loading = loading,
+                    trailingIcon = TreepIcons.ArrowForward,
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            error = null
+                            try {
+                                viewModel.call("acceptOperatorInvitation", mapOf("token" to token.trim()))
+                                onAccepted()
+                            } catch (failure: Throwable) {
+                                error = safeIdentityMessage(failure)
+                            } finally {
+                                loading = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (onBack != null) {
+                TreepTextAction(
+                    text = stringResource(R.string.identity_back),
+                    leadingIcon = TreepIcons.ArrowBack,
+                    onClick = onBack,
+                )
+            }
+        }
     }
 }
 
@@ -350,66 +723,212 @@ fun InviteAssignedDriverScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val extended = TreepExtendedTheme.colors
     var contact by remember { mutableStateOf("") }
     var usePhone by remember { mutableStateOf(false) }
     var token by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.identity_invite_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.identity_invite_contact_type))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.RadioButton(!usePhone, onClick = { usePhone = false })
-            Text(stringResource(R.string.identity_invite_email))
-            androidx.compose.material3.RadioButton(usePhone, onClick = { usePhone = true })
-            Text(stringResource(R.string.identity_invite_phone))
-        }
-        OutlinedTextField(
-            value = contact,
-            onValueChange = { contact = it.take(254) },
-            label = { Text(stringResource(if (usePhone) R.string.identity_phone_label else R.string.identity_email)) },
-            keyboardOptions = KeyboardOptions(keyboardType = if (usePhone) KeyboardType.Phone else KeyboardType.Email),
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        token?.let { value ->
-            OutlinedTextField(value, {}, readOnly = true, label = { Text(stringResource(R.string.identity_invitation_token)) }, modifier = Modifier.fillMaxWidth())
-            TextButton(onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("Treep invitation", value))
-                message = context.getString(R.string.identity_invite_copied)
-            }) { Text(stringResource(R.string.identity_invite_copy)) }
-        }
-        Button(
-            enabled = contact.isNotBlank() && token == null && !loading,
-            onClick = {
-                scope.launch {
-                    loading = true
-                    error = null
-                    try {
-                        val result = viewModel.call(
-                            "inviteOperatorMember",
-                            mapOf(
-                                "operatorId" to operatorId,
-                                "contactType" to if (usePhone) "PHONE" else "EMAIL",
-                                "contact" to contact.trim(),
-                                "role" to "ASSIGNED_DRIVER",
-                            ),
-                        )
-                        token = result["token"] as? String
-                        message = context.getString(R.string.identity_invite_success)
-                    } catch (failure: Throwable) {
-                        error = safeIdentityMessage(failure)
-                    } finally {
-                        loading = false
-                    }
+
+    TreepScaffold(
+        topBar = {
+            TreepTopAppBar(
+                title = stringResource(R.string.identity_invite_title),
+                subtitle = stringResource(R.string.identity_eyebrow_operations),
+                onBack = onBack,
+                backContentDescription = stringResource(R.string.identity_back),
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            TreepSectionHeader(
+                eyebrow = stringResource(R.string.identity_eyebrow_operations),
+                title = stringResource(R.string.identity_invite_title),
+                subtitle = stringResource(R.string.identity_invite_subtitle),
+            )
+
+            error?.let {
+                TreepInlineBanner(message = it, tone = TreepStatusTone.Danger)
+            }
+            message?.let {
+                TreepInlineBanner(message = it, tone = TreepStatusTone.Success, icon = TreepIcons.CheckCircle)
+            }
+
+            TreepCard {
+                Text(
+                    text = stringResource(R.string.identity_invite_contact_type),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = extended.ink,
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ContactMethodChip(
+                        label = stringResource(R.string.identity_invite_email),
+                        selected = !usePhone,
+                        onSelect = { usePhone = false },
+                        modifier = Modifier.weight(1f),
+                    )
+                    ContactMethodChip(
+                        label = stringResource(R.string.identity_invite_phone),
+                        selected = usePhone,
+                        onSelect = { usePhone = true },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { if (loading) CircularProgressIndicator() else Text(stringResource(R.string.identity_invite_send)) }
-        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.identity_back)) }
+
+                Spacer(Modifier.height(14.dp))
+                TreepTextField(
+                    value = contact,
+                    onValueChange = {
+                        contact = it.take(254)
+                        if (error != null) error = null
+                    },
+                    label = stringResource(if (usePhone) R.string.identity_phone_label else R.string.identity_email),
+                    leadingIcon = if (usePhone) TreepIcons.Phone else TreepIcons.Mail,
+                    keyboardOptions = KeyboardOptions(keyboardType = if (usePhone) KeyboardType.Phone else KeyboardType.Email),
+                    enabled = !loading && token == null,
+                )
+
+                token?.let { generatedToken ->
+                    Spacer(Modifier.height(14.dp))
+                    TreepTextField(
+                        value = generatedToken,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = stringResource(R.string.identity_invitation_token),
+                        leadingIcon = TreepIcons.Lock,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    TreepOutlinedButton(
+                        text = stringResource(R.string.identity_invite_copy),
+                        leadingIcon = TreepIcons.Copy,
+                        onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Treep invitation", generatedToken))
+                            message = context.getString(R.string.identity_invite_copied)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+                TreepButton(
+                    text = stringResource(R.string.identity_invite_send),
+                    enabled = contact.isNotBlank() && token == null && !loading,
+                    loading = loading,
+                    trailingIcon = TreepIcons.ArrowForward,
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            error = null
+                            try {
+                                val result = viewModel.call(
+                                    "inviteOperatorMember",
+                                    mapOf(
+                                        "operatorId" to operatorId,
+                                        "contactType" to if (usePhone) "PHONE" else "EMAIL",
+                                        "contact" to contact.trim(),
+                                        "role" to "ASSIGNED_DRIVER",
+                                    ),
+                                )
+                                token = result["token"] as? String
+                                message = context.getString(R.string.identity_invite_success)
+                            } catch (failure: Throwable) {
+                                error = safeIdentityMessage(failure)
+                            } finally {
+                                loading = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            TreepTextAction(
+                text = stringResource(R.string.identity_back),
+                leadingIcon = TreepIcons.ArrowBack,
+                onClick = onBack,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContactMethodChip(
+    label: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val extended = TreepExtendedTheme.colors
+    Row(
+        modifier = modifier
+            .defaultMinSize(minHeight = TreepDimensions.minTouchTarget)
+            .clip(RoundedCornerShape(TreepRadii.input))
+            .background(if (selected) extended.blueTone.container else extended.cardSurface)
+            .border(
+                width = if (selected) TreepBorders.focused else TreepBorders.thin,
+                color = if (selected) extended.brandBlue else extended.border,
+                shape = RoundedCornerShape(TreepRadii.input),
+            )
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onSelect,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = extended.ink,
+        )
+    }
+}
+
+@Preview(name = "Partner Document Step - Light", showBackground = true, widthDp = 390)
+@Preview(
+    name = "Partner Document Step - Dark",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    widthDp = 390,
+)
+@Composable
+private fun PartnerDocumentCardPreview() {
+    TreepTheme {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TreepProgressIndicator(
+                currentStep = 2,
+                totalSteps = 3,
+                stepLabel = "Step 2 of 3",
+                stepTitle = "Documents",
+            )
+            TreepDocumentUploadCard(
+                categoryTitle = "Driver's license",
+                actionLabel = "Replace document",
+                statusLabel = "Uploaded",
+                uploaded = true,
+                onSelectFile = {},
+            )
+            TreepDocumentUploadCard(
+                categoryTitle = "Authority to operate",
+                actionLabel = "Choose image or PDF",
+                statusLabel = "Required",
+                uploaded = false,
+                onSelectFile = {},
+            )
+        }
     }
 }

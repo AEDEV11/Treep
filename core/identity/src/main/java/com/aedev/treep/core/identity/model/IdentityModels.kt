@@ -83,7 +83,36 @@ data class UserProfile(
     val createdAt: Timestamp?,
     val updatedAt: Timestamp?,
     val lastLoginAt: Timestamp?,
-)
+) {
+    companion object {
+        fun previewSample(
+            uid: String = "preview-uid",
+            displayName: String = "Juan Dela Cruz",
+            email: String? = "juan@example.ph",
+            phoneNumber: String? = "+639171234567",
+            preferredLanguage: String = "en",
+        ): UserProfile = UserProfile(
+            uid = uid,
+            displayName = displayName,
+            email = email,
+            phoneNumber = phoneNumber,
+            emailVerified = email != null,
+            phoneVerified = !phoneNumber.isNullOrBlank(),
+            photoPath = null,
+            accountStatus = AccountStatus.ACTIVE,
+            preferredLanguage = preferredLanguage,
+            profileCompleted = true,
+            acceptedTermsVersion = "v1",
+            acceptedPrivacyVersion = "v1",
+            platformRole = null,
+            platformRoleVersion = 0,
+            notificationPreferences = NotificationPreferences(),
+            createdAt = null,
+            updatedAt = null,
+            lastLoginAt = null,
+        )
+    }
+}
 
 data class VerificationSummary(
     val requestId: String,

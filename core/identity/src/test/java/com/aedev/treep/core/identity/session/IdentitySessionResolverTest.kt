@@ -98,6 +98,22 @@ class IdentitySessionResolverTest {
         )
     }
 
+    @Test
+    fun `blank auth phone number normalizes to null and unverified`() {
+        val mapped = com.aedev.treep.core.identity.auth.mapSignedInUser(
+            uid = "synthetic-uid",
+            displayName = "  Test User  ",
+            email = "test@example.com",
+            phoneNumber = "   ",
+            emailVerified = true,
+            photoUrl = "",
+        )
+        assertEquals("Test User", mapped.displayName)
+        assertEquals(null, mapped.phoneNumber)
+        assertEquals(false, mapped.phoneVerified)
+        assertEquals(null, mapped.photoUrl)
+    }
+
     private fun profile(
         profileCompleted: Boolean = true,
         accountStatus: AccountStatus = AccountStatus.ACTIVE,

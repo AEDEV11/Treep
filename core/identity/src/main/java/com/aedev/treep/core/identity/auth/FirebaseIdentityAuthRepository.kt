@@ -160,13 +160,29 @@ class FirebaseIdentityAuthRepository @Inject constructor(
     }
 }
 
-private fun FirebaseUser.toTreepUser() = com.aedev.treep.core.identity.model.SignedInUser(
+internal fun mapSignedInUser(
+    uid: String,
+    displayName: String?,
+    email: String?,
+    phoneNumber: String?,
+    emailVerified: Boolean,
+    photoUrl: String?,
+) = com.aedev.treep.core.identity.model.SignedInUser(
+    uid = uid,
+    displayName = displayName?.trim()?.takeIf { it.isNotEmpty() },
+    email = email?.trim()?.takeIf { it.isNotEmpty() },
+    phoneNumber = phoneNumber?.trim()?.takeIf { it.isNotEmpty() },
+    emailVerified = emailVerified,
+    phoneVerified = !phoneNumber.isNullOrBlank(),
+    photoUrl = photoUrl?.takeIf { it.isNotBlank() },
+)
+
+private fun FirebaseUser.toTreepUser() = mapSignedInUser(
     uid = uid,
     displayName = displayName,
     email = email,
     phoneNumber = phoneNumber,
     emailVerified = isEmailVerified,
-    phoneVerified = phoneNumber != null,
     photoUrl = photoUrl?.toString(),
 )
 
