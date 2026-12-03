@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test:e2e:emulator": "node scripts/validate-emulator-ui.mjs",
+    "test:e2e:compiled-emulator": "node scripts/validate-emulator-ui.mjs --compiled",
+    "test:e2e:compiled-live": "node scripts/validate-compiled-live.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

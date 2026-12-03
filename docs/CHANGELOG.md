@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Corrected Admin production bundle prepared locally
+
+- Reproduced the blank-page crash from the failed compiled artifact and traced `l is not a constructor` to a circular import between generated Firebase vendor chunks, with Firebase Logger used before initialization. Removed the manual Vite vendor-group configuration, restoring a stable compiled bundle without changing Admin behavior or Firebase dependencies.
+- Added compiled live-development Chromium smoke checks and a compiled-emulator mode for the full authenticated synthetic Admin UI suite. The corrected compiled preview renders on desktop and mobile without browser exceptions, console errors or failed assets. Dev-server UI, Phase 2 integration, Rules, Functions and bootstrap regression checks pass. Firefox/WebKit and live Google OAuth/App Check remain untested for this local candidate.
+- Built a 12-file, 883,836-byte live-development artifact with SHA-256 manifest `90c8f32b690bd9f6b5982781a05bc73a500a091927ab730aa9c49175603d6d36`. Vite's 500 kB chunk advisory returns; unresolved dependency findings are unchanged. The prior release `f43ef12088863eaa` remains live. Fresh owner approval is required before Admin-only deployment; Phase 2.1 remains open and Phase 3 blocked.
+
 ## 2026-12-03 — Admin deployment attempt rolled back
 
 - Owner approved the exact `aeb84df` Admin artifact and accepted the documented dependency risks for this Admin-only deployment. Firebase CLI deployed only `hosting:admin` to `treep-c0e36-admin`: version `6dd2f74c843eb331`, release `1796265470058000`, at `2026-12-03T02:37:50.058Z` UTC.

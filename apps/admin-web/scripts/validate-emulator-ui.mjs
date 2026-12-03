@@ -15,6 +15,7 @@ import { chromium } from "@playwright/test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../");
 const adminDir = path.join(repoRoot, "apps/admin-web");
+const compiled = process.argv.includes("--compiled");
 const origin = "http://127.0.0.1:5174";
 const projectId = "demo-treep";
 const screenshotDir = path.join(repoRoot, "docs/screenshots/super-admin-emulator-validation");
@@ -276,6 +277,10 @@ async function assertAxe(page, label) {
 }
 
 async function assertNoHorizontalOverflow(page, label, viewport) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const metrics = await page.evaluate(() => ({
     viewport: window.innerWidth,
     scrollX: window.scrollX,
@@ -318,6 +323,7 @@ async function assertNoHorizontalOverflow(page, label, viewport) {
 }
 
 async function screenshot(page, name) {
+  if (compiled) return;
   await page.screenshot({ path: path.join(screenshotDir, `${name}.png`), animations: "disabled" });
 }
 
@@ -327,12 +333,7 @@ async function run() {
   await mkdir(screenshotDir, { recursive: true });
 
   const fixture = await createSyntheticFixture();
-  const vite = spawn(process.execPath, [
-    path.join(repoRoot, "node_modules/vite/bin/vite.js"),
-    "--host", "127.0.0.1", "--port", "5174", "--strictPort", "--mode", "development",
-  ], {
-    cwd: adminDir,
-    env: {
+  const viteEnvironment = {
       ...process.env,
       VITE_TREEP_FIREBASE_PROJECT_ID: projectId,
       VITE_TREEP_FIREBASE_API_KEY: "demo-api-key",
@@ -340,19 +341,42 @@ async function run() {
       VITE_TREEP_FIREBASE_STORAGE_BUCKET: "demo-treep.appspot.com",
       VITE_TREEP_FIREBASE_USE_EMULATORS: "true",
       VITE_TREEP_FIREBASE_EMULATOR_HOST: "127.0.0.1",
-    },
+  };
+  const viteBin = path.join(repoRoot, "node_modules/vite/bin/vite.js");
+  if (compiled) {
+    execFileSync(process.execPath, [viteBin, "build", "--mode", "development"], {
+      cwd: adminDir,
+      env: viteEnvironment,
+      stdio: "inherit",
+    });
+  }
+  const vite = spawn(process.execPath, [
+    viteBin,
+    ...(compiled ? ["preview"] : []),
+    "--host",
+    "127.0.0.1", "--port", "5174", "--strictPort", "--mode", "development",
+  ], {
+    cwd: adminDir,
+    env: viteEnvironment,
     stdio: "inherit",
   });
   const browser = await chromium.launch({ headless: true });
   let page;
   const browserErrors = [];
   const expectedBrowserErrors = [];
+  const assetFailures = [];
   try {
     await waitForServer(vite);
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-PH", timezoneId: "Asia/Manila" });
     page = await context.newPage();
     page.setDefaultTimeout(30_000);
     page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("requestfailed", (request) => {
+      if (request.url().startsWith(`${origin}/assets/`)) assetFailures.push(request.url());
+    });
+    page.on("response", (response) => {
+      if (response.url().startsWith(`${origin}/assets/`) && response.status() >= 400) assetFailures.push(`${response.status()} ${response.url()}`);
+    });
     page.on("console", (message) => {
       if (message.type() !== "error") return;
       if (message.text().includes("500 (Internal Server Error)")) expectedBrowserErrors.push(message.text());
@@ -619,9 +643,10 @@ async function run() {
     console.log("PASS logout, fresh sign-in, and persisted-session restoration");
 
     assert.deepEqual(browserErrors, [], `unexpected browser console/page errors: ${JSON.stringify(browserErrors)}`);
+    assert.deepEqual(assetFailures, [], `compiled asset requests failed: ${JSON.stringify(assetFailures)}`);
     assert.equal(expectedBrowserErrors.length, 1, "the synthetic dashboard error state should produce one expected HTTP 500 console entry");
     console.log("PASS no unexpected browser console or page errors");
-    console.log(`SCREENSHOTS ${screenshotDir}`);
+    if (!compiled) console.log(`SCREENSHOTS ${screenshotDir}`);
     console.log(`ADMIN UID ${fixture.adminUid} (synthetic demo-treep emulator only)`);
   } finally {
     await page?.unrouteAll({ behavior: "ignoreErrors" }).catch(() => {});
