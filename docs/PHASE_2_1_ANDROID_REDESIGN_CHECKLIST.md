@@ -6,7 +6,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Resume checkpoint and protections
 
-- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; Partner app checkpoint `f0e5fff`, shared identity `ff20604`, Android SDK catalog `a98b05e`, OAuth config `199aaf2`. Earlier checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`.
+- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; Passenger app `9db1e04`, Partner app `f0e5fff`, shared identity `ff20604`, SDK catalog `a98b05e`, OAuth config `199aaf2`. Earlier checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`.
 - The inherited worktree held extensive Android redesign changes and screenshots/assets. Preserve all work; do not reset, stash, discard, or overwrite it.
 - Keep owner files `gradle.properties` and `gradle/gradle-daemon-jvm.properties` untouched and unstaged.
 - No live deployment, infrastructure mutation, unapproved live data change, real SMS, Git push, publishing, or Phase 3 work.
@@ -36,11 +36,12 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 ## Stage E — Passenger redesign
 
 - [ ] Review all shared authentication, account, navigation and screen states against the Phase 2 requirements.
+- [x] Passenger Home shows a planned state and explicitly says routes, schedules and seat booking are unavailable. Removed placeholder pickup/drop-off values and future booking walkthrough copy; English/Filipino resources match.
 - [x] Passenger `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
-- [x] Passenger Android test APK assembled successfully; connected UI tests remain pending because no device/accelerated emulator is available.
+- [x] Passenger Android test APK assembled successfully, including the Home/guest navigation test against truthful pre-launch copy; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/passenger/`; inspected home light/dark. Test fixtures use synthetic sample data.
 - [ ] Validate auth/navigation regression, accessibility, large text, IME and scroll behavior on an actual device.
-- [ ] Commit Passenger checkpoint and update handover.
+- [x] Passenger shell checkpoint: `9db1e04`. Full Passenger acceptance remains partial until complete screen review and connected tests.
 
 ## Stage F — Partner redesign
 
