@@ -92,13 +92,13 @@ Set alerts for function errors/latency, webhook failures/backlog, expired holds,
 
 ## Super Admin redesign — Admin-only deployment plan
 
-No deployment was made during the 3 December 2026 final validation. The verified Admin target is `admin`, mapped in `.firebaserc` to Hosting site `treep-c0e36-admin` in project `treep-c0e36`. `firebase hosting:sites:list` confirmed the site, and the read-only live channel lookup confirmed that `live` currently serves finalized version `f43ef12088863eaa`, release `1796251639087000`. Preserve that active version as the rollback target for the next Admin-only release:
+The verified Admin target is `admin`, mapped in `.firebaserc` to Hosting site `treep-c0e36-admin` in project `treep-c0e36`. Before deployment, `firebase hosting:sites:list`, `firebase hosting:sites:get`, and the live channel lookup confirmed site access and active version `f43ef12088863eaa` (release `1796251639087000`). The owner approved the exact artifact and accepted the documented unresolved dependency risks. Version `6dd2f74c843eb331` was deployed, then rolled back after the live app rendered blank with a JavaScript error. The active `live` version is now `f43ef12088863eaa`, rollback release `1796265600205000`.
 
 ```sh
 firebase hosting:clone treep-c0e36-admin@f43ef12088863eaa treep-c0e36-admin:live --project treep-c0e36
 ```
 
-After owner approval, build the live-development configuration from the reviewed commit, then deploy only the Admin target:
+The approved live-development artifact was built from the reviewed commit, verified against its manifest, and deployed only to the Admin target:
 
 ```sh
 npm --workspace @treep/admin-web run build -- --mode live-development
@@ -107,7 +107,20 @@ firebase deploy --only hosting:admin --project treep-c0e36
 
 This target serves `apps/admin-web/dist` with the SPA rewrite and existing Admin security/cache headers. Do not include `hosting:public`, Functions, Firestore indexes/Rules, Storage Rules, IAM, Authentication, or App Check in the deployment. The project configuration and `.firebaserc` were not changed in this validation.
 
-Both supported Admin domains, `https://treep-c0e36-admin.web.app/` and `https://treep-admin.aesprt.com/`, returned HTTP 200 during the read-only check and showed the current Admin release timestamp/security headers. They map to the same Admin Hosting site, so one Admin-only deployment updates both. After an approved release, smoke-test root and deep links on both domains, Google account selection, App Check-backed authenticated dashboard/queue reads, unprivileged-account denial, private-document access, review transitions/audit history, sign-out/session restoration, response headers and hashed asset caching. If the smoke test fails, clone the recorded `f43ef12088863eaa` version back to `live` with the command above. No deploy or rollback command was executed.
+### Candidate artifact and deployment record
+
+- Git HEAD at build: `aeb84df767830012f7daf9e1577f316e70ceaf3b` (`test(admin): validate super admin redesign`). The working tree had only the owner's `gradle.properties` edit and untracked `gradle/gradle-daemon-jvm.properties`; both were preserved and excluded from this build. No remote is configured.
+- Ran `npm --workspace @treep/admin-web run build -- --mode live-development`; TypeScript and Vite build passed. The ignored `apps/admin-web/dist` artifact contains 27 files totaling 887,045 bytes. Its deterministic sorted-file SHA-256 manifest is `ff95f5ecd19223c77f6828ea68ad044e05cb2a9832385bf713ce0d1033e7b49a` (manifest rows are `<file SHA-256><two spaces><relative path>`, newline-terminated).
+- The live-development config guard and environment file resolve to project `treep-c0e36`, `VITE_TREEP_FIREBASE_USE_EMULATORS=false`, and no emulator host. The built app config also has `useEmulators` false. The bundle contains Firebase SDK emulator connector/debug-provider implementation and a `demo-treep` defensive guard string; these are SDK/source code, not configured endpoints, test fixtures, or debug-token values. There is no emulator host-and-port endpoint in the app config or output; the only loopback URL literal is generic `http://localhost` in Firebase Auth SDK code. The artifact scan found no synthetic fixture strings, source maps, private-key material, OAuth client secret, or embedded App Check debug-token value. Browser Firebase API/app IDs and the App Check site key are public client configuration, not server credentials.
+- Both `https://treep-c0e36-admin.web.app/` and `https://treep-admin.aesprt.com/` returned HTTP 200; both served the current release timestamp `2026-12-02 22:47:18 GMT`. The Admin site default URL and target mapping resolve to the same site.
+- The owner accepted the documented dependency risks for this exact Admin-only deployment. The SDK upstream dependency fix is committed but no published compatible Firebase release contains it yet. The root audit is 20 findings (6 high, 14 moderate), production-only audit is four high rows for the gRPC advisory chain, and Functions audit is zero. `tar@7.5.24` remains vulnerable in development/install tooling, with the Re2-to-node-gyp header-extraction fallback described in [SECURITY_DEPENDENCY_AUDIT.md](SECURITY_DEPENDENCY_AUDIT.md). No dependency changes were made; the Hosting deployment did not change these findings' exposure.
+- Firebase CLI reported a successful Admin-only deploy. Version `6dd2f74c843eb331`, release `1796265470058000`, finalized at `2026-12-03T02:37:49.663Z` and released at `2026-12-03T02:37:50.058Z` (`2026-12-03 10:37:50.058` Asia/Manila). Deployed commit: `aeb84df767830012f7daf9e1577f316e70ceaf3b`. The deployed manifest matched the approved SHA-256 above.
+- On the Firebase-hosted domain the app rendered blank. Browser console reported `TypeError: l is not a constructor` at `assets/firebase-vendor-Bx0nlMq9.js:1:551`. Both domains and their candidate static assets returned HTTP 200, but the new candidate's interactive custom-domain UI was not exercised. Smoke tests for new-candidate login, App Check, protected queue, authorization denial, session/logout flows, and responsive viewports were stopped. No verification decision or other live mutation was performed.
+- The documented rollback was executed at `2026-12-03T02:40:00.205Z` (`2026-12-03 10:40:00.205` Asia/Manila), creating rollback release `1796265600205000` and restoring version `f43ef12088863eaa`. Readback confirms that version is active. Both domains returned HTTP 200 afterward. The existing authorized session loaded the dashboard and empty verification queue on both domains; those checks validate the restored prior version, not the failed candidate. No new sign-in, unauthorized-account, or responsive test was run after rollback. Post-rollback, the Firebase-domain tab log retained the earlier candidate error; the restored custom-domain tab recorded no console errors.
+
+This approval was limited to the manifest above. Any corrected or otherwise changed candidate needs its own validation and explicit deployment approval. Do not deploy Functions, Rules, Public Hosting, Authentication, IAM, App Check, or other resources.
+
+Both supported Admin domains map to the same Admin Hosting site. After rollback, the previously released version was verified on both domains and the authorized session loaded its empty queue. The failed candidate did not pass the live smoke gate. Do not approve/reject verifications or perform other sensitive mutations during testing. If a future corrected candidate has a critical regression, stop and clone the then-recorded last-known-good version back to `live`.
 
 This is a live-development Hosting plan, not production launch approval. Dependency findings remain documented in [SECURITY_DEPENDENCY_AUDIT.md](SECURITY_DEPENDENCY_AUDIT.md); review them before a production promotion.
 
@@ -163,10 +176,10 @@ Admin production and live-development builds passed. Trusted bootstrap tests pas
 
 Both `treep-c0e36-admin.web.app` and `treep-admin.aesprt.com` are Firebase Auth authorized domains and Google sign-in is enabled. The owner added the custom host to the existing Treep: Super Admin reCAPTCHA Enterprise key's allowed domains. Live validation after the console change confirmed custom-domain sign-in, App Check-backed protected queue reads, refresh/session restoration, logout/relogin, and a clean browser console. The active gcloud identity cannot independently read back Enterprise key domains; the restricted configuration was verified by successful token-backed callable behavior. Two-domain Admin login acceptance passed.
 
-Previous Admin Hosting version `6d4f58ff87ecb5f0` / release `1796221628454000` is retained for rollback:
+Historical Admin Hosting version `6d4f58ff87ecb5f0` / release `1796221628454000` predates the currently active version. Version `f43ef12088863eaa` is active after the 3 December rollback and is the current last-known-good version:
 
 ```sh
-firebase hosting:clone treep-c0e36-admin@6d4f58ff87ecb5f0 treep-c0e36-admin:live --project treep-c0e36
+firebase hosting:clone treep-c0e36-admin@f43ef12088863eaa treep-c0e36-admin:live --project treep-c0e36
 ```
 
 The live Public website was not changed. Phase 2.1 remains open for the custom-domain App Check test and unrelated Passenger/Partner/phone, IAM, Storage, billing and legal/retention gates. Phase 3 has not started.

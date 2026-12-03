@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Admin deployment attempt rolled back
+
+- Owner approved the exact `aeb84df` Admin artifact and accepted the documented dependency risks for this Admin-only deployment. Firebase CLI deployed only `hosting:admin` to `treep-c0e36-admin`: version `6dd2f74c843eb331`, release `1796265470058000`, at `2026-12-03T02:37:50.058Z` UTC.
+- Live runtime validation found a blank page on the Firebase-hosted Admin URL and `TypeError: l is not a constructor` in `firebase-vendor-Bx0nlMq9.js:1:551`. The new candidate's sign-in, App Check, protected queue, unauthorized-account and responsive flows were not tested after that critical failure. No sensitive live mutation was performed.
+- Rolled back to last-known-good version `f43ef12088863eaa` at `2026-12-03T02:40:00.205Z` UTC (release `1796265600205000`). Both Admin domains returned HTTP 200 afterward; the existing authorized session loaded the prior dashboard and empty queue. No backend, Rules, Public Hosting, Auth, IAM, App Check, billing or Android resources changed.
+- Phase 2.1 remains open, Phase 3 remains blocked, dependency findings remain unresolved, and a corrected artifact requires new validation and explicit deployment approval.
+
 ## 2026-12-03 — Super Admin final validation and security hardening
 
 - Added a loopback-guarded Firebase Emulator + Playwright/axe workflow with synthetic Admin and applicant accounts, synthetic verification records/document, responsive checks, action coverage and screenshot capture. No live identity or document is used.
