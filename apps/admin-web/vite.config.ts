@@ -24,6 +24,19 @@ export default defineConfig(({ mode }) => {
   return {
     envDir,
     plugins: [react()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "react-vendor", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 20, maxSize: 240 * 1024 },
+              { name: "firebase-vendor", test: /node_modules[\\/](?:firebase|@firebase)[\\/]/, priority: 15, maxSize: 360 * 1024 },
+              { name: "vendor", test: /node_modules[\\/]/, priority: 1, maxSize: 350 * 1024 },
+            ],
+          },
+        },
+      },
+    },
     server: {
       host: "127.0.0.1",
       port: 5173,

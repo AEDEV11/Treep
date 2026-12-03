@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 — Treep Super Admin redesign (local review)
+
+- Reworked Admin sign-in and the authenticated workspace around the Public site's Plus Jakarta Sans, Treep blue/gold identity, bright surfaces, compact controls, and semantic status colors. The shared branding package now provides Admin font assets and tokens; the supplied PNG logo remains unchanged, and the Admin uses the existing derived WebP mark with the Treep wordmark used by Public.
+- Added a collapsible, preference-persisted sidebar with Dashboard and Verification requests only, an account dropdown, responsive mobile navigation, page context, live status metrics, and a bounded recent-applications list.
+- Replaced the split queue/detail layout with callable-backed filters, cursor pagination, a responsive application table, and an accessible verification details drawer. Added requirement status, private document previews via authenticated Storage, review history, error/empty/loading states, and a reason-confirmation dialog for supported review actions.
+- Preserved sign-in flows, explicit Google account selection in live development, role and claims refresh, protected callable operations, assignment checks, review transitions, App Check, and private document handling. No Phase 3 functionality or deployment was added; Phase 2.1 remains unchanged.
+- Validation: Admin production and live-development builds, Public production build/prerender, Functions domain tests (2/2), Firestore/Storage Rules tests (6/6), and `git diff --check` passed. The local sign-in screen was visually reviewed at the requested viewport sizes and its keyboard focus order was checked. The authenticated Admin dashboard and review workflow were not signed into locally; see `PROGRESS.md` for the test boundary and bundle-size measurement.
+
 ## 2026-12-03 — Super Admin login blocker fix (both Admin domains verified)
 
 - Confirmed the initial denial followed successful Google authentication but lacked an authorized `platformRole`/active canonical profile; the first browser attempt also selected an unintended Google account. Admin now selects an account explicitly, refreshes stale claims once, and reports auth, App Check, domain and backend errors distinctly.

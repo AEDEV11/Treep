@@ -10,15 +10,16 @@ Use assets/branding/treep_logo.png as the official source. Preserve its blue rou
 | Deep blue | #004BE8 |
 | Road gold | #FFB000 |
 | Primary text | #0F172A |
-| Muted text | #475569 |
+| Muted text | #526176 |
 | Light background | #F8FAFC |
 | Surface | #FFFFFF |
-| Success | #16A34A |
-| Error | #DC2626 |
-| Warning | #B45309 |
+| Success | #166534 |
+| Error | #B42318 |
+| Warning | #92400E |
+| Information | #1E40AF |
 | Focus ring | Deep blue with visible offset |
 
-Gold is decorative/illustrative and is not used as low-contrast body text on white. Check semantic color pairs in both themes before release. Values are proposed defaults; sample the logo asset in design tooling before token lock.
+Gold is decorative/illustrative and is not used as low-contrast body text on white. These web colors and the Plus Jakarta Sans family match the current Public site tokens.
 
 ## Typography and layout
 
@@ -34,15 +35,15 @@ Each component has enabled, disabled, loading, focused, error, and accessibility
 
 ## Themes and adaptations
 
-Support light and dark theme with semantic surface/text/status tokens. Android must handle edge-to-edge insets, gesture navigation, adaptive launcher icons, compact/expanded layouts, large font scale, and portrait-first flows. Web must support mobile through desktop widths, keyboard/focus, reduced motion, and accessible tables/forms. Use responsive tables or detail panels on narrow admin screens.
+Android must handle light and dark themes with semantic surface/text/status tokens, edge-to-edge insets, gesture navigation, adaptive launcher icons, compact/expanded layouts, large font scale, and portrait-first flows. The current Public and Admin web experiences use the Public site's light palette. Web must support mobile through desktop widths, keyboard/focus, reduced motion, and accessible tables/forms. Use responsive tables or detail panels on narrow admin screens.
 
 ## Ownership and approval
 
-Design tokens are proposed from owner-provided colors and visual description. Final color extraction, font licensing, icon artwork, and splash treatment need owner/design approval. Do not produce a replacement logo.
+The Public site is the visual source of truth for the Admin web tokens. The supplied logo source remains unchanged. Android palette adaptations and any new icon artwork still need owner/design approval.
 
 ## Public web tokens
 
-`apps/public-web/src/styles.css` defines semantic web tokens for Treep blue, deep blue, road gold, ink, muted text, cloud, surface, borders, status colors, font, container width, radii, shadows, and motion timing. Prefer these tokens over new one-off colors. A small set of tonal values is reserved for route illustration details and semantic contrast. The Public site imports the shared branding package, then applies these consumer-facing tokens without changing Android or Admin styling.
+`apps/public-web/src/styles.css` defines semantic public-site tokens for Treep blue, deep blue, road gold, ink, muted text, cloud, surface, borders, status colors, font, container width, radii, shadows, and motion timing. The Admin imports the shared branding package for locally hosted Plus Jakarta Sans and Treep semantic colors, then adds admin-specific layout and workflow styles. Both web apps use the same approved Treep blue/gold mark and color direction.
 
 Treep blue is the primary action color; golden yellow is a limited accent and is not used for small text on white. Body text and status labels meet contrast requirements tested with axe on the Public routes. The official logo source remains unchanged; header/footer WebP, favicon, touch icon, and social card are derived exports.
 

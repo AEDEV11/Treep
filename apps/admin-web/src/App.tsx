@@ -1,75 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { GoogleAuthProvider, onIdTokenChanged, signInWithEmailAndPassword, signInWithPopup, signOut, type User, type UserCredential } from "firebase/auth";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
+import {
+  GoogleAuthProvider,
+  onIdTokenChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type User,
+  type UserCredential,
+} from "firebase/auth";
 import { getBytes, ref as storageRef } from "firebase/storage";
 import { httpsCallable } from "firebase/functions";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
-import logoUrl from "@treep/branding/treep_logo.png";
+import logoUrl from "@treep/branding/treep_logo.webp";
 import "@treep/branding/tokens.css";
 import "./admin.css";
+import { AdminShell, type AdminView } from "./components/AdminShell";
+import { InlineAlert } from "./components/AdminUI";
+import type { AdminFilters, DashboardCounts, PlatformRole, RequestRow, ReviewIntent, VerificationDetail } from "./types";
 
-type PlatformRole = "SUPER_ADMIN" | "VERIFICATION_STAFF" | "SUPPORT_STAFF";
-type Status = "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "ADDITIONAL_INFORMATION_REQUIRED" | "APPROVED" | "REJECTED" | "SUSPENDED" | "EXPIRED";
-type RequestRow = {
-  requestId: string;
-  applicantUid: string;
-  applicantName: string;
-  applicantEmail: string | null;
-  applicantPhone: string | null;
-  partnerType: "INDEPENDENT_DRIVER" | "FLEET_OPERATOR";
-  status: Status;
-  submittedAt: number | null;
-  updatedAt: number | null;
-  assignedReviewerUid: string | null;
-  documentCount: number;
-};
-type VerificationDetail = {
-  request: {
-    requestId: string;
-    applicantUid: string;
-    applicantName: string;
-    applicantEmail: string | null;
-    applicantPhone: string | null;
-    partnerType: string;
-    status: Status;
-    revision: number;
-    requiredDocuments: string[];
-    onboardingData: Record<string, string | boolean | null>;
-    assignedReviewerUid: string | null;
-    decisionReason: string | null;
-    additionalInformation: string | null;
-    documentCount: number;
-  };
-  applicantProfile: Record<string, string | boolean | null> | null;
-  documents: Array<{
-    documentId: string;
-    category: string;
-    status: string;
-    contentType: string;
-    sizeBytes: number;
-    storagePath: string;
-    revision: number;
-    malwareScanStatus: string;
-    createdAt: number | null;
-  }>;
-  events: Array<{
-    action: string;
-    actorUid: string;
-    fromStatus: string | null;
-    toStatus: string | null;
-    reason: string | null;
-    createdAt: number | null;
-  }>;
-};
-type DashboardCounts = Partial<Record<Status, number>>;
+const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const VerificationQueuePage = lazy(() => import("./pages/VerificationQueuePage"));
+const VerificationDrawer = lazy(() => import("./components/VerificationDrawer"));
+const ReviewConfirmationDialog = lazy(() => import("./components/ReviewConfirmationDialog"));
+
 type Props = { firebase: TreepWebFirebaseServices | null; configError: string | null };
-
 const reviewRoles = new Set<PlatformRole>(["SUPER_ADMIN", "VERIFICATION_STAFF"]);
-const statusOptions: Array<"ALL" | Status> = ["ALL", "SUBMITTED", "UNDER_REVIEW", "ADDITIONAL_INFORMATION_REQUIRED", "APPROVED", "REJECTED", "SUSPENDED"];
-const partnerTypes = ["ALL", "INDEPENDENT_DRIVER", "FLEET_OPERATOR"] as const;
+const emptyFilters: AdminFilters = { status: "ALL", partnerType: "ALL", search: "", submittedAfter: "", submittedBefore: "" };
 
 function noAdminAccessMessage(email?: string | null): string {
-  const identity = email ? " as " + email : "";
-  return "Google sign-in succeeded" + identity + ", but this account has not been granted Treep Admin access.";
+  const identity = email ? ` as ${email}` : "";
+  return `Google sign-in succeeded${identity}, but this account has not been granted Treep Admin access.`;
 }
 
 function platformRoleFromClaim(value: unknown): PlatformRole | null {
@@ -84,27 +45,66 @@ export default function App({ firebase, configError }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<AdminView>("overview");
   const [counts, setCounts] = useState<DashboardCounts>({});
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
+  const [recentRows, setRecentRows] = useState<RequestRow[]>([]);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentError, setRecentError] = useState<string | null>(null);
   const [rows, setRows] = useState<RequestRow[]>([]);
-  const [status, setStatus] = useState<(typeof statusOptions)[number]>("ALL");
-  const [partnerType, setPartnerType] = useState<(typeof partnerTypes)[number]>("ALL");
-  const [search, setSearch] = useState("");
-  const [submittedAfter, setSubmittedAfter] = useState("");
-  const [submittedBefore, setSubmittedBefore] = useState("");
+  const [queueLoading, setQueueLoading] = useState(true);
+  const [listError, setListError] = useState<string | null>(null);
+  const [draftFilters, setDraftFilters] = useState<AdminFilters>(emptyFilters);
+  const [filters, setFilters] = useState<AdminFilters>(emptyFilters);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [cursorStack, setCursorStack] = useState<Array<string | null>>([null]);
   const [pageIndex, setPageIndex] = useState(0);
+  const [queryVersion, setQueryVersion] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<VerificationDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
   const [reviewNote, setReviewNote] = useState("");
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pendingReview, setPendingReview] = useState<ReviewIntent | null>(null);
   const [documentUrls, setDocumentUrls] = useState<Record<string, string>>({});
+  const [openingDocumentId, setOpeningDocumentId] = useState<string | null>(null);
   const objectUrls = useRef<string[]>([]);
   const authEventSequence = useRef(0);
   const currentAuthUid = useRef<string | null>(null);
   const refreshedRoleUid = useRef<string | null>(null);
   const pendingSignOutMessage = useRef<string | null>(null);
+  const listRequestSequence = useRef(0);
+
+  const resetSessionData = useCallback(() => {
+    listRequestSequence.current += 1;
+    objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrls.current = [];
+    setCounts({});
+    setRecentRows([]);
+    setRows([]);
+    setNextCursor(null);
+    setCursorStack([null]);
+    setPageIndex(0);
+    setSelectedId(null);
+    setDetail(null);
+    setDetailLoading(false);
+    setDetailError(null);
+    setReviewNote("");
+    setActionMessage(null);
+    setActionError(null);
+    setPendingReview(null);
+    setDocumentUrls({});
+    setOpeningDocumentId(null);
+    setDashboardError(null);
+    setRecentError(null);
+    setListError(null);
+    setDashboardLoading(true);
+    setRecentLoading(true);
+    setQueueLoading(true);
+  }, []);
 
   useEffect(() => {
     if (!firebase) {
@@ -117,6 +117,7 @@ export default function App({ firebase, configError }: Props) {
       const uid = nextUser?.uid ?? null;
       const userChanged = currentAuthUid.current !== uid;
       currentAuthUid.current = uid;
+      if (userChanged) resetSessionData();
       if (!nextUser) {
         setUser(null);
         setRole(null);
@@ -186,7 +187,7 @@ export default function App({ firebase, configError }: Props) {
       authEventSequence.current += 1;
       unsubscribe();
     };
-  }, [firebase]);
+  }, [firebase, resetSessionData]);
 
   const call = useCallback(async <T,>(name: string, data: Record<string, unknown> = {}): Promise<T> => {
     if (!firebase) throw new Error(configError ?? "Firebase is not configured.");
@@ -199,7 +200,7 @@ export default function App({ firebase, configError }: Props) {
 
   const signIn = async (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
-    if (!firebase) return;
+    if (!firebase || busy) return;
     setBusy(true);
     setAuthError(null);
     try {
@@ -235,73 +236,124 @@ export default function App({ firebase, configError }: Props) {
 
   const loadDashboard = useCallback(async () => {
     if (!role || !reviewRoles.has(role)) return;
+    const uid = currentAuthUid.current;
+    setDashboardLoading(true);
+    setDashboardError(null);
     try {
       const data = await call<{ counts: DashboardCounts }>("getVerificationDashboard");
+      if (uid !== currentAuthUid.current) return;
       setCounts(data.counts);
     } catch (error) {
-      setActionError(messageFor(error));
+      if (uid !== currentAuthUid.current) return;
+      setDashboardError(messageFor(error));
+    } finally {
+      if (uid === currentAuthUid.current) setDashboardLoading(false);
     }
   }, [call, role]);
 
-  const loadList = useCallback(async (cursor: string | null = null) => {
+  const loadRecentApplications = useCallback(async () => {
     if (!role || !reviewRoles.has(role)) return;
-    setBusy(true);
-    setActionError(null);
+    const uid = currentAuthUid.current;
+    setRecentLoading(true);
+    setRecentError(null);
+    try {
+      const data = await call<{ items: RequestRow[] }>("listVerificationRequests", {
+        pageSize: 5,
+        cursor: null,
+        status: "ALL",
+        partnerType: "ALL",
+        search: "",
+      });
+      if (uid !== currentAuthUid.current) return;
+      setRecentRows(data.items);
+    } catch (error) {
+      if (uid !== currentAuthUid.current) return;
+      setRecentError(messageFor(error));
+    } finally {
+      if (uid === currentAuthUid.current) setRecentLoading(false);
+    }
+  }, [call, role]);
+
+  const loadList = useCallback(async (cursor: string | null, selectedFilters: AdminFilters) => {
+    if (!role || !reviewRoles.has(role)) return;
+    const sequence = ++listRequestSequence.current;
+    setQueueLoading(true);
+    setListError(null);
     try {
       const data = await call<{ items: RequestRow[]; nextCursor: string | null }>("listVerificationRequests", {
         pageSize: 20,
         cursor,
-        status,
-        partnerType,
-        search: search.trim(),
-        ...(submittedAfter ? { submittedAfter: new Date(`${submittedAfter}T00:00:00`).getTime() } : {}),
-        ...(submittedBefore ? { submittedBefore: new Date(`${submittedBefore}T23:59:59`).getTime() } : {}),
+        status: selectedFilters.status,
+        partnerType: selectedFilters.partnerType,
+        search: selectedFilters.search.trim(),
+        ...(selectedFilters.submittedAfter ? { submittedAfter: new Date(`${selectedFilters.submittedAfter}T00:00:00`).getTime() } : {}),
+        ...(selectedFilters.submittedBefore ? { submittedBefore: new Date(`${selectedFilters.submittedBefore}T23:59:59`).getTime() } : {}),
       });
+      if (sequence !== listRequestSequence.current) return;
       setRows(data.items);
       setNextCursor(data.nextCursor);
     } catch (error) {
+      if (sequence !== listRequestSequence.current) return;
       setRows([]);
       setNextCursor(null);
-      setActionError(messageFor(error));
+      setListError(messageFor(error));
     } finally {
-      setBusy(false);
+      if (sequence === listRequestSequence.current) setQueueLoading(false);
     }
-  }, [call, role, status, partnerType, search, submittedAfter, submittedBefore]);
+  }, [call, role]);
 
   const loadDetail = useCallback(async (requestId: string, startReview = true) => {
-    setBusy(true);
+    const uid = currentAuthUid.current;
+    setSelectedId(requestId);
+    setDetail(null);
+    setDetailLoading(true);
+    setDetailError(null);
     setActionError(null);
     setActionMessage(null);
     try {
-      const listedRequest = rows.find((row) => row.requestId === requestId);
+      const listedRequest = rows.find((row) => row.requestId === requestId)
+        ?? recentRows.find((row) => row.requestId === requestId);
       if (startReview && listedRequest?.status === "SUBMITTED") {
         await call("startVerificationReview", { requestId });
       }
+      if (uid !== currentAuthUid.current) return;
       const current = await call<VerificationDetail>("getVerificationDetail", { requestId });
+      if (uid !== currentAuthUid.current) return;
       setDetail(current);
-      setSelectedId(requestId);
       setReviewNote("");
     } catch (error) {
-      setActionError(messageFor(error));
+      if (uid !== currentAuthUid.current) return;
+      setDetailError(messageFor(error));
     } finally {
-      setBusy(false);
+      if (uid === currentAuthUid.current) setDetailLoading(false);
     }
-  }, [call, rows]);
+  }, [call, recentRows, rows]);
+
+  const loadRecent = useCallback(() => {
+    void loadDashboard();
+    void loadRecentApplications();
+  }, [loadDashboard, loadRecentApplications]);
+
+  useEffect(() => {
+    if (user && role && reviewRoles.has(role)) loadRecent();
+  }, [user, role, loadRecent]);
 
   useEffect(() => {
     if (user && role && reviewRoles.has(role)) {
-      void loadDashboard();
-      void loadList(cursorStack[pageIndex] ?? null);
+      void loadList(cursorStack[pageIndex] ?? null, filters);
     }
-  }, [user, role, loadDashboard, loadList, cursorStack, pageIndex]);
+  }, [user, role, loadList, cursorStack, pageIndex, filters, queryVersion]);
 
   useEffect(() => () => objectUrls.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   const previewDocument = async (document: VerificationDetail["documents"][number]) => {
     if (!firebase) return;
+    const uid = currentAuthUid.current;
+    setOpeningDocumentId(document.documentId);
     setActionError(null);
     try {
       const bytes = await getBytes(storageRef(firebase.storage, document.storagePath), 10 * 1024 * 1024);
+      if (uid !== currentAuthUid.current) return;
       const url = URL.createObjectURL(new Blob([bytes], { type: document.contentType }));
       objectUrls.current.push(url);
       setDocumentUrls((current) => {
@@ -310,21 +362,37 @@ export default function App({ firebase, configError }: Props) {
         return { ...current, [document.documentId]: url };
       });
     } catch (error) {
+      if (uid !== currentAuthUid.current) return;
       setActionError(messageFor(error));
+    } finally {
+      if (uid === currentAuthUid.current) setOpeningDocumentId(null);
     }
   };
 
-  const reviewAction = async (name: string, reason?: string) => {
-    if (!detail) return;
-    if (!window.confirm(`Confirm ${name.replace(/([A-Z])/g, " $1").toLowerCase()} for this verification request?`)) return;
+  const beginReviewAction = (action: string, label: string) => {
+    const reason = reviewNote.trim();
+    if (!reason) {
+      setActionError("Enter a review reason before continuing.");
+      return;
+    }
+    setActionError(null);
+    setPendingReview({ action, label, reason });
+  };
+
+  const confirmReviewAction = async () => {
+    if (!pendingReview || !detail || busy) return;
     setBusy(true);
     setActionError(null);
     setActionMessage(null);
     try {
-      await call(name, { requestId: detail.request.requestId, ...(reason ? { reason } : {}) });
-      setActionMessage("The review action was recorded.");
-      await loadDashboard();
-      await loadList(cursorStack[pageIndex] ?? null);
+      await call(pendingReview.action, { requestId: detail.request.requestId, reason: pendingReview.reason });
+      setActionMessage(`${pendingReview.label} was recorded.`);
+      setPendingReview(null);
+      await Promise.all([
+        loadDashboard(),
+        loadRecentApplications(),
+        loadList(cursorStack[pageIndex] ?? null, filters),
+      ]);
       await loadDetail(detail.request.requestId, false);
     } catch (error) {
       setActionError(messageFor(error));
@@ -333,153 +401,217 @@ export default function App({ firebase, configError }: Props) {
     }
   };
 
+  const applyFilters = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setCursorStack([null]);
+    setPageIndex(0);
+    setFilters({ ...draftFilters, search: draftFilters.search.trim() });
+    setQueryVersion((version) => version + 1);
+  };
+
+  const changePage = (direction: "previous" | "next") => {
+    if (direction === "previous") {
+      setPageIndex((current) => Math.max(0, current - 1));
+      return;
+    }
+    if (!nextCursor) return;
+    setCursorStack((current) => [...current.slice(0, pageIndex + 1), nextCursor]);
+    setPageIndex((current) => current + 1);
+  };
+
   const signOutAdmin = async () => {
     if (firebase) await signOut(firebase.auth);
     pendingSignOutMessage.current = null;
-    setSelectedId(null);
-    setDetail(null);
-    setRows([]);
+    resetSessionData();
     setRole(null);
     setAuthError(null);
   };
 
-  const countCards = useMemo(() => [
-    ["Pending", (counts.SUBMITTED ?? 0) + (counts.UNDER_REVIEW ?? 0)],
-    ["Under review", counts.UNDER_REVIEW ?? 0],
-    ["Needs information", counts.ADDITIONAL_INFORMATION_REQUIRED ?? 0],
-    ["Approved", counts.APPROVED ?? 0],
-    ["Rejected", counts.REJECTED ?? 0],
-    ["Suspended", counts.SUSPENDED ?? 0],
-  ] as const, [counts]);
+  const closeDetail = useCallback(() => {
+    setSelectedId(null);
+    setDetail(null);
+    setDetailError(null);
+    setActionError(null);
+  }, []);
 
-  if (!authReady) return <main className="admin-screen"><p>Loading Treep Admin…</p></main>;
+  if (!authReady) return <LoadingScreen />;
   if (!user || !role || !reviewRoles.has(role)) {
     return (
-      <main className="admin-screen">
-        <section className="admin-auth-card" aria-labelledby="admin-title">
-          <img className="admin-logo" src={logoUrl} alt="Treep" />
-          <p className="eyebrow">Treep platform</p>
-          <h1 id="admin-title">Admin sign in</h1>
-          <p>Sign in with an account that was granted verification staff or super admin access.</p>
-          {authError && <p className="inline-error" role="alert">{authError}</p>}
-          {!firebase && <p className="inline-error" role="alert">{configError ?? "Firebase is not configured for this environment."}</p>}
-          {liveDevelopment ? (
-            <button className="primary-button" type="button" onClick={() => void signIn()} disabled={busy || !firebase}>
-              {busy ? "Signing in…" : "Continue with Google"}
-            </button>
-          ) : (
-            <form onSubmit={signIn} className="admin-form">
-              <label>Email<input autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-              <label>Password<input autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-              <button className="primary-button" type="submit" disabled={busy || !firebase}>{busy ? "Signing in…" : "Sign in"}</button>
-            </form>
-          )}
-          <p className="quiet-note">Administrator access is granted by a Treep administrator.</p>
-        </section>
-      </main>
+      <SignInScreen
+        authError={authError}
+        configError={configError}
+        liveDevelopment={liveDevelopment}
+        busy={busy}
+        firebaseReady={Boolean(firebase)}
+        email={email}
+        password={password}
+        onEmailChange={setEmail}
+        onPasswordChange={setPassword}
+        onSubmit={signIn}
+      />
     );
   }
 
+  const refreshQueue = () => {
+    void loadList(cursorStack[pageIndex] ?? null, filters);
+    loadRecent();
+  };
+
   return (
-    <main className="admin-layout">
-      <header className="admin-header">
-        <div className="brand-lockup"><img src={logoUrl} alt="Treep" /><div><span className="eyebrow">Treep Admin</span><h1>Verification review</h1></div></div>
-        <div className="admin-session"><span>{user.email}</span><span className="role-pill">{role.replaceAll("_", " ")}</span><button className="quiet-button" onClick={signOutAdmin}>Sign out</button></div>
-      </header>
-
-      <section className="dashboard-grid" aria-label="Verification totals">
-        {countCards.map(([label, value]) => <article className="metric-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}
-      </section>
-
-      {actionError && <p className="inline-error page-message" role="alert">{actionError}</p>}
-      {actionMessage && <p className="inline-success page-message" role="status">{actionMessage}</p>}
-
-      <section className="work-area">
-        <div className="queue-panel">
-          <div className="panel-heading"><div><p className="eyebrow">Review queue</p><h2>Applications</h2></div><button className="quiet-button" disabled={busy} onClick={() => { void loadDashboard(); void loadList(cursorStack[pageIndex] ?? null); }}>Refresh</button></div>
-          <form className="filter-grid" onSubmit={(event) => { event.preventDefault(); setCursorStack([null]); setPageIndex(0); void loadList(null); }}>
-            <label>Status<select value={status} onChange={(event) => setStatus(event.target.value as (typeof statusOptions)[number])}>{statusOptions.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select></label>
-            <label>Partner type<select value={partnerType} onChange={(event) => setPartnerType(event.target.value as (typeof partnerTypes)[number])}>{partnerTypes.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}</select></label>
-            <label>Name search<input value={search} maxLength={60} onChange={(event) => setSearch(event.target.value)} placeholder="At least 2 characters" /></label>
-            <label>Submitted after<input type="date" value={submittedAfter} onChange={(event) => setSubmittedAfter(event.target.value)} /></label>
-            <label>Submitted before<input type="date" value={submittedBefore} onChange={(event) => setSubmittedBefore(event.target.value)} /></label>
-            <button className="primary-button filter-submit" type="submit" disabled={busy}>Apply filters</button>
-          </form>
-          {busy && <p className="quiet-note">Loading review data…</p>}
-          {!busy && rows.length === 0 && <div className="empty-state"><strong>No applications found</strong><span>Try another status or search filter.</span></div>}
-          <div className="request-list" aria-label="Verification requests">
-            {rows.map((row) => (
-              <button className={`request-row ${selectedId === row.requestId ? "selected" : ""}`} key={row.requestId} onClick={() => void loadDetail(row.requestId)}>
-                <span className="request-row__main"><strong>{row.applicantName || "Name not provided"}</strong><small>{row.partnerType.replaceAll("_", " ")} · {row.documentCount} documents</small></span>
-                <span className={`status-tag status-${row.status.toLowerCase()}`}>{row.status.replaceAll("_", " ")}</span>
-                <small>{row.submittedAt ? new Date(row.submittedAt).toLocaleDateString() : "Draft"}</small>
-              </button>
-            ))}
+    <>
+      <AdminShell user={user} role={role} view={view} onNavigate={setView} onSignOut={() => void signOutAdmin()} inert={Boolean(selectedId)}>
+        <div className="page-intro">
+          <div>
+            <p className="eyebrow"><span className="eyebrow__line" />VERIFICATION OPERATIONS</p>
+            <h2>{view === "overview" ? "A clear view of verification" : "Review applications with confidence"}</h2>
+            <p>{view === "overview"
+              ? "Monitor application progress and move directly to the next review."
+              : "Review submitted details, inspect documents, and record each decision."}</p>
           </div>
-          <div className="pagination">
-            <button className="quiet-button" disabled={pageIndex === 0 || busy} onClick={() => setPageIndex((value) => Math.max(0, value - 1))}>Previous</button>
-            <span>Page {pageIndex + 1}</span>
-            <button className="quiet-button" disabled={!nextCursor || busy} onClick={() => {
-              if (!nextCursor) return;
-              setCursorStack((current) => [...current.slice(0, pageIndex + 1), nextCursor]);
-              setPageIndex((value) => value + 1);
-            }}>Next</button>
-          </div>
+          {view === "verifications" && <button className="button button--secondary" type="button" onClick={refreshQueue} disabled={queueLoading}>
+            <RefreshCw className={queueLoading ? "icon-spin" : ""} aria-hidden="true" />Refresh queue
+          </button>}
         </div>
 
-        <section className="detail-panel" aria-live="polite">
-          {!detail ? <div className="empty-state detail-empty"><strong>Select an application</strong><span>Applicant details and review actions will appear here.</span></div> : (
-            <>
-              <div className="panel-heading"><div><p className="eyebrow">Request {detail.request.requestId}</p><h2>{detail.request.applicantName || "Applicant"}</h2></div><span className={`status-tag status-${detail.request.status.toLowerCase()}`}>{detail.request.status.replaceAll("_", " ")}</span></div>
-              <div className="detail-columns">
-                <section className="detail-card"><h3>Applicant</h3><dl>
-                  <dt>Partner type</dt><dd>{detail.request.partnerType.replaceAll("_", " ")}</dd>
-                  <dt>Email</dt><dd>{detail.request.applicantEmail || "Not provided"}</dd>
-                  <dt>Phone</dt><dd>{detail.request.applicantPhone || "Not provided"}</dd>
-                  <dt>Applicant UID</dt><dd className="mono">{detail.request.applicantUid}</dd>
-                  <dt>Application revision</dt><dd>{detail.request.revision}</dd>
-                  <dt>Assigned reviewer</dt><dd>{detail.request.assignedReviewerUid || "Not assigned"}</dd>
-                </dl></section>
-                <section className="detail-card"><h3>Submitted information</h3><dl>
-                  {Object.entries(detail.request.onboardingData ?? {}).filter(([, value]) => typeof value !== "boolean" && value != null && String(value).length > 0).map(([key, value]) => <div className="data-pair" key={key}><dt>{humanize(key)}</dt><dd>{String(value)}</dd></div>)}
-                </dl></section>
-              </div>
+        {actionError && !selectedId && <InlineAlert tone="error" onDismiss={() => setActionError(null)}>{actionError}</InlineAlert>}
+        {actionMessage && <InlineAlert tone="success" onDismiss={() => setActionMessage(null)}>{actionMessage}</InlineAlert>}
 
-              <section className="detail-card"><div className="section-heading"><h3>Verification documents</h3><span>{detail.documents.length} uploaded</span></div>
-                {detail.documents.length === 0 ? <p className="quiet-note">No documents have been registered.</p> : detail.documents.map((document) => (
-                  <article className="document-row" key={document.documentId}>
-                    <div><strong>{humanize(document.category)}</strong><small>{document.contentType} · {formatBytes(document.sizeBytes)} · revision {document.revision}</small><small>File checks: {document.status}; malware scan: {document.malwareScanStatus}</small></div>
-                    <button className="quiet-button" onClick={() => void previewDocument(document)}>Open securely</button>
-                    {documentUrls[document.documentId] && (document.contentType.startsWith("image/")
-                      ? <img className="document-preview" src={documentUrls[document.documentId]} alt={`${humanize(document.category)} preview`} />
-                      : <a className="document-link" href={documentUrls[document.documentId]} target="_blank" rel="noreferrer">Open PDF in a new tab</a>)}
-                  </article>
-                ))}
-                <p className="quiet-note">Document files are private and have passed size and file-signature checks. Malware scanning is not configured; staff must inspect each file manually.</p>
-              </section>
+        <Suspense fallback={<div className="page-loading-placeholder" role="status">Loading workspace…</div>}>
+          {view === "overview" ? <OverviewPage
+            counts={counts}
+            dashboardLoading={dashboardLoading}
+            dashboardError={dashboardError}
+            onRetryDashboard={() => void loadDashboard()}
+            recentRows={recentRows}
+            recentLoading={recentLoading}
+            recentError={recentError}
+            onRetryRecent={() => void loadRecentApplications()}
+            onOpenDetail={(id) => void loadDetail(id)}
+            onViewAll={() => setView("verifications")}
+            detailLoading={detailLoading}
+          /> : <VerificationQueuePage
+            rows={rows}
+            loading={queueLoading}
+            error={listError}
+            filters={draftFilters}
+            appliedFilters={filters}
+            nextCursor={nextCursor}
+            pageIndex={pageIndex}
+            detailLoading={detailLoading}
+            onFilterChange={(key, value) => setDraftFilters((current) => ({ ...current, [key]: value }))}
+            onApplyFilters={applyFilters}
+            onRetry={() => void loadList(cursorStack[pageIndex] ?? null, filters)}
+            onOpenDetail={(id) => void loadDetail(id)}
+            onChangePage={changePage}
+          />}
+        </Suspense>
+      </AdminShell>
 
-              <section className="detail-card"><h3>Review history</h3>
-                {detail.events.length === 0 ? <p className="quiet-note">No review events yet.</p> : <ol className="event-list">{detail.events.map((event, index) => <li key={`${event.action}-${index}`}><strong>{event.action.replaceAll("_", " ")}</strong><span>{event.fromStatus && event.toStatus ? `${event.fromStatus} → ${event.toStatus}` : ""}</span>{event.reason && <p>{event.reason}</p>}<small>{event.createdAt ? new Date(event.createdAt).toLocaleString() : "Timestamp pending"} · {event.actorUid}</small></li>)}</ol>}
-                {detail.request.decisionReason && <p><strong>Decision reason:</strong> {detail.request.decisionReason}</p>}
-                {detail.request.additionalInformation && <p><strong>Additional information request:</strong> {detail.request.additionalInformation}</p>}
-              </section>
+      {selectedId && <Suspense fallback={null}><VerificationDrawer
+        requestId={selectedId}
+        detail={detail}
+        loading={detailLoading}
+        error={detailError}
+        actionError={actionError}
+        role={role}
+        user={user}
+        reviewNote={reviewNote}
+        busy={busy}
+        documentUrls={documentUrls}
+        openingDocumentId={openingDocumentId}
+        onReviewNoteChange={setReviewNote}
+        onPreviewDocument={(document) => void previewDocument(document)}
+        onRetry={() => void loadDetail(selectedId, false)}
+        onClose={closeDetail}
+        onReviewAction={beginReviewAction}
+      /></Suspense>}
 
-              {detail.request.status === "UNDER_REVIEW" && (detail.request.assignedReviewerUid === user.uid || role === "SUPER_ADMIN") && (
-                <section className="review-actions detail-card"><h3>Review actions</h3><label>Reason or reviewer note<textarea value={reviewNote} maxLength={1000} onChange={(event) => setReviewNote(event.target.value)} placeholder="Required for decisions and information requests" /></label>
-                  <div className="action-buttons">
-                    <button className="primary-button" disabled={busy} onClick={() => { if (reviewNote.trim()) void reviewAction("approveVerification", reviewNote.trim()); else setActionError("Enter a review reason before approving."); }}>Approve</button>
-                    <button className="secondary-button" disabled={busy || !reviewNote.trim()} onClick={() => void reviewAction("requestAdditionalInformation", reviewNote.trim())}>Request information</button>
-                    <button className="danger-button" disabled={busy || !reviewNote.trim()} onClick={() => void reviewAction("rejectVerification", reviewNote.trim())}>Reject</button>
-                    {role === "SUPER_ADMIN" && <button className="danger-button" disabled={busy || !reviewNote.trim()} onClick={() => void reviewAction("suspendOperator", reviewNote.trim())}>Suspend operator</button>}
-                  </div>
-                </section>
-              )}
-            </>
+      {pendingReview && <Suspense fallback={null}><ReviewConfirmationDialog
+        intent={pendingReview}
+        busy={busy}
+        onCancel={() => setPendingReview(null)}
+        onConfirm={() => void confirmReviewAction()}
+      /></Suspense>}
+    </>
+  );
+}
+
+function LoadingScreen() {
+  return <main className="loading-screen" aria-label="Loading Treep Admin"><span className="loading-screen__mark"><RefreshCw className="icon-spin" aria-hidden="true" /></span><p>Restoring your secure session…</p></main>;
+}
+
+function SignInScreen({
+  authError,
+  configError,
+  liveDevelopment,
+  busy,
+  firebaseReady,
+  email,
+  password,
+  onEmailChange,
+  onPasswordChange,
+  onSubmit,
+}: {
+  authError: string | null;
+  configError: string | null;
+  liveDevelopment: boolean;
+  busy: boolean;
+  firebaseReady: boolean;
+  email: string;
+  password: string;
+  onEmailChange: (value: string) => void;
+  onPasswordChange: (value: string) => void;
+  onSubmit: (event?: FormEvent<HTMLFormElement>) => Promise<void>;
+}) {
+  return (
+    <main className="auth-screen">
+      <section className="auth-panel" aria-labelledby="admin-title">
+        <div className="auth-brand">
+          <a className="auth-brand__logo" href="https://treep.aesprt.com/" aria-label="Treep public website">
+            <img src={logoUrl} alt="" /><span>treep</span>
+          </a>
+          <div className="auth-brand__content">
+            <p className="eyebrow"><span className="eyebrow__line" />TREEP OPERATIONS</p>
+            <h1>Verification, reviewed with care.</h1>
+            <p>A secure workspace for authorized Treep administrators and verification staff.</p>
+          </div>
+          <div className="auth-brand__security"><span><ShieldCheck aria-hidden="true" /></span><div><strong>Protected access</strong><small>Administrator access is granted by Treep.</small></div></div>
+          <span className="auth-brand__footer">Designed around the journeys people make every day.</span>
+        </div>
+
+        <div className="auth-form-panel">
+          <div className="auth-form-panel__heading">
+            <span className="auth-icon"><LockKeyhole aria-hidden="true" /></span>
+            <div><p className="eyebrow">SUPER ADMIN</p><h2 id="admin-title">Sign in to Treep</h2></div>
+          </div>
+          <p className="auth-description">Continue with an account that has been authorized for this workspace.</p>
+
+          {(authError || (!firebaseReady && configError)) && <InlineAlert tone="error">{authError || configError}</InlineAlert>}
+
+          {liveDevelopment ? (
+            <button className="button button--primary button--wide google-button" type="button" onClick={() => void onSubmit()} disabled={busy || !firebaseReady}>
+              <GoogleMark />{busy ? "Signing in securely…" : "Continue with Google"}
+            </button>
+          ) : (
+            <form onSubmit={(event) => void onSubmit(event)} className="auth-form">
+              <label htmlFor="admin-email">Work email</label>
+              <input id="admin-email" name="email" autoComplete="username" type="email" value={email} onChange={(event) => onEmailChange(event.target.value)} required />
+              <label htmlFor="admin-password">Password</label>
+              <input id="admin-password" name="password" autoComplete="current-password" type="password" value={password} onChange={(event) => onPasswordChange(event.target.value)} required />
+              <button className="button button--primary button--wide" type="submit" disabled={busy || !firebaseReady}>{busy ? "Signing in securely…" : "Sign in"}<ArrowRight aria-hidden="true" /></button>
+            </form>
           )}
-        </section>
+
+          <div className="auth-notice"><LockKeyhole aria-hidden="true" /><p>For authorized personnel only. Your access and review actions are protected.</p></div>
+          <p className="auth-attribution">AeDev Software Development Services</p>
+        </div>
       </section>
     </main>
   );
+}
+
+function GoogleMark() {
+  return <svg className="google-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9C34.2 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>;
 }
 
 function messageFor(error: unknown): string {
@@ -494,27 +626,25 @@ function messageFor(error: unknown): string {
   if (code === "auth/popup-blocked") return "Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.";
   if (code === "auth/popup-closed-by-user") return "Google sign-in was cancelled. Try again when you are ready.";
   if (code === "auth/user-disabled") return "This Google account is disabled for Treep. Contact a Treep administrator.";
-  if (code === "auth/user-token-expired" || code === "auth/invalid-user-token") {
-    return "Your session was reset after an account-permission change. Sign in again to refresh your access.";
+  if (code === "auth/user-token-expired" || code === "auth/invalid-user-token" || code === "functions/unauthenticated" || code === "auth/id-token-expired") {
+    return "Your Admin session expired or changed. Sign in again to refresh your access.";
   }
-  if (code === "auth/network-request-failed") return "A network error interrupted sign-in. Check your connection and retry.";
+  if (code === "auth/network-request-failed" || code === "functions/unavailable" || code === "unavailable") {
+    return "A network issue interrupted the request. Check your connection and try again.";
+  }
   if (code === "auth/too-many-requests") return "Sign-in is temporarily rate limited. Wait a moment and try again.";
   if (/app.?check/i.test(code) || /app.?check/i.test(message)) {
     return "Firebase App Check could not verify this request. Retry from an authorized Admin domain or contact a Treep administrator.";
   }
-  if (code === "functions/unauthenticated" || code === "auth/id-token-expired") return "Your Admin session expired. Sign in again.";
   if (code === "functions/permission-denied" || code === "permission-denied") {
     return "The server denied this operation because the current account or role is not authorized.";
   }
-  if (code === "functions/unavailable" || code === "unavailable") return "The Treep Admin service is temporarily unavailable. Retry shortly.";
-  if (message) return message.length <= 220 ? message : "The request could not be completed. Retry or sign in again.";
-  return "The request could not be completed. Retry or sign in again.";
-}
-
-function humanize(value: string): string {
-  return value.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ").replace(/^./, (character) => character.toUpperCase());
-}
-
-function formatBytes(value: number): string {
-  return value >= 1024 * 1024 ? `${(value / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(value / 1024))} KB`;
+  if (code === "functions/invalid-argument") return "Some filter or review information is invalid. Check the fields and try again.";
+  if (code === "functions/internal" || code === "functions/unknown" || code === "functions/deadline-exceeded") {
+    return "The Treep Admin service could not complete this request. Try again shortly.";
+  }
+  if (/Google sign-in succeeded/i.test(message) || /current role does not include/i.test(message)) return message;
+  if (code.startsWith("auth/")) return "Google sign-in could not be completed. Check your account and try again.";
+  if (message && !code && message.length <= 220) return message;
+  return "The request could not be completed. Try again or sign in again.";
 }

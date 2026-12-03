@@ -1,16 +1,39 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --treep-brand-blue: #1455d9;
   --treep-deep-blue: #004be8;
   --treep-road-gold: #ffb000;
   --treep-primary-text: #0f172a;
-  --treep-muted-text: #475569;
+  --treep-ink: #192235;
+  --treep-muted-text: #526176;
+  --treep-muted-light: #69788d;
   --treep-light-background: #f8fafc;
   --treep-surface: #ffffff;
-  --treep-success: #16a34a;
-  --treep-error: #dc2626;
-  --treep-warning: #b45309;
-  --treep-radius-control: 8px;
+  --treep-border: #e2e8f0;
+  --treep-border-strong: #cbd5e1;
+  --treep-success: #166534;
+  --treep-error: #b42318;
+  --treep-warning: #92400e;
+  --treep-info: #1e40af;
+  --treep-radius-control: 10px;
   --treep-radius-input: 12px;
   --treep-radius-card: 16px;
   --treep-radius-sheet: 24px;
@@ -21,24 +44,21 @@
   --treep-space-6: 24px;
   --treep-space-8: 32px;
   --treep-space-12: 48px;
-  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
-  color: var(--treep-primary-text);
+  --treep-font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --treep-shadow-card: 0 8px 24px rgb(15 23 42 / 5%);
+  --treep-shadow-float: 0 24px 64px rgb(15 23 42 / 18%);
+  font-family: var(--treep-font);
+  color: var(--treep-ink);
   background: var(--treep-light-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --treep-primary-text: #e6eaf2;
-    --treep-muted-text: #a9b4c5;
-    --treep-light-background: #101827;
-    --treep-surface: #192334;
-  }
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -53,33 +73,36 @@ body,
 body {
   min-height: 100vh;
   background: var(--treep-light-background);
+  color: var(--treep-ink);
+  font-family: var(--treep-font);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-.treep-foundation {
-  display: grid;
-  min-height: 100vh;
-  place-content: center;
-  gap: var(--treep-space-4);
-  padding: var(--treep-space-8);
-  text-align: center;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-.treep-foundation__logo {
-  width: min(40vw, 10rem);
-  height: auto;
-  justify-self: center;
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
-.treep-foundation__title {
-  margin: 0;
-  color: var(--treep-brand-blue);
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 650;
-  letter-spacing: -0.025em;
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  .treep-foundation__title {
-    color: #9dbbff;
-  }
+:focus-visible {
+  outline: 3px solid var(--treep-deep-blue);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: white;
+  background: var(--treep-brand-blue);
 }

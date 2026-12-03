@@ -6,6 +6,8 @@ Make route, date, availability, total fare, online booking fee, and remaining am
 
 Passenger flows minimize steps and explain pickup/drop-off coverage before payment. Partner flows prioritize today’s trip, manifest and next operational task. Admin screens make current record state, actor, reason, money movement, and audit trail visible before sensitive actions.
 
+The current Super Admin web navigation exposes only the implemented Dashboard and Verification requests workflows. Use the Public site's Plus Jakarta Sans, blue/gold identity, light surfaces, restrained radii and simple icons. Dashboard values must come from existing count and list callables; do not present a total that the backend does not return. Verification tables preserve callable filters and cursor pagination, and private files are read through authenticated Storage access. Sensitive review actions show the consequence and the submitted reason before they are sent.
+
 ## Visual and content rules
 
 Use the logo’s blue and gold road mark as the official brand reference. Default colors and tokens live in DESIGN_SYSTEM.md. Use gold as an accent, not small text on white. Keep labels concise and human; define booking fee and amount payable directly to driver plainly. Display dates in Asia/Manila locale, PHP with centavo precision where relevant, and clear status text plus icon/color.

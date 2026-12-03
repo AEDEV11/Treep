@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./treep_logo.png": "./treep_logo.png",
+    "./treep_logo.webp": "./treep_logo.webp",
     "./tokens.css": "./tokens.css"
   }
 }
