@@ -6,9 +6,9 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Current HEAD before the design-system checkpoint: `62d409f` — `docs: checkpoint Android redesign continuation`
+- Current HEAD: `199aaf2` — `build(android): require live OAuth client config`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
-- Security helper checkpoint: `73d055e`; initial resume/checklist checkpoint: `62d409f`.
+- Security helper checkpoint: `73d055e`; resume documentation checkpoint: `62d409f`; shared design-system checkpoint: `528baeb`; live Android config checkpoint: `199aaf2`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
@@ -34,15 +34,19 @@ These are inherited changes. Stage only files deliberately included in focused c
 - Passenger, Partner and core identity Android test APK assembly tasks succeeded. Connected tests did not run.
 - Light and dark Compose previews rendered for the design-system catalog, Passenger home and Partner dashboard. Existing screenshots are under `docs/screenshots/android-redesign/{passenger,partner}/`; sampled home/dashboard/onboarding images were visually reviewed and correspond to synthetic UI test fixtures. No screenshot was recaptured in this resume.
 - The approved logo hash `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a` matches the source asset, branding-package copy and Android design-system copy. Adaptive icon XMLs and light/night window styles exist in both apps.
+- Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded. Their dev JVM unit-test tasks also succeeded; no app JVM test source files exist. The Android test APKs for both apps and core identity compiled, but connected tests did not run.
+- The requested live development build passed for both apps with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`. The app Gradle configuration asserts project `treep-c0e36`, matches the requested application registration, selects the live configuration and enables debug App Check only for this development build. The build files now require the web OAuth client used by Google sign-in; the live builds passed with that check enabled.
+- Generated BuildConfig and Google Services JSON contents are hidden by IDE exclusion rules and were not read or printed. `signingReport` tasks succeeded, but Android Studio did not expose SHA-1/SHA-256 values in its result; matching Firebase Console fingerprints remain unverified. APK output directories were likewise hidden by exclusion rules, so no verified APK path is recorded.
+- Focused app review is not complete. Existing Passenger and Partner screens compile and inherited rendered screenshots were sampled, but connected behavior, complete auth/onboarding state review and actual-device accessibility/IME validation remain open.
 - `adb devices -l` returned no attached device. `TreepPhase21Api35` could not start because this host lacks `/dev/kvm`, required by the installed x86_64 image. Connected UI tests and screenshot recapture are blocked by host/device availability.
 - Direct shell `./gradlew` cannot start because Java is absent from shell `PATH`; Android Studio's Gradle tool works. Node tests require process-local `OPENSSL_CONF=/dev/null` due a missing shell OpenSSL config file.
-- `docs/DESIGN_SYSTEM.md` and `docs/PROGRESS.md` were updated. A focused design-system commit is next; do not include unrelated inherited app or owner changes.
+- `docs/DESIGN_SYSTEM.md` and `docs/PROGRESS.md` were updated. The shared design-system module and focused docs are committed in `528baeb`; the separate inherited `docs/PROGRESS.md` delta remains uncommitted.
 
 ## Next actionable task
 
-1. Commit only the shared design-system module, its focused documentation, and the current handover/checklist. Keep the separate inherited `docs/PROGRESS.md` delta for a documentation checkpoint.
-2. Verify live development BuildConfig selection using the requested Gradle flags `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`; inspect only safe generated fields such as package ID/project ID/emulator/debug booleans, never print key/token values.
-3. Build all Passenger and Partner environment variants, then continue screen/identity review. Run connected UI tests or recapture screenshots only when a device/accelerated emulator is available.
+1. Continue a targeted review of shared identity and Partner onboarding screens against the checklist, fix concrete issues, and checkpoint coherent batches with focused tests/builds.
+2. Revisit device testing, screenshot recapture and signing fingerprint verification when an authorized physical device or accelerated emulator is available. Current x86_64 AVD startup is blocked by missing `/dev/kvm`; `adb devices -l` was empty.
+3. Continue independent Stage H local/read-only work. Do not execute live verification mutations or modify/deploy cloud infrastructure.
 
 ## Protected external state
 
