@@ -37,13 +37,17 @@ fun readLiveClientConfig(packageName: String): Map<String, String> {
         "apiKey" to required(apiKey, "API key"),
         "appId" to required(info["mobilesdk_app_id"], "app ID"),
         "bucket" to required(project["storage_bucket"], "Storage bucket"),
-        "webClientId" to (webClient as? String).orEmpty(),
+        "webClientId" to required(webClient, "OAuth web client ID"),
     )
 }
 
 android {
     namespace = "com.aedev.treep.passenger"
-    compileSdk = libs.versions.compile.sdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compile.sdk.get().toInt()) {
+            minorApiLevel = libs.versions.compile.minor.sdk.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.aedev.treep"
@@ -176,6 +180,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.metadata.jvm)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
