@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
@@ -304,7 +305,10 @@ class IdentityScreensTest {
             }
         }
 
-        composeRule.onNodeWithText("Request account deletion").performClick()
+        composeRule.onNodeWithText("Request account deletion").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Confirm deletion request").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Confirm deletion request").performClick()
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithText(

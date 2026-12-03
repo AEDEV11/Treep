@@ -18,7 +18,7 @@ class PartnerAuthNavigationTest {
     fun missingProductionConfigurationShowsRecoverableErrorInsteadOfEmulatorFallback() {
         composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithText(
-                "Identity services are not configured for this environment.",
+                "This sign-in method is not configured for this environment.",
                 substring = true,
             ).fetchSemanticsNodes().isNotEmpty()
         }
