@@ -67,6 +67,7 @@
     <string name="identity_error_configuration">Hindi naka-configure ang paraan ng pag-sign in para sa environment na ito.</string>
     <string name="identity_error_unknown">Hindi nakumpleto ang pagkilos. Subukan muli.</string>
     <string name="identity_error_partner_details">Hindi available ang mga detalye ng partner account. Subukan muli.</string>
+    <string name="identity_error_partner_type">Hindi suportado ang uri ng partner sa kahilingan ng beripikasyong ito. I-refresh at subukan muli.</string>
     <string name="identity_error_profile_photo">Hindi na-upload ang larawan sa profile. Subukan muli.</string>
     <string name="identity_error_onboarding_start">Hindi masimulan ang onboarding ng partner. Subukan muli.</string>
     <string name="identity_error_operator_details">Hindi available ang mga detalye ng operator.</string>

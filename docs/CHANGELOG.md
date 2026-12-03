@@ -3,7 +3,7 @@
 ## 2026-12-03 — Android error handling and onboarding validation
 
 - Localized shared identity/auth/session and upload errors in English and Filipino instead of showing raw exception text. Partner onboarding now shows inline missing-field validation and stage-specific guidance for required documents, declarations and Philippine phone verification.
-- Added identity error-resource unit coverage and a Partner onboarding UI case. Identity JVM tests passed 10/10; Passenger and Partner dev/staging/prod assembly plus their dev Android test APKs and the core identity test APK built successfully. Connected tests remain pending device availability.
+- Added identity error-resource unit coverage and Partner onboarding UI cases. A focused review also removed the silent fallback from unsupported verification request types. Identity JVM tests passed 10/10; Passenger and Partner dev/staging/prod assembly plus their dev Android test APKs and the core identity test APK built successfully. The Partner dev app and test APK rebuilt after the type guard. Connected tests remain pending device availability.
 
 ## 2026-12-03 — Corrected Super Admin deployed to Admin Hosting
 

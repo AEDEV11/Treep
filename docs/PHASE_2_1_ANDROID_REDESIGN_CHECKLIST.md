@@ -47,9 +47,9 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 ## Stage F — Partner redesign
 
 - [ ] Review all onboarding, draft persistence, upload, verification, invitation, role navigation and account states against Phase 2 requirements.
-- [x] Partner onboarding carries the server `requirementsVersion` into the document step, displays an explicit unavailable state when the server returns no required document categories, and uses localized upload-success copy. State is keyed by request ID. Missing required fields now show inline validation and stage-specific document, declaration, and Philippine phone guidance.
+- [x] Partner onboarding carries the server `requirementsVersion` into the document step, displays an explicit unavailable state when the server returns no required document categories, and uses localized upload-success copy. State is keyed by request ID. Missing required fields now show inline validation and stage-specific document, declaration, and Philippine phone guidance. Missing or unsupported verification types now show a localized retry state instead of silently selecting another type.
 - [x] Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
-- [x] Partner Android test APK assembled successfully, including UI cases for checklist version, missing requirements and required-field inline errors; connected UI tests remain pending because no device/accelerated emulator is available.
+- [x] Partner Android test APK assembled successfully, including UI cases for checklist version, missing requirements, required-field inline errors, and unsupported verification types; connected UI tests remain pending because no device/accelerated emulator is available.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
 - [ ] Validate blank-phone gate, keyboard/IME, upload progression, verification state, accessibility and role navigation on an actual device.
 - [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`; latest localized-error/onboarding-validation batch: `d6b504a`. Full Partner acceptance remains partial until state review and connected tests.
@@ -67,7 +67,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Stage H — Remaining Phase 2.1
 
-- [ ] Rerun the documented synthetic verification lifecycle against `demo-treep`. The prior continuation document records an earlier 1/1 pass; this session's `env OPENSSL_CONF=/dev/null npm run test:phase2` stopped before emulator startup because Firebase CLI could not spawn `java -version`. No cloud mutation occurred.
+- [ ] Rerun the documented synthetic verification lifecycle against `demo-treep`. The prior continuation document records an earlier 1/1 pass. A follow-up `test:phase2` run with explicit JDK 25 reached the emulator launcher and confirmed `demo-treep`, but DNS resolution for `storage.googleapis.com` failed while downloading the Firestore emulator v1.22.0; no integration or Rules tests ran and no cloud mutation occurred.
 - [ ] Continue the App Check investigation without weakening protection. Existing evidence records headless Chromium 403 responses and prior interactive protected success; this session produced no new browser evidence because the Playwright Chromium executable is absent.
 - [ ] Refresh read-only IAM, Storage, App Check, billing, privacy/legal/retention/deletion assessments. Prior partial readbacks are documented in `PHASE_2_1_LIVE_CONTINUATION.md`; the current safe Firebase CLI identity helper reports no authorized account, so new cloud inspection needs owner login.
 - [ ] Refresh dependency findings after registry access and the documented upstream release window. The current audit attempt failed with `EAI_AGAIN registry.npmjs.org`; last reported findings remain 20 root (6 high, 14 moderate), four production gRPC-chain high rows, zero Functions findings, and unresolved `tar@7.5.24`. Do not force upgrades or mark findings fixed.
@@ -78,7 +78,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Design-system and identity JVM tests: 3/3 and 10/10. App JVM test tasks succeeded, with no app JVM test sources. Passenger, Partner and core identity Android test APKs compiled.
 - [x] Functions domain unit tests passed 2/2. Public and Admin web builds completed with `env OPENSSL_CONF=/dev/null npm run build:web`.
 - [ ] Compose UI tests; connected tests only when hardware is available.
-- [ ] Firestore/Storage Rules and Phase 2 emulator integration rerun; blocked before emulator startup because shell Java is unavailable. Earlier results remain documented separately.
+- [ ] Firestore/Storage Rules and Phase 2 emulator integration rerun; blocked downloading the Firestore emulator because `storage.googleapis.com` did not resolve. Earlier results remain documented separately.
 - [ ] Admin compiled browser smoke; static artifact assertions/local preview startup passed, browser launch failed because the Playwright Chromium executable is missing. Dependency audit refresh failed with registry DNS `EAI_AGAIN`; prior findings remain unchanged and unresolved.
 - [x] `git diff --check` and official logo hash verified for this checkpoint.
 - [ ] Sanitized actual light/dark screenshots for both apps; inherited rendered screenshots are present, but no connected recapture occurred in this resume.
@@ -86,4 +86,4 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Toolchain note
 
-Direct shell `./gradlew` lacks Java/`JAVA_HOME`; use Android Studio Gradle. Firebase Emulator Suite commands also need a Java executable on shell `PATH`. Node requires `OPENSSL_CONF=/dev/null` per process because the configured system OpenSSL path is missing. Playwright Chromium is not installed in the browser cache.
+Direct shell `./gradlew` lacks Java on `PATH`; use Android Studio Gradle. Firebase CLI works with JDK 25 at `/usr/lib/jvm/java-25-openjdk` set as `JAVA_HOME`, but this host currently cannot resolve `storage.googleapis.com` to download the Firestore emulator. Node requires `OPENSSL_CONF=/dev/null` per process because the configured system OpenSSL path is missing. Playwright Chromium is not installed in the browser cache.

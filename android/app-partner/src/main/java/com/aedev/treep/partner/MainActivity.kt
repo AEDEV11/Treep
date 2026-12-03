@@ -490,6 +490,9 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     }
 }
 
+internal fun parsePartnerApplicationType(value: String?): PartnerType? =
+    PartnerType.entries.firstOrNull { it != PartnerType.ASSIGNED_DRIVER && it.name == value }
+
 @Composable
 private fun PartnerOnboardingRoute(
     viewModel: IdentityViewModel,
@@ -501,6 +504,26 @@ private fun PartnerOnboardingRoute(
 ) {
     if (request == null) {
         IdentityLoadingScreen(isPartner = true)
+        return
+    }
+    val requestId = (request["requestId"] as? String)?.takeIf { it.isNotBlank() }
+    if (requestId == null) {
+        IdentityErrorScreen(
+            message = stringResource(IdentityR.string.identity_error_partner_details),
+            onRetry = viewModel::refresh,
+            onSignOut = viewModel::signOut,
+            isPartner = true,
+        )
+        return
+    }
+    val partnerType = parsePartnerApplicationType(request["partnerType"] as? String)
+    if (partnerType == null) {
+        IdentityErrorScreen(
+            message = stringResource(IdentityR.string.identity_error_partner_type),
+            onRetry = viewModel::refresh,
+            onSignOut = viewModel::signOut,
+            isPartner = true,
+        )
         return
     }
     @Suppress("UNCHECKED_CAST")
@@ -519,9 +542,8 @@ private fun PartnerOnboardingRoute(
     }
     PartnerOnboardingScreen(
         viewModel = viewModel,
-        requestId = request["requestId"] as? String ?: return,
-        partnerType = runCatching { PartnerType.valueOf(request["partnerType"] as? String ?: "") }
-            .getOrDefault(PartnerType.INDEPENDENT_DRIVER),
+        requestId = requestId,
+        partnerType = partnerType,
         userPhoneNumber = session.user?.phoneNumber.orEmpty(),
         initialData = data,
         requiredDocuments = required,

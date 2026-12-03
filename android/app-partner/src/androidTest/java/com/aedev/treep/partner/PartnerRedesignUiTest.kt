@@ -47,6 +47,8 @@ import com.aedev.treep.core.identity.ui.PartnerOnboardingScreen
 import com.aedev.treep.core.identity.ui.VerificationStatusScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -58,6 +60,15 @@ import java.io.FileOutputStream
 class PartnerRedesignUiTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun partnerApplicationTypeParserRejectsUnsupportedVerificationTypes() {
+        assertEquals(PartnerType.INDEPENDENT_DRIVER, parsePartnerApplicationType("INDEPENDENT_DRIVER"))
+        assertEquals(PartnerType.FLEET_OPERATOR, parsePartnerApplicationType("FLEET_OPERATOR"))
+        assertNull(parsePartnerApplicationType("ASSIGNED_DRIVER"))
+        assertNull(parsePartnerApplicationType("FUTURE_PARTNER_TYPE"))
+        assertNull(parsePartnerApplicationType(null))
+    }
 
     @Test
     fun partnerWorkspaceEnforcesOperatorOwnerInvitationPrivilegeAndRendersDarkMode() {

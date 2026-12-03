@@ -67,6 +67,7 @@
     <string name="identity_error_configuration">This sign-in method is not configured for this environment.</string>
     <string name="identity_error_unknown">We could not complete this action. Please try again.</string>
     <string name="identity_error_partner_details">Partner account details are unavailable. Retry.</string>
+    <string name="identity_error_partner_type">This verification request has an unsupported partner type. Refresh to try again.</string>
     <string name="identity_error_profile_photo">Profile photo upload failed. Try again.</string>
     <string name="identity_error_onboarding_start">Could not start partner onboarding. Try again.</string>
     <string name="identity_error_operator_details">Operator details are unavailable.</string>
