@@ -6,7 +6,7 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Current HEAD: `199aaf2` — `build(android): require live OAuth client config`.
+- Latest Android code/config checkpoint: `199aaf2` — `build(android): require live OAuth client config`; handover/checklist update checkpoint: `67df148`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
 - Security helper checkpoint: `73d055e`; resume documentation checkpoint: `62d409f`; shared design-system checkpoint: `528baeb`; live Android config checkpoint: `199aaf2`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).

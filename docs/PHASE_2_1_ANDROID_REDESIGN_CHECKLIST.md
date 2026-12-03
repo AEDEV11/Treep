@@ -6,7 +6,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 
 ## Resume checkpoint and protections
 
-- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; current HEAD is `199aaf2` (live Android config checkpoint). Prior checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`.
+- Branch `main`; resume began at `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba`; latest Android code/config checkpoint is `199aaf2`. Prior checkpoints: helper `73d055e`, resume docs `62d409f`, design system `528baeb`; handover/checklist update `67df148`.
 - The inherited worktree held extensive Android redesign changes and screenshots/assets. Preserve all work; do not reset, stash, discard, or overwrite it.
 - Keep owner files `gradle.properties` and `gradle/gradle-daemon-jvm.properties` untouched and unstaged.
 - No live deployment, infrastructure mutation, unapproved live data change, real SMS, Git push, publishing, or Phase 3 work.
