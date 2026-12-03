@@ -1,23 +1,25 @@
 package com.aedev.treep.partner
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,11 +28,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,10 +42,31 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import dagger.hilt.android.AndroidEntryPoint
+import com.aedev.treep.core.designsystem.TreepAvatar
+import com.aedev.treep.core.designsystem.TreepBottomNavigation
+import com.aedev.treep.core.designsystem.TreepButton
+import com.aedev.treep.core.designsystem.TreepCard
+import com.aedev.treep.core.designsystem.TreepDivider
+import com.aedev.treep.core.designsystem.TreepExtendedTheme
+import com.aedev.treep.core.designsystem.TreepIcons
+import com.aedev.treep.core.designsystem.TreepInlineBanner
+import com.aedev.treep.core.designsystem.TreepListItem
+import com.aedev.treep.core.designsystem.TreepNavDestination
+import com.aedev.treep.core.designsystem.TreepOutlinedButton
+import com.aedev.treep.core.designsystem.TreepScaffold
+import com.aedev.treep.core.designsystem.TreepSectionHeader
+import com.aedev.treep.core.designsystem.TreepSpacing
+import com.aedev.treep.core.designsystem.TreepStatusBadge
+import com.aedev.treep.core.designsystem.TreepStatusTone
 import com.aedev.treep.core.designsystem.TreepTheme
+import com.aedev.treep.core.designsystem.TreepTopAppBar
+import com.aedev.treep.core.identity.R as IdentityR
+import com.aedev.treep.core.identity.model.AccountStatus
+import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.model.IdentityStatus
+import com.aedev.treep.core.identity.model.NotificationPreferences
 import com.aedev.treep.core.identity.model.PartnerType
+import com.aedev.treep.core.identity.model.UserProfile
 import com.aedev.treep.core.identity.session.IdentityViewModel
 import com.aedev.treep.core.identity.ui.AccountSettingsScreen
 import com.aedev.treep.core.identity.ui.AccountTypeSelection
@@ -58,9 +82,9 @@ import com.aedev.treep.core.identity.ui.PhoneAuthenticationScreen
 import com.aedev.treep.core.identity.ui.PolicyConsentScreen
 import com.aedev.treep.core.identity.ui.ProfileCompletionScreen
 import com.aedev.treep.core.identity.ui.VerificationStatusScreen
-import com.aedev.treep.core.identity.R as IdentityR
-import kotlinx.coroutines.launch
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 private object PartnerRoutes {
@@ -72,6 +96,11 @@ private object PartnerRoutes {
     const val INVITATION = "partner-invitation"
     const val INVITE = "partner-invite"
     const val SETTINGS = "partner-settings"
+}
+
+private object PartnerTabs {
+    const val DASHBOARD = "dashboard"
+    const val PROFILE = "profile"
 }
 
 @AndroidEntryPoint
@@ -113,7 +142,9 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
             val result = viewModel.call("getMyOperatorMemberships")
             @Suppress("UNCHECKED_CAST")
             val memberships = result["memberships"] as? List<Map<String, Any?>> ?: emptyList()
-            val approvedMembership = memberships.firstOrNull { it["operatorStatus"] == "ACTIVE" && it["verificationStatus"] == "APPROVED" }
+            val approvedMembership = memberships.firstOrNull {
+                it["operatorStatus"] == "ACTIVE" && it["verificationStatus"] == "APPROVED"
+            }
             if (generation == partnerLoadGeneration) {
                 request = nextRequest
                 uploadedDocuments = nextDocuments
@@ -123,7 +154,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
             if (generation == partnerLoadGeneration) {
-                partnerLoadError = failure.message?.takeIf { it.length < 180 } ?: "Partner account details are unavailable. Retry."
+                partnerLoadError = failure.message?.takeIf { it.length < 180 }
+                    ?: "Partner account details are unavailable. Retry."
             }
         } finally {
             if (generation == partnerLoadGeneration) partnerLoading = false
@@ -148,7 +180,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     }
 
     LaunchedEffect(session.status) {
-        if (session.status != IdentityStatus.INITIALIZING && session.status != IdentityStatus.AUTHENTICATED &&
+        if (session.status != IdentityStatus.INITIALIZING &&
+            session.status != IdentityStatus.AUTHENTICATED &&
             backStack?.destination?.route != PartnerRoutes.ENTRY
         ) {
             navController.navigate(PartnerRoutes.ENTRY) {
@@ -167,137 +200,268 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         }
     }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { contentPadding ->
-        NavHost(navController, PartnerRoutes.ENTRY, modifier = Modifier.padding(contentPadding)) {
-            composable(PartnerRoutes.ENTRY) {
-                when (session.status) {
-                    IdentityStatus.INITIALIZING, IdentityStatus.AUTHENTICATED -> IdentityLoadingScreen()
-                    IdentityStatus.UNAUTHENTICATED -> IdentityWelcomeScreen(
-                        isPartner = true,
-                        onBrowsePublic = {},
-                        onSignIn = { navController.navigate(PartnerRoutes.SIGN_IN) },
-                    )
-                    IdentityStatus.PROFILE_INCOMPLETE -> {
-                        val profile = session.profile
-                        val policies = session.policies
-                        if (profile == null || profile.displayName.isBlank()) {
-                            ProfileCompletionScreen(
-                                viewModel = viewModel,
-                                initialName = session.user?.displayName.orEmpty(),
-                                initialLanguage = profile?.preferredLanguage ?: "en",
-                                onComplete = { viewModel.refresh() },
-                            )
-                        } else if (policies != null) {
-                            PolicyConsentScreen(policies, viewModel) { viewModel.refresh() }
-                        } else {
-                            IdentityErrorScreen(
-                                message = session.error?.message ?: stringResource(IdentityR.string.identity_configuration_error),
-                                onRetry = viewModel::refresh,
-                                onSignOut = viewModel::signOut,
-                            )
-                        }
+    NavHost(
+        navController = navController,
+        startDestination = PartnerRoutes.ENTRY,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable(PartnerRoutes.ENTRY) {
+            when (session.status) {
+                IdentityStatus.INITIALIZING, IdentityStatus.AUTHENTICATED -> IdentityLoadingScreen(isPartner = true)
+                IdentityStatus.UNAUTHENTICATED -> IdentityWelcomeScreen(
+                    isPartner = true,
+                    onBrowsePublic = {},
+                    onSignIn = { navController.navigate(PartnerRoutes.SIGN_IN) },
+                )
+                IdentityStatus.PROFILE_INCOMPLETE -> {
+                    val profile = session.profile
+                    val policies = session.policies
+                    if (profile == null || profile.displayName.isBlank()) {
+                        ProfileCompletionScreen(
+                            viewModel = viewModel,
+                            initialName = session.user?.displayName.orEmpty(),
+                            initialLanguage = profile?.preferredLanguage ?: "en",
+                            onComplete = { viewModel.refresh() },
+                            isPartner = true,
+                        )
+                    } else if (policies != null) {
+                        PolicyConsentScreen(policies, viewModel, isPartner = true) { viewModel.refresh() }
+                    } else {
+                        IdentityErrorScreen(
+                            message = session.error?.message ?: stringResource(IdentityR.string.identity_configuration_error),
+                            onRetry = viewModel::refresh,
+                            onSignOut = viewModel::signOut,
+                            isPartner = true,
+                        )
                     }
-                    IdentityStatus.PROFILE_COMPLETE -> {
-                        if (session.user?.phoneNumber == null) {
-                            PhoneAuthenticationScreen(
-                                authActions = viewModel,
-                                linkToCurrentUser = true,
-                                onComplete = { viewModel.refresh() },
-                                onBack = viewModel::signOut,
-                            )
-                        } else {
-                            PartnerHome(onSettings = { navController.navigate(PartnerRoutes.SETTINGS) }, approved = false, onInvite = null)
-                        }
-                    }
-                    IdentityStatus.VERIFICATION_REQUIRED,
-                    IdentityStatus.VERIFICATION_PENDING,
-                    IdentityStatus.VERIFICATION_APPROVED,
-                    IdentityStatus.VERIFICATION_REJECTED -> {
-                        when {
-                            session.user?.phoneNumber == null -> PhoneAuthenticationScreen(
-                                authActions = viewModel,
-                                linkToCurrentUser = true,
-                                onComplete = { viewModel.refresh() },
-                                onBack = viewModel::signOut,
-                            )
-                            partnerLoading -> IdentityLoadingScreen()
-                            partnerLoadError != null -> IdentityErrorScreen(partnerLoadError!!, onRetry = { scope.launch { refreshPartnerData() } }, onSignOut = viewModel::signOut)
-                            hasActiveOperatorMembership && request == null -> PartnerHome(
-                                onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
-                                approved = true,
-                                onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            )
-                            session.status == IdentityStatus.VERIFICATION_REQUIRED && request == null -> AccountTypeSelection(
-                                onIndependentDriver = { createDraft(PartnerType.INDEPENDENT_DRIVER, viewModel, scope, onCreated = { scope.launch { refreshPartnerData(); navController.navigate(PartnerRoutes.ONBOARDING) } }, onError = { partnerLoadError = it }) },
-                                onFleetOperator = { createDraft(PartnerType.FLEET_OPERATOR, viewModel, scope, onCreated = { scope.launch { refreshPartnerData(); navController.navigate(PartnerRoutes.ONBOARDING) } }, onError = { partnerLoadError = it }) },
-                                onAssignedDriver = { navController.navigate(PartnerRoutes.INVITATION) },
-                            )
-                            session.status == IdentityStatus.VERIFICATION_REQUIRED && request?.get("status") == "DRAFT" -> PartnerOnboardingRoute(viewModel, request, uploadedDocuments, session, onSubmitted = { viewModel.refresh(); navController.navigate(PartnerRoutes.ENTRY) })
-                            session.status == IdentityStatus.VERIFICATION_APPROVED -> PartnerHome(
-                                onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
-                                approved = true,
-                                onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            )
-                            session.status == IdentityStatus.VERIFICATION_REJECTED -> VerificationStatusScreen(
-                                session,
-                                onStartApplication = { navController.navigate(PartnerRoutes.ACCOUNT_TYPE) },
-                                onEditApplication = { navController.navigate(PartnerRoutes.ONBOARDING) },
-                                onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
-                            )
-                            else -> VerificationStatusScreen(
-                                session,
-                                onStartApplication = { navController.navigate(PartnerRoutes.ACCOUNT_TYPE) },
-                                onEditApplication = { navController.navigate(PartnerRoutes.ONBOARDING) },
-                                onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
-                            )
-                        }
-                    }
-                    IdentityStatus.ACCOUNT_SUSPENDED -> IdentitySuspendedScreen(viewModel::signOut)
-                    IdentityStatus.RECOVERABLE_ERROR -> IdentityErrorScreen(
-                        message = session.error?.message ?: stringResource(IdentityR.string.identity_error_title),
-                        onRetry = viewModel::refresh,
-                        onSignOut = viewModel::signOut,
-                    )
                 }
-            }
-            composable(PartnerRoutes.SIGN_IN) {
-                IdentitySignInScreen(
-                    viewModel = viewModel,
-                    webClientId = BuildConfig.FIREBASE_WEB_CLIENT_ID,
-                    onPhone = { linkPhone = false; navController.navigate(PartnerRoutes.PHONE) },
-                    onComplete = { viewModel.refresh() },
-                    onBack = { navController.popBackStack() },
+                IdentityStatus.PROFILE_COMPLETE -> {
+                    if (session.user?.phoneNumber.isNullOrBlank()) {
+                        PhoneAuthenticationScreen(
+                            authActions = viewModel,
+                            linkToCurrentUser = true,
+                            isPartnerGate = true,
+                            onComplete = { viewModel.refresh() },
+                            onBack = viewModel::signOut,
+                        )
+                    } else {
+                        PartnerWorkspaceShell(
+                            profile = session.profile,
+                            approved = false,
+                            membershipRole = null,
+                            onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onInvite = null,
+                        )
+                    }
+                }
+                IdentityStatus.VERIFICATION_REQUIRED,
+                IdentityStatus.VERIFICATION_PENDING,
+                IdentityStatus.VERIFICATION_APPROVED,
+                IdentityStatus.VERIFICATION_REJECTED -> {
+                    when {
+                        session.user?.phoneNumber.isNullOrBlank() -> PhoneAuthenticationScreen(
+                            authActions = viewModel,
+                            linkToCurrentUser = true,
+                            isPartnerGate = true,
+                            onComplete = { viewModel.refresh() },
+                            onBack = viewModel::signOut,
+                        )
+                        partnerLoading -> IdentityLoadingScreen(isPartner = true)
+                        partnerLoadError != null -> IdentityErrorScreen(
+                            message = partnerLoadError!!,
+                            onRetry = { scope.launch { refreshPartnerData() } },
+                            onSignOut = viewModel::signOut,
+                            isPartner = true,
+                        )
+                        hasActiveOperatorMembership && request == null -> PartnerWorkspaceShell(
+                            profile = session.profile,
+                            approved = true,
+                            membershipRole = membershipRole,
+                            onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
+                        )
+                        session.status == IdentityStatus.VERIFICATION_REQUIRED && request == null -> AccountTypeSelection(
+                            onIndependentDriver = {
+                                createDraft(
+                                    type = PartnerType.INDEPENDENT_DRIVER,
+                                    viewModel = viewModel,
+                                    scope = scope,
+                                    onCreated = {
+                                        scope.launch {
+                                            refreshPartnerData()
+                                            navController.navigate(PartnerRoutes.ONBOARDING)
+                                        }
+                                    },
+                                    onError = { partnerLoadError = it },
+                                )
+                            },
+                            onFleetOperator = {
+                                createDraft(
+                                    type = PartnerType.FLEET_OPERATOR,
+                                    viewModel = viewModel,
+                                    scope = scope,
+                                    onCreated = {
+                                        scope.launch {
+                                            refreshPartnerData()
+                                            navController.navigate(PartnerRoutes.ONBOARDING)
+                                        }
+                                    },
+                                    onError = { partnerLoadError = it },
+                                )
+                            },
+                            onAssignedDriver = { navController.navigate(PartnerRoutes.INVITATION) },
+                            onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                        )
+                        session.status == IdentityStatus.VERIFICATION_REQUIRED && request?.get("status") == "DRAFT" -> PartnerOnboardingRoute(
+                            viewModel = viewModel,
+                            request = request,
+                            uploadedDocuments = uploadedDocuments,
+                            session = session,
+                            onSubmitted = {
+                                viewModel.refresh()
+                                navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
+                            },
+                            onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                        )
+                        session.status == IdentityStatus.VERIFICATION_APPROVED -> PartnerWorkspaceShell(
+                            profile = session.profile,
+                            approved = true,
+                            membershipRole = membershipRole,
+                            onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
+                        )
+                        else -> VerificationStatusScreen(
+                            session = session,
+                            onStartApplication = { navController.navigate(PartnerRoutes.ACCOUNT_TYPE) },
+                            onEditApplication = { navController.navigate(PartnerRoutes.ONBOARDING) },
+                            onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                        )
+                    }
+                }
+                IdentityStatus.ACCOUNT_SUSPENDED -> IdentitySuspendedScreen(viewModel::signOut, isPartner = true)
+                IdentityStatus.RECOVERABLE_ERROR -> IdentityErrorScreen(
+                    message = session.error?.message ?: stringResource(IdentityR.string.identity_error_title),
+                    onRetry = viewModel::refresh,
+                    onSignOut = viewModel::signOut,
+                    isPartner = true,
                 )
             }
-            composable(PartnerRoutes.PHONE) {
-                PhoneAuthenticationScreen(
+        }
+        composable(PartnerRoutes.SIGN_IN) {
+            IdentitySignInScreen(
+                viewModel = viewModel,
+                webClientId = BuildConfig.FIREBASE_WEB_CLIENT_ID,
+                onPhone = { linkPhone = false; navController.navigate(PartnerRoutes.PHONE) },
+                onComplete = { viewModel.refresh() },
+                onBack = { navController.popBackStack() },
+                isPartner = true,
+            )
+        }
+        composable(PartnerRoutes.PHONE) {
+            PhoneAuthenticationScreen(
+                authActions = viewModel,
+                linkToCurrentUser = linkPhone,
+                isPartnerGate = true,
+                onComplete = {
+                    linkPhone = false
+                    viewModel.refresh()
+                    navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(PartnerRoutes.ACCOUNT_TYPE) {
+            when {
+                session.status == IdentityStatus.INITIALIZING || session.status == IdentityStatus.AUTHENTICATED ->
+                    IdentityLoadingScreen(isPartner = true)
+                session.user?.phoneNumber.isNullOrBlank() -> PhoneAuthenticationScreen(
                     authActions = viewModel,
-                    linkToCurrentUser = linkPhone,
-                    onComplete = { linkPhone = false; viewModel.refresh(); navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true } },
-                    onBack = { navController.popBackStack() },
+                    linkToCurrentUser = true,
+                    isPartnerGate = true,
+                    onComplete = {
+                        viewModel.refresh()
+                        navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
+                    },
+                    onBack = { navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true } },
                 )
-            }
-            composable(PartnerRoutes.ACCOUNT_TYPE) {
-                AccountTypeSelection(
-                    onIndependentDriver = { createDraft(PartnerType.INDEPENDENT_DRIVER, viewModel, scope, onCreated = { scope.launch { refreshPartnerData(); navController.navigate(PartnerRoutes.ONBOARDING) } }, onError = { partnerLoadError = it }) },
-                    onFleetOperator = { createDraft(PartnerType.FLEET_OPERATOR, viewModel, scope, onCreated = { scope.launch { refreshPartnerData(); navController.navigate(PartnerRoutes.ONBOARDING) } }, onError = { partnerLoadError = it }) },
+                else -> AccountTypeSelection(
+                    onIndependentDriver = {
+                        createDraft(
+                            type = PartnerType.INDEPENDENT_DRIVER,
+                            viewModel = viewModel,
+                            scope = scope,
+                            onCreated = {
+                                scope.launch {
+                                    refreshPartnerData()
+                                    navController.navigate(PartnerRoutes.ONBOARDING)
+                                }
+                            },
+                            onError = { partnerLoadError = it },
+                        )
+                    },
+                    onFleetOperator = {
+                        createDraft(
+                            type = PartnerType.FLEET_OPERATOR,
+                            viewModel = viewModel,
+                            scope = scope,
+                            onCreated = {
+                                scope.launch {
+                                    refreshPartnerData()
+                                    navController.navigate(PartnerRoutes.ONBOARDING)
+                                }
+                            },
+                            onError = { partnerLoadError = it },
+                        )
+                    },
                     onAssignedDriver = { navController.navigate(PartnerRoutes.INVITATION) },
+                    onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                 )
             }
-            composable(PartnerRoutes.ONBOARDING) {
-                PartnerOnboardingRoute(viewModel, request, uploadedDocuments, session, onSubmitted = { viewModel.refresh(); navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true } })
+        }
+        composable(PartnerRoutes.ONBOARDING) {
+            PartnerOnboardingRoute(
+                viewModel = viewModel,
+                request = request,
+                uploadedDocuments = uploadedDocuments,
+                session = session,
+                onSubmitted = {
+                    viewModel.refresh()
+                    navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
+                },
+                onOpenSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+            )
+        }
+        composable(PartnerRoutes.INVITATION) {
+            AssignedDriverInvitationScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+            ) {
+                viewModel.refresh()
+                scope.launch { refreshPartnerData() }
+                navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
             }
-            composable(PartnerRoutes.INVITATION) {
-                AssignedDriverInvitationScreen(viewModel) { viewModel.refresh(); scope.launch { refreshPartnerData() }; navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true } }
+        }
+        composable(PartnerRoutes.INVITE) {
+            val operatorId = request?.get("operatorId") as? String
+            if (operatorId == null) {
+                IdentityErrorScreen(
+                    message = "Operator details are unavailable.",
+                    onRetry = { scope.launch { refreshPartnerData() } },
+                    isPartner = true,
+                )
+            } else {
+                InviteAssignedDriverScreen(viewModel, operatorId) { navController.popBackStack() }
             }
-            composable(PartnerRoutes.INVITE) {
-                val operatorId = request?.get("operatorId") as? String
-                if (operatorId == null) IdentityErrorScreen("Operator details are unavailable.", onRetry = { scope.launch { refreshPartnerData() } })
-                else InviteAssignedDriverScreen(viewModel, operatorId) { navController.popBackStack() }
-            }
-            composable(PartnerRoutes.SETTINGS) {
-                if (session.profile == null) IdentityErrorScreen(stringResource(IdentityR.string.identity_sign_in_required), onRetry = viewModel::refresh)
-                else AccountSettingsScreen(
+        }
+        composable(PartnerRoutes.SETTINGS) {
+            if (session.profile == null) {
+                IdentityErrorScreen(
+                    message = stringResource(IdentityR.string.identity_sign_in_required),
+                    onRetry = viewModel::refresh,
+                    isPartner = true,
+                )
+            } else {
+                AccountSettingsScreen(
                     session = session,
                     viewModel = viewModel,
                     onChangePhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -306,6 +470,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                     webClientId = BuildConfig.FIREBASE_WEB_CLIENT_ID,
                     photoProgress = photoProgress.takeIf { it >= 0 },
                     photoError = photoError,
+                    isPartner = true,
                 )
             }
         }
@@ -317,11 +482,12 @@ private fun PartnerOnboardingRoute(
     viewModel: IdentityViewModel,
     request: Map<String, Any?>?,
     uploadedDocuments: List<Map<String, Any?>>,
-    session: com.aedev.treep.core.identity.model.IdentitySession,
+    session: IdentitySession,
     onSubmitted: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     if (request == null) {
-        IdentityLoadingScreen()
+        IdentityLoadingScreen(isPartner = true)
         return
     }
     @Suppress("UNCHECKED_CAST")
@@ -330,19 +496,27 @@ private fun PartnerOnboardingRoute(
     val required = request["requiredDocuments"] as? List<String> ?: emptyList()
     val revision = (request["revision"] as? Number)?.toInt() ?: 1
     val startResubmission = request["status"] in setOf("ADDITIONAL_INFORMATION_REQUIRED", "REJECTED", "EXPIRED")
-    val docs = if (startResubmission) emptyList() else uploadedDocuments
-        .filter { (it["revision"] as? Number)?.toInt() == revision && it["status"] == "QUARANTINED" }
-        .mapNotNull { it["category"] as? String }.distinct()
+    val docs = if (startResubmission) {
+        emptyList()
+    } else {
+        uploadedDocuments
+            .filter { (it["revision"] as? Number)?.toInt() == revision && it["status"] == "QUARANTINED" }
+            .mapNotNull { it["category"] as? String }
+            .distinct()
+    }
     PartnerOnboardingScreen(
         viewModel = viewModel,
         requestId = request["requestId"] as? String ?: return,
-        partnerType = runCatching { PartnerType.valueOf(request["partnerType"] as? String ?: "") }.getOrDefault(PartnerType.INDEPENDENT_DRIVER),
+        partnerType = runCatching { PartnerType.valueOf(request["partnerType"] as? String ?: "") }
+            .getOrDefault(PartnerType.INDEPENDENT_DRIVER),
         userPhoneNumber = session.user?.phoneNumber.orEmpty(),
         initialData = data,
         requiredDocuments = required,
+        requirementsVersion = request["requirementsVersion"] as? String,
         uploadedCategoriesForRevision = docs,
         startResubmission = startResubmission,
         onSubmitted = onSubmitted,
+        onBack = onOpenSettings,
     )
 }
 
@@ -368,17 +542,292 @@ private fun createDraft(
 }
 
 @Composable
-private fun PartnerHome(onSettings: () -> Unit, approved: Boolean, onInvite: (() -> Unit)?) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Image(
-            painter = painterResource(com.aedev.treep.core.designsystem.R.drawable.treep_logo),
-            contentDescription = stringResource(IdentityR.string.identity_brand_logo_description),
-            modifier = Modifier.size(132.dp),
+internal fun PartnerWorkspaceShell(
+    profile: UserProfile?,
+    approved: Boolean,
+    membershipRole: String?,
+    onSettings: () -> Unit,
+    onInvite: (() -> Unit)?,
+) {
+    var selectedTab by rememberSaveable { mutableStateOf(PartnerTabs.DASHBOARD) }
+    val destinations = listOf(
+        TreepNavDestination(PartnerTabs.DASHBOARD, stringResource(IdentityR.string.nav_dashboard), TreepIcons.Briefcase),
+        TreepNavDestination(PartnerTabs.PROFILE, stringResource(IdentityR.string.nav_profile), TreepIcons.User),
+    )
+
+    TreepScaffold(
+        topBar = {
+            TreepTopAppBar(
+                showBrandLockup = true,
+                brandLogoDescription = stringResource(IdentityR.string.identity_brand_logo_description),
+                roleBadge = stringResource(IdentityR.string.identity_role_partner),
+                actions = {
+                    TreepStatusBadge(
+                        label = stringResource(
+                            if (approved) IdentityR.string.identity_status_approved else IdentityR.string.identity_status_required,
+                        ),
+                        tone = if (approved) TreepStatusTone.Success else TreepStatusTone.Warning,
+                    )
+                },
+            )
+        },
+        bottomBar = {
+            TreepBottomNavigation(
+                destinations = destinations,
+                selectedId = selectedTab,
+                onSelect = { selectedTab = it },
+            )
+        },
+    ) {
+        when (selectedTab) {
+            PartnerTabs.DASHBOARD -> PartnerDashboardTab(
+                approved = approved,
+                membershipRole = membershipRole,
+                onInvite = onInvite,
+                onSettings = onSettings,
+            )
+            PartnerTabs.PROFILE -> PartnerProfileTab(
+                profile = profile,
+                approved = approved,
+                membershipRole = membershipRole,
+                onSettings = onSettings,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PartnerDashboardTab(
+    approved: Boolean,
+    membershipRole: String?,
+    onInvite: (() -> Unit)?,
+    onSettings: () -> Unit,
+) {
+    val extended = TreepExtendedTheme.colors
+    val roleLabel = when (membershipRole) {
+        "OPERATOR_OWNER" -> stringResource(IdentityR.string.partner_role_owner)
+        "INDEPENDENT_DRIVER" -> stringResource(IdentityR.string.partner_role_independent)
+        "ASSIGNED_DRIVER" -> stringResource(IdentityR.string.partner_role_assigned)
+        else -> stringResource(IdentityR.string.partner_role_applicant)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TreepSectionHeader(
+            eyebrow = stringResource(IdentityR.string.identity_eyebrow_operations),
+            title = stringResource(IdentityR.string.identity_partner_home),
+            subtitle = stringResource(IdentityR.string.partner_dashboard_subtitle),
         )
-        Text(stringResource(IdentityR.string.identity_partner_home), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(if (approved) IdentityR.string.identity_verification_approved else IdentityR.string.identity_verification_required), modifier = Modifier.padding(vertical = 16.dp))
-        onInvite?.let { Button(onClick = it, modifier = Modifier.fillMaxWidth()) { Text(stringResource(IdentityR.string.identity_invite_assigned_driver)) } }
-        OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text(stringResource(IdentityR.string.identity_settings)) }
-        Text(stringResource(IdentityR.string.identity_partner_approved_later_phase), modifier = Modifier.padding(top = 12.dp))
+
+        TreepCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TreepStatusBadge(
+                    label = stringResource(
+                        if (approved) IdentityR.string.identity_status_approved else IdentityR.string.identity_status_required,
+                    ),
+                    tone = if (approved) TreepStatusTone.Success else TreepStatusTone.Warning,
+                )
+                Text(
+                    text = roleLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = extended.muted,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(
+                    if (approved) IdentityR.string.identity_verification_approved else IdentityR.string.identity_verification_required,
+                ),
+                style = MaterialTheme.typography.titleLarge,
+                color = extended.ink,
+            )
+            if (onInvite != null) {
+                Spacer(Modifier.height(14.dp))
+                TreepButton(
+                    text = stringResource(IdentityR.string.identity_invite_assigned_driver),
+                    leadingIcon = TreepIcons.Users,
+                    trailingIcon = TreepIcons.ArrowForward,
+                    onClick = onInvite,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+            TreepOutlinedButton(
+                text = stringResource(IdentityR.string.identity_settings),
+                leadingIcon = TreepIcons.Settings,
+                onClick = onSettings,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(Modifier.height(12.dp))
+            TreepInlineBanner(
+                message = stringResource(IdentityR.string.identity_partner_approved_later_phase),
+                tone = TreepStatusTone.Info,
+                icon = TreepIcons.Info,
+            )
+        }
+
+        // Planned Operational Modules (truthful pre-Phase-3 roadmap card, zero fake counts)
+        TreepCard {
+            Text(
+                text = stringResource(IdentityR.string.partner_planned_modules_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = extended.ink,
+            )
+            Spacer(Modifier.height(8.dp))
+            TreepListItem(
+                title = stringResource(IdentityR.string.partner_planned_vehicles_title),
+                subtitle = stringResource(IdentityR.string.partner_planned_vehicles_body),
+                leadingIcon = TreepIcons.Car,
+                iconTone = TreepStatusTone.Info,
+                trailing = {
+                    TreepStatusBadge(
+                        label = stringResource(IdentityR.string.identity_status_planned),
+                        tone = TreepStatusTone.Gold,
+                    )
+                },
+            )
+            TreepDivider()
+            TreepListItem(
+                title = stringResource(IdentityR.string.partner_planned_routes_title),
+                subtitle = stringResource(IdentityR.string.partner_planned_routes_body),
+                leadingIcon = TreepIcons.Navigation,
+                iconTone = TreepStatusTone.Gold,
+                trailing = {
+                    TreepStatusBadge(
+                        label = stringResource(IdentityR.string.identity_status_planned),
+                        tone = TreepStatusTone.Gold,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PartnerProfileTab(
+    profile: UserProfile?,
+    approved: Boolean,
+    membershipRole: String?,
+    onSettings: () -> Unit,
+) {
+    val extended = TreepExtendedTheme.colors
+    val roleLabel = when (membershipRole) {
+        "OPERATOR_OWNER" -> stringResource(IdentityR.string.partner_role_owner)
+        "INDEPENDENT_DRIVER" -> stringResource(IdentityR.string.partner_role_independent)
+        "ASSIGNED_DRIVER" -> stringResource(IdentityR.string.partner_role_assigned)
+        else -> stringResource(IdentityR.string.partner_role_applicant)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        TreepSectionHeader(
+            eyebrow = stringResource(IdentityR.string.identity_eyebrow_settings),
+            title = stringResource(IdentityR.string.identity_account_profile),
+        )
+
+        TreepCard {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TreepAvatar(
+                    displayName = profile?.displayName ?: "Partner",
+                    size = 56.dp,
+                    accentGold = true,
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = profile?.displayName ?: stringResource(IdentityR.string.identity_partner_home),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = extended.ink,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TreepStatusBadge(
+                            label = roleLabel,
+                            tone = if (approved) TreepStatusTone.Info else TreepStatusTone.Neutral,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            TreepDivider()
+            Spacer(Modifier.height(6.dp))
+
+            profile?.email?.let { email ->
+                TreepListItem(
+                    title = email,
+                    subtitle = stringResource(IdentityR.string.identity_invite_email),
+                    leadingIcon = TreepIcons.Mail,
+                    iconTone = TreepStatusTone.Info,
+                )
+            }
+            profile?.phoneNumber?.let { phone ->
+                TreepListItem(
+                    title = phone,
+                    subtitle = stringResource(IdentityR.string.identity_phone_label),
+                    leadingIcon = TreepIcons.Phone,
+                    iconTone = TreepStatusTone.Success,
+                    trailing = {
+                        TreepStatusBadge(
+                            label = stringResource(IdentityR.string.identity_status_verified),
+                            tone = TreepStatusTone.Success,
+                        )
+                    },
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+            TreepButton(
+                text = stringResource(IdentityR.string.identity_settings),
+                leadingIcon = TreepIcons.Settings,
+                onClick = onSettings,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Preview(name = "Partner Dashboard - Light", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(
+    name = "Partner Dashboard - Dark",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    widthDp = 390,
+    heightDp = 844,
+)
+@Composable
+private fun PartnerDashboardPreview() {
+    TreepTheme {
+        PartnerWorkspaceShell(
+            profile = UserProfile.previewSample(
+                uid = "preview-partner",
+                displayName = "Maria Santos",
+                email = "maria@operator.ph",
+                phoneNumber = "+639181234567",
+            ),
+            approved = true,
+            membershipRole = "OPERATOR_OWNER",
+            onSettings = {},
+            onInvite = {},
+        )
     }
 }

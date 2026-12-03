@@ -1,7 +1,8 @@
 <resources>
     <style name="Theme.Treep" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">#1455D9</item>
+        <item name="android:windowBackground">#F8FAFC</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
