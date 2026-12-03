@@ -6,7 +6,7 @@ Updated: 2026-12-03
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
 - Branch: `main`
-- Latest focused Android checkpoint: `b30b5e3` — `fix(android): validate partner phone format`. Unsupported Partner verification type guard: `2f01aea`; localization/onboarding validation: `d6b504a`; Passenger app shell: `9db1e04`; Partner shell: `f0e5fff`; shared identity/onboarding: `ff20604`; SDK catalog: `a98b05e`; live OAuth config: `199aaf2`.
+- Latest focused Android checkpoint: `6e8af4a` — `fix(identity): fail closed on ambiguous auth state`. Previous checkpoints: `b30b5e3` phone validation; `2f01aea` unsupported Partner verification type guard; `d6b504a` localization/onboarding validation; Passenger shell `9db1e04`; Partner shell `f0e5fff`; shared identity/onboarding `ff20604`; SDK catalog `a98b05e`; live OAuth config `199aaf2`.
 - Resume started from `3b051edbd6b54710d8c8db5debcd0fff96e7d4ba` with a dirty worktree.
 - Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`; unsupported type guard `2f01aea`; phone validation `b30b5e3`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
@@ -20,7 +20,7 @@ Updated: 2026-12-03
 - Regression: `env OPENSSL_CONF=/dev/null npm run test:emulators` passed 7/7 against `demo-treep`; Functions domain unit tests passed 2/2; `npm run build:web` passed; Public Playwright passed 19 with one Hosting-only skip. The Admin compiled-live Chromium smoke passed 1440×900 and 390×844 after changing its navigation wait to `domcontentloaded`; it tested the login screen only and made no App Check request. No credential submission occurred.
 - Dependency audit refreshed successfully: root 20 findings (6 high, 14 moderate), production-only 4 high package rows from the same gRPC chain, Functions 0. No dependency or lockfile change was made; retain the 9 December 2026 Firebase re-audit.
 - Emulator conditions changed since the previous handover: `/dev/kvm`, Android SDK and Playwright Chromium are present; DNS to npm and Google storage resolves. `adb devices -l` is empty and API 37/API 35 AVD launches crashed in emulator `RenderThread` with SIGSEGV. Firebase CLI `projects:list` can see `treep-c0e36`, but the active gcloud identity receives permission denied for that project. Do not infer a valid GCP role from Firebase CLI visibility.
-- The implementation and test-source changes are compiled but not yet committed at this point in the handover. APK outputs were inspected after the final live dev build; `devDebug` uses the live Firebase selector and debug App Check flag, while staging/production outputs use their normal flavor configuration.
+- Identity source and test changes are committed as `6e8af4a`. The Admin compiled-live smoke wait adjustment is a separate, validated test-harness change in this checkpoint. APK outputs were inspected after the final live dev build; `devDebug` uses the live Firebase selector and debug App Check flag, while staging/production outputs use their normal flavor configuration.
 - No cloud writes, Hosting/Functions/Rules deployment, real SMS, App Check enforcement change, Git push or Phase 3 work occurred.
 
 ### Verified APK outputs
@@ -50,10 +50,10 @@ The first full Public browser run had one privacy-page visibility timeout; the f
 
 ### Exact next action
 
-1. Run `git diff --check`, review the identity source/test and Admin smoke changes, stage only those sources/tests and the updated docs, then make focused local commits. Do not stage `gradle.properties`, `gradle/gradle-daemon-jvm.properties`, or any screenshot.
-3. Continue the remaining Passenger/Partner state review. Revisit connected tests and actual Android screenshots when a device is attached or an AVD can boot. Do not describe compiled instrumentation tests as executed UI tests.
-4. For more live GCP readbacks, use the owner-authorized gcloud identity; the current active gcloud account cannot read `treep-c0e36`. Firebase CLI visibility alone does not grant GCP IAM access.
-5. Recheck the dependency graph on/after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
+1. Continue the wider Passenger/Partner auth, account, navigation, verification, invitation and resubmission state review. Revisit connected tests and actual Android screenshots when a device is attached or an AVD can boot. Do not describe compiled instrumentation tests as executed UI tests.
+2. For more live GCP readbacks, use the owner-authorized gcloud identity; the current active gcloud account cannot read `treep-c0e36`. Firebase CLI visibility alone does not grant GCP IAM access.
+3. Continue the protected-call App Check investigation without weakening enforcement; the current compiled login smoke did not request a token or exercise a protected endpoint.
+4. Recheck the dependency graph on/after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
 
 ## Existing implementation at resume
 

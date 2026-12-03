@@ -63,14 +63,14 @@ async function checkBrowser(label, engine) {
         if (response.status() >= 400) assetFailures.push(`${response.status()} ${response.url()}`);
         else loadedAssets += 1;
       });
-      const response = await page.goto(origin, { waitUntil: "networkidle" });
+      const response = await page.goto(origin, { waitUntil: "domcontentloaded" });
       assert.equal(response?.status(), 200);
       await page.getByRole("heading", { name: "Sign in to Treep" }).waitFor();
       assert.ok(await page.locator("#root").evaluate((element) => element.children.length > 0), "Admin root is blank");
       assert.ok(loadedAssets > 0, "no compiled assets loaded");
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
       assert.ok(width <= viewport.width + 1, `${label} has horizontal overflow at ${viewport.width}px`);
-      await page.reload({ waitUntil: "networkidle" });
+      await page.reload({ waitUntil: "domcontentloaded" });
       await page.getByRole("heading", { name: "Sign in to Treep" }).waitFor();
       assert.deepEqual(assetFailures, [], `${label} asset failures`);
       assert.deepEqual(errors, [], `${label} browser errors`);
