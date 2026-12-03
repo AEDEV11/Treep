@@ -12,6 +12,7 @@
     "packages/firebase-web"
   ],
   "scripts": {
+    "firebase:whoami": "node scripts/live-development/firebase-cli-identity.mjs",
     "build:web": "npm run build --workspaces --if-present",
     "build:web:admin": "npm --workspace @treep/admin-web run build",
     "build:web:public": "npm --workspace @treep/public-web run build",

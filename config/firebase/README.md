@@ -7,4 +7,6 @@
 
 Use explicit Firebase CLI project selection, with `--project demo-treep` for emulators. Keep service account keys, OAuth secrets, and App Check debug tokens out of source control. Firebase app options and public site keys are client identifiers.
 
+For CLI identity checks, use `npm run firebase:whoami`. It captures Firebase CLI output and prints only cached account email addresses. Do not use `firebase login:list --json`: its response contains OAuth credentials. If login is required, the owner runs `firebase login` locally; never paste tokens into diagnostic output, chat, logs or source files.
+
 See [Firebase setup](../../docs/FIREBASE_SETUP.md) for the verified live inventory, signing fingerprints, and device setup. See [Deployment guide](../../docs/DEPLOYMENT_GUIDE.md) for the approval plan.

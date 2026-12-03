@@ -26,6 +26,12 @@ firestore-debug.log
 ui-debug.log
 database-debug.log
 pubsub-debug.log
+*.log
+*.har
+*.heapsnapshot
+**/private-screenshots/
+**/playwright-traces/
+**/test-artifacts/
 config/firebase/*.properties
 config/firebase/.env.*.local
 apps/*/.env
