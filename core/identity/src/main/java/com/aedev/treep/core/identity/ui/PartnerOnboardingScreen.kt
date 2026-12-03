@@ -70,6 +70,7 @@ import com.aedev.treep.core.designsystem.TreepTheme
 import com.aedev.treep.core.designsystem.TreepTopAppBar
 import com.aedev.treep.core.identity.R
 import com.aedev.treep.core.identity.model.PartnerType
+import com.aedev.treep.core.identity.model.PhilippinePhoneNumber
 import com.aedev.treep.core.identity.session.IdentityViewModel
 import kotlinx.coroutines.launch
 
@@ -178,7 +179,8 @@ fun PartnerOnboardingScreen(
         saveAttempt += 1
     }
 
-    val personalComplete = legalName.isNotBlank() && userPhoneNumber.startsWith("+63") && addressLine.isNotBlank() &&
+    val hasValidPhilippinePhone = PhilippinePhoneNumber.normalize(userPhoneNumber) != null
+    val personalComplete = legalName.isNotBlank() && hasValidPhilippinePhone && addressLine.isNotBlank() &&
         barangay.isNotBlank() && city.isNotBlank() && province.isNotBlank()
     val operatorComplete = partnerType != PartnerType.FLEET_OPERATOR ||
         (operatorName.isNotBlank() && operatorContactName.isNotBlank() && operatingAddress.isNotBlank())
@@ -193,7 +195,7 @@ fun PartnerOnboardingScreen(
     }
 
     val validationMessage = when {
-        stage == 0 && !userPhoneNumber.startsWith("+63") -> R.string.identity_verify_phone_before_onboarding
+        stage == 0 && !hasValidPhilippinePhone -> R.string.identity_verify_phone_before_onboarding
         isFormStage -> R.string.identity_complete_required_fields
         !isReview -> R.string.identity_upload_required_documents
         else -> R.string.identity_accept_declaration

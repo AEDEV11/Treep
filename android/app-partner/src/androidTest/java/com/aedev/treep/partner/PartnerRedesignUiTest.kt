@@ -148,6 +148,37 @@ class PartnerRedesignUiTest {
     }
 
     @Test
+    fun onboardingRejectsMalformedPhilippinePhoneEvenWithCountryCodePrefix() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        composeRule.setContent {
+            TreepTheme {
+                PartnerOnboardingScreen(
+                    viewModel = createNoOpCallableViewModel(context),
+                    requestId = "synthetic-request-invalid-phone",
+                    partnerType = PartnerType.INDEPENDENT_DRIVER,
+                    userPhoneNumber = "+630123456789",
+                    initialData = mapOf(
+                        "legalName" to "Maria Santos",
+                        "addressLine" to "42 Provincial Highway",
+                        "barangay" to "San Isidro",
+                        "cityOrMunicipality" to "Calamba",
+                        "province" to "Laguna",
+                    ),
+                    requiredDocuments = listOf("DRIVERS_LICENSE"),
+                    uploadedCategoriesForRevision = emptyList(),
+                    startResubmission = false,
+                    onSubmitted = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText(
+            context.getString(IdentityR.string.identity_verify_phone_before_onboarding),
+        ).assertIsDisplayed()
+    }
+
+    @Test
     fun onboardingShowsConfiguredChecklistVersion() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         composeRule.setContent {
