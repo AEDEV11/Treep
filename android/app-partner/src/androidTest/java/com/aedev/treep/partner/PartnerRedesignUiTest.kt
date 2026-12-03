@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -110,6 +109,34 @@ class PartnerRedesignUiTest {
     }
 
     @Test
+    fun onboardingShowsInlineErrorsForMissingRequiredFields() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        composeRule.setContent {
+            TreepTheme {
+                PartnerOnboardingScreen(
+                    viewModel = createNoOpCallableViewModel(context),
+                    requestId = "synthetic-request-required-fields",
+                    partnerType = PartnerType.INDEPENDENT_DRIVER,
+                    userPhoneNumber = "+639181234567",
+                    initialData = emptyMap(),
+                    requiredDocuments = listOf("DRIVERS_LICENSE"),
+                    uploadedCategoriesForRevision = emptyList(),
+                    startResubmission = false,
+                    onSubmitted = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText(
+            IdentityR.string.identity_complete_required_fields.let(context::getString),
+        ).assertIsDisplayed()
+        composeRule.onAllNodesWithText(
+            IdentityR.string.identity_required_field.let(context::getString),
+        ).assertCountEquals(5)
+    }
+
+    @Test
     fun onboardingShowsConfiguredChecklistVersion() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         composeRule.setContent {
@@ -168,7 +195,9 @@ class PartnerRedesignUiTest {
 
         composeRule.onNodeWithText("Continue").performClick()
         composeRule.onNodeWithText(IdentityR.string.identity_documents_not_configured.let(context::getString)).assertIsDisplayed()
-        composeRule.onNodeWithText("Continue").assertIsNotEnabled()
+        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText(IdentityR.string.identity_upload_required_documents.let(context::getString)).assertIsDisplayed()
+        composeRule.onNodeWithText("Continue").assertIsDisplayed()
     }
 
     @Test

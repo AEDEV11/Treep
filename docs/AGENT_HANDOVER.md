@@ -29,7 +29,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 
 - Firebase CLI identity helper checkpoint `73d055e`: tests passed 2/2. The helper parses active-account and bullet-list multi-account output, strips terminal controls, validates/deduplicates email addresses, suppresses raw CLI output, rejects JSON/debug invocations, and removes `FIREBASE_TOKEN` from the child environment.
 - Shared design system built with `:core:designsystem:assembleDebug`; `:core:designsystem:testDebugUnitTest` passed 3/3.
-- `:core:identity:testDebugUnitTest` passed 8/8.
+- `:core:identity:testDebugUnitTest --rerun-tasks` passed 10/10 after adding localized error-resource mapping coverage.
 - Passenger and Partner `devDebug` assembly and unit-test tasks succeeded. Neither app has JVM unit-test source files.
 - Passenger, Partner and core identity Android test APK assembly tasks succeeded. Connected tests did not run.
 - Light and dark Compose previews rendered for the design-system catalog, Passenger home and Partner dashboard. Existing screenshots are under `docs/screenshots/android-redesign/{passenger,partner}/`; sampled home/dashboard/onboarding images were visually reviewed and correspond to synthetic UI test fixtures. No screenshot was recaptured in this resume.
@@ -43,12 +43,19 @@ These are inherited changes. Stage only files deliberately included in focused c
 - `adb devices -l` returned no attached device. `TreepPhase21Api35` could not start because this host lacks `/dev/kvm`, required by the installed x86_64 image. Connected UI tests and screenshot recapture are blocked by host/device availability.
 - Direct shell `./gradlew` cannot start because Java is absent from shell `PATH`; Android Studio's Gradle tool works. Node tests require process-local `OPENSSL_CONF=/dev/null` due a missing shell OpenSSL config file.
 - `docs/DESIGN_SYSTEM.md` and `docs/PROGRESS.md` were updated. The shared design-system module and focused docs are committed in `528baeb`; the separate inherited `docs/PROGRESS.md` delta remains uncommitted.
+- Additional validation: `env OPENSSL_CONF=/dev/null npm run test:functions:unit` passed 2/2. `env OPENSSL_CONF=/dev/null npm run build:web` built Public and Admin successfully. The Admin `test:e2e:compiled-live` script passed its static artifact assertions and local preview startup, then stopped because Playwright Chromium is not installed; no browser session or credential submission occurred.
+- `env OPENSSL_CONF=/dev/null npm run test:phase2` could not start the Firebase Emulator Suite because the shell could not spawn `java -version`; this session did not rerun emulator or Rules tests. A fresh `npm audit` attempt failed before results with `EAI_AGAIN registry.npmjs.org`; the existing 20 root / 6 high / 14 moderate, four production gRPC-chain rows, zero Functions findings, and `tar@7.5.24` remain last reported, not newly verified.
+- The safe `npm run firebase:whoami` helper currently reports no authorized Firebase CLI account, with no token or configuration values printed. No cloud reads or mutations were performed in this session. `adb devices -l` is empty and `/dev/kvm` is unavailable; connected UI tests and actual device screenshot recapture remain blocked.
+
+- Latest local source batch is ready for a focused checkpoint: shared auth/session and upload errors map through English/Filipino resources without exposing raw exception text; Partner onboarding now presents inline required-field and stage-specific missing document/declaration/phone guidance. Added `IdentityErrorResourcesTest` and a Partner UI test for inline validation. The identity JVM suite passed 10/10. The final Gradle batch passed identity unit tests, identity Android test APK assembly, Passenger and Partner `devDebug`/`stagingDebug`/`prodDebug` assembly, and both app `devDebug` Android test APK assembly tasks. Connected tests remain unrun.
+- Final `git diff --check` passed and the official logo source hash still matches `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a`.
 
 ## Next actionable task
 
-1. Finish the remaining focused review of shared account/auth, Partner verification and invitation states; validate current app integrations with available builds and unit tests.
-2. Continue Stage H with the documented `demo-treep` verification scenario and read-only assessments. Do not execute live mutations or change cloud infrastructure.
-3. Revisit connected tests, screenshot recapture and signing fingerprint verification when an authorized device or accelerated emulator is available. The current host has no `/dev/kvm` and `adb devices -l` is empty.
+1. Continue the focused review of shared account/auth, Partner verification and invitation states using the existing Android implementation and tests; keep Phase 2.1 open until device and emulator acceptance is available.
+2. For current cloud read-only assessments, the owner must run `firebase login` locally; the safe identity helper currently reports no authorized account. Do not use JSON login-list diagnostics or expose tokens.
+3. Restore a Java runtime for Firebase Emulator Suite commands, then rerun the synthetic `demo-treep` lifecycle and Rules tests. Install the missing Playwright Chromium executable before retrying the Admin compiled smoke.
+4. Revisit connected UI tests, actual screenshot recapture and Firebase signing fingerprint readback when an authorized Android device or accelerated emulator is available. `adb devices -l` is empty and this host has no `/dev/kvm`.
 
 ## Protected external state
 
@@ -61,7 +68,7 @@ These are inherited changes. Stage only files deliberately included in focused c
 
 - Firebase project: `treep-c0e36`; emulator project: `demo-treep`.
 - Last reported Admin Hosting version: `7e3035d4f2999005`; deployed source commit `9749d904fe45931befe048cfea63ad6cf5e99d80`; rollback version `f43ef12088863eaa`.
-- Live Firebase CLI grants were previously revoked after an unsafe JSON identity diagnostic. Reauthentication is unnecessary for local builds.
+- The current safe `npm run firebase:whoami` check reports no authorized Firebase CLI account and emits only a generic status. Local builds do not require reauthentication; owner login is required for remaining live read-only assessments.
 - Dependency risks and the scheduled 9 December 2026 Firebase SDK re-audit remain documented in `docs/SECURITY_DEPENDENCY_AUDIT.md`.
 
 See `docs/PHASE_2_1_ANDROID_REDESIGN_CHECKLIST.md` for remaining work and verification evidence.

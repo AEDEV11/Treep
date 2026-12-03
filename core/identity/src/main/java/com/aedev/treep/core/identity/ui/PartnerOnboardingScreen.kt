@@ -71,7 +71,6 @@ import com.aedev.treep.core.designsystem.TreepTopAppBar
 import com.aedev.treep.core.identity.R
 import com.aedev.treep.core.identity.model.PartnerType
 import com.aedev.treep.core.identity.session.IdentityViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -117,6 +116,7 @@ fun PartnerOnboardingScreen(
     var error by remember(requestId) { mutableStateOf<String?>(null) }
     var message by remember(requestId) { mutableStateOf<String?>(null) }
     var saveAttempt by remember(requestId) { mutableIntStateOf(0) }
+    var showStepErrors by remember(requestId) { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val category = selectedCategory
@@ -134,7 +134,7 @@ fun PartnerOnboardingScreen(
                         categoryLabel(context, category),
                     )
                 } catch (failure: Throwable) {
-                    error = safeIdentityMessage(failure)
+                    error = identityUserMessage(context, failure)
                 } finally {
                     loading = false
                     selectedCategory = null
@@ -192,6 +192,13 @@ fun PartnerOnboardingScreen(
         else -> declarationAccepted
     }
 
+    val validationMessage = when {
+        stage == 0 && !userPhoneNumber.startsWith("+63") -> R.string.identity_verify_phone_before_onboarding
+        isFormStage -> R.string.identity_complete_required_fields
+        !isReview -> R.string.identity_upload_required_documents
+        else -> R.string.identity_accept_declaration
+    }
+
     val currentStepTitle = when {
         stage == 0 -> stringResource(R.string.identity_step_personal_title)
         partnerType == PartnerType.FLEET_OPERATOR && stage == 1 -> stringResource(R.string.identity_step_operator_title)
@@ -201,7 +208,7 @@ fun PartnerOnboardingScreen(
 
     val topBackHandler: (() -> Unit)? = when {
         loading -> null
-        stage > 0 -> ({ stage -= 1 })
+        stage > 0 -> ({ stage -= 1; showStepErrors = false })
         onBack != null -> onBack
         else -> null
     }
@@ -229,32 +236,37 @@ fun PartnerOnboardingScreen(
                             text = stringResource(
                                 if (isReview) R.string.identity_submit_application else R.string.identity_continue,
                             ),
-                            enabled = canAdvance && !loading,
+                            enabled = !loading,
                             loading = loading && selectedCategory == null,
                             trailingIcon = if (isReview) TreepIcons.Check else TreepIcons.ArrowForward,
                             onClick = {
-                                scope.launch {
-                                    loading = true
-                                    error = null
-                                    message = null
-                                    try {
-                                        if (isReview) {
-                                            saveDraft(includeDeclaration = true)
-                                            viewModel.call(
-                                                "submitVerification",
-                                                mapOf("requestId" to requestId, "declarationAccepted" to true),
-                                            )
-                                            onSubmitted()
-                                        } else if (isFormStage) {
-                                            saveDraft()
-                                            stage += 1
-                                        } else {
-                                            stage += 1
+                                if (!canAdvance) {
+                                    showStepErrors = true
+                                } else {
+                                    showStepErrors = false
+                                    scope.launch {
+                                        loading = true
+                                        error = null
+                                        message = null
+                                        try {
+                                            if (isReview) {
+                                                saveDraft(includeDeclaration = true)
+                                                viewModel.call(
+                                                    "submitVerification",
+                                                    mapOf("requestId" to requestId, "declarationAccepted" to true),
+                                                )
+                                                onSubmitted()
+                                            } else if (isFormStage) {
+                                                saveDraft()
+                                                stage += 1
+                                            } else {
+                                                stage += 1
+                                            }
+                                        } catch (failure: Throwable) {
+                                            error = identityUserMessage(context, failure)
+                                        } finally {
+                                            loading = false
                                         }
-                                    } catch (failure: Throwable) {
-                                        error = safeIdentityMessage(failure)
-                                    } finally {
-                                        loading = false
                                     }
                                 }
                             },
@@ -269,7 +281,7 @@ fun PartnerOnboardingScreen(
                                 TreepTextAction(
                                     text = stringResource(R.string.identity_back),
                                     leadingIcon = TreepIcons.ArrowBack,
-                                    onClick = { stage -= 1 },
+                                    onClick = { stage -= 1; showStepErrors = false },
                                 )
                             } else {
                                 Spacer(Modifier.height(1.dp))
@@ -287,7 +299,7 @@ fun PartnerOnboardingScreen(
                                                 saveDraft()
                                                 message = draftSavedMsg
                                             } catch (failure: Throwable) {
-                                                error = safeIdentityMessage(failure)
+                                                error = identityUserMessage(context, failure)
                                             } finally {
                                                 loading = false
                                             }
@@ -321,6 +333,13 @@ fun PartnerOnboardingScreen(
             message?.let {
                 TreepInlineBanner(message = it, tone = TreepStatusTone.Success, icon = TreepIcons.CheckCircle)
             }
+            if (showStepErrors && !canAdvance) {
+                TreepInlineBanner(
+                    message = stringResource(validationMessage),
+                    tone = TreepStatusTone.Warning,
+                    icon = TreepIcons.Info,
+                )
+            }
 
             when {
                 stage == 0 -> {
@@ -337,6 +356,7 @@ fun PartnerOnboardingScreen(
                                 onValueChange = { legalName = it },
                                 labelRes = R.string.identity_legal_name,
                                 leadingIcon = TreepIcons.User,
+                                showRequiredError = showStepErrors,
                             )
                             OnboardingFormField(
                                 value = email,
@@ -372,10 +392,10 @@ fun PartnerOnboardingScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OnboardingFormField(addressLine, { addressLine = it }, R.string.identity_address_line, leadingIcon = TreepIcons.MapPin)
-                            OnboardingFormField(barangay, { barangay = it }, R.string.identity_barangay)
-                            OnboardingFormField(city, { city = it }, R.string.identity_city)
-                            OnboardingFormField(province, { province = it }, R.string.identity_province)
+                            OnboardingFormField(addressLine, { addressLine = it }, R.string.identity_address_line, leadingIcon = TreepIcons.MapPin, showRequiredError = showStepErrors)
+                            OnboardingFormField(barangay, { barangay = it }, R.string.identity_barangay, showRequiredError = showStepErrors)
+                            OnboardingFormField(city, { city = it }, R.string.identity_city, showRequiredError = showStepErrors)
+                            OnboardingFormField(province, { province = it }, R.string.identity_province, showRequiredError = showStepErrors)
                             OnboardingFormField(postalCode, { postalCode = it }, R.string.identity_postal_code, required = false)
                         }
                     }
@@ -390,8 +410,8 @@ fun PartnerOnboardingScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OnboardingFormField(operatorName, { operatorName = it }, R.string.identity_business_name, leadingIcon = TreepIcons.Briefcase)
-                            OnboardingFormField(operatorContactName, { operatorContactName = it }, R.string.identity_business_contact, leadingIcon = TreepIcons.User)
+                            OnboardingFormField(operatorName, { operatorName = it }, R.string.identity_business_name, leadingIcon = TreepIcons.Briefcase, showRequiredError = showStepErrors)
+                            OnboardingFormField(operatorContactName, { operatorContactName = it }, R.string.identity_business_contact, leadingIcon = TreepIcons.User, showRequiredError = showStepErrors)
                             OnboardingFormField(
                                 operatorContactEmail,
                                 { operatorContactEmail = it },
@@ -408,7 +428,7 @@ fun PartnerOnboardingScreen(
                                 required = false,
                                 leadingIcon = TreepIcons.Phone,
                             )
-                            OnboardingFormField(operatingAddress, { operatingAddress = it }, R.string.identity_operating_address, leadingIcon = TreepIcons.MapPin)
+                            OnboardingFormField(operatingAddress, { operatingAddress = it }, R.string.identity_operating_address, leadingIcon = TreepIcons.MapPin, showRequiredError = showStepErrors)
                             OnboardingFormField(registrationType, { registrationType = it }, R.string.identity_registration_type, required = false)
                             OnboardingFormField(registrationReference, { registrationReference = it }, R.string.identity_registration_reference, required = false)
                         }
@@ -583,19 +603,26 @@ private fun OnboardingFormField(
     keyboardType: KeyboardType = KeyboardType.Text,
     required: Boolean = true,
     leadingIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    showRequiredError: Boolean = false,
 ) {
     val baseLabel = stringResource(labelRes)
     val optionalSuffix = stringResource(R.string.identity_optional).lowercase()
-    val resolvedLabel = if (required || baseLabel.contains(optionalSuffix, ignoreCase = true)) {
-        baseLabel
+    val resolvedLabel = when {
+        required -> "$baseLabel (${stringResource(R.string.identity_required)})"
+        baseLabel.contains(optionalSuffix, ignoreCase = true) -> baseLabel
+        else -> "$baseLabel ($optionalSuffix)"
+    }
+    val errorMessage = if (required && showRequiredError && value.isBlank()) {
+        stringResource(R.string.identity_required_field)
     } else {
-        "$baseLabel ($optionalSuffix)"
+        null
     }
 
     TreepTextField(
         value = value,
         onValueChange = { onValueChange(it.take(240)) },
         label = resolvedLabel,
+        errorMessage = errorMessage,
         leadingIcon = leadingIcon,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
@@ -621,19 +648,13 @@ private fun partnerTypeLabel(context: Context, partnerType: PartnerType): String
     },
 )
 
-private fun safeIdentityMessage(failure: Throwable): String {
-    if (failure is CancellationException) throw failure
-    return (failure as? com.aedev.treep.core.identity.auth.IdentityOperationException)?.identityError?.message
-        ?: failure.message?.takeIf { it.length <= 180 }
-        ?: "Please check your connection and try again."
-}
-
 @Composable
 fun AssignedDriverInvitationScreen(
     viewModel: IdentityViewModel,
     onBack: (() -> Unit)? = null,
     onAccepted: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var token by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -694,7 +715,7 @@ fun AssignedDriverInvitationScreen(
                                 viewModel.call("acceptOperatorInvitation", mapOf("token" to token.trim()))
                                 onAccepted()
                             } catch (failure: Throwable) {
-                                error = safeIdentityMessage(failure)
+                                error = identityUserMessage(context, failure)
                             } finally {
                                 loading = false
                             }
@@ -814,7 +835,7 @@ fun InviteAssignedDriverScreen(
                         leadingIcon = TreepIcons.Copy,
                         onClick = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("Treep invitation", generatedToken))
+                            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.identity_invite_clipboard_label), generatedToken))
                             message = context.getString(R.string.identity_invite_copied)
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -844,7 +865,7 @@ fun InviteAssignedDriverScreen(
                                 token = result["token"] as? String
                                 message = context.getString(R.string.identity_invite_success)
                             } catch (failure: Throwable) {
-                                error = safeIdentityMessage(failure)
+                                error = identityUserMessage(context, failure)
                             } finally {
                                 loading = false
                             }

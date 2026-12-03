@@ -1,5 +1,6 @@
 package com.aedev.treep.partner
 
+import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -32,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -82,6 +84,8 @@ import com.aedev.treep.core.identity.ui.PhoneAuthenticationScreen
 import com.aedev.treep.core.identity.ui.PolicyConsentScreen
 import com.aedev.treep.core.identity.ui.ProfileCompletionScreen
 import com.aedev.treep.core.identity.ui.VerificationStatusScreen
+import com.aedev.treep.core.identity.ui.identityErrorMessage
+import com.aedev.treep.core.identity.ui.identityUserMessage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -117,6 +121,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     val session by viewModel.session.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var linkPhone by remember { mutableStateOf(false) }
     var request by remember { mutableStateOf<Map<String, Any?>?>(null) }
@@ -154,8 +159,11 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
             if (generation == partnerLoadGeneration) {
-                partnerLoadError = failure.message?.takeIf { it.length < 180 }
-                    ?: "Partner account details are unavailable. Retry."
+                partnerLoadError = identityUserMessage(
+                    context,
+                    failure,
+                    IdentityR.string.identity_error_partner_details,
+                )
             }
         } finally {
             if (generation == partnerLoadGeneration) partnerLoading = false
@@ -172,7 +180,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                     photoProgress = 100
                 } catch (failure: Throwable) {
                     if (failure is CancellationException) throw failure
-                    photoError = failure.message?.takeIf { it.length < 180 } ?: "Profile photo upload failed. Try again."
+                    photoError = identityUserMessage(context, failure, IdentityR.string.identity_error_profile_photo)
                     photoProgress = -1
                 }
             }
@@ -228,7 +236,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                         PolicyConsentScreen(policies, viewModel, isPartner = true) { viewModel.refresh() }
                     } else {
                         IdentityErrorScreen(
-                            message = session.error?.message ?: stringResource(IdentityR.string.identity_configuration_error),
+                            message = session.error?.let { identityErrorMessage(it) }
+                                ?: stringResource(IdentityR.string.identity_configuration_error),
                             onRetry = viewModel::refresh,
                             onSignOut = viewModel::signOut,
                             isPartner = true,
@@ -284,6 +293,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             onIndependentDriver = {
                                 createDraft(
                                     type = PartnerType.INDEPENDENT_DRIVER,
+                                    context = context,
                                     viewModel = viewModel,
                                     scope = scope,
                                     onCreated = {
@@ -298,6 +308,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             onFleetOperator = {
                                 createDraft(
                                     type = PartnerType.FLEET_OPERATOR,
+                                    context = context,
                                     viewModel = viewModel,
                                     scope = scope,
                                     onCreated = {
@@ -340,7 +351,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 }
                 IdentityStatus.ACCOUNT_SUSPENDED -> IdentitySuspendedScreen(viewModel::signOut, isPartner = true)
                 IdentityStatus.RECOVERABLE_ERROR -> IdentityErrorScreen(
-                    message = session.error?.message ?: stringResource(IdentityR.string.identity_error_title),
+                    message = identityErrorMessage(session.error),
                     onRetry = viewModel::refresh,
                     onSignOut = viewModel::signOut,
                     isPartner = true,
@@ -388,6 +399,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                     onIndependentDriver = {
                         createDraft(
                             type = PartnerType.INDEPENDENT_DRIVER,
+                            context = context,
                             viewModel = viewModel,
                             scope = scope,
                             onCreated = {
@@ -402,6 +414,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                     onFleetOperator = {
                         createDraft(
                             type = PartnerType.FLEET_OPERATOR,
+                            context = context,
                             viewModel = viewModel,
                             scope = scope,
                             onCreated = {
@@ -445,7 +458,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
             val operatorId = request?.get("operatorId") as? String
             if (operatorId == null) {
                 IdentityErrorScreen(
-                    message = "Operator details are unavailable.",
+                    message = stringResource(IdentityR.string.identity_error_operator_details),
                     onRetry = { scope.launch { refreshPartnerData() } },
                     isPartner = true,
                 )
@@ -522,6 +535,7 @@ private fun PartnerOnboardingRoute(
 
 private fun createDraft(
     type: PartnerType,
+    context: Context,
     viewModel: IdentityViewModel,
     scope: kotlinx.coroutines.CoroutineScope,
     onCreated: () -> Unit,
@@ -536,7 +550,7 @@ private fun createDraft(
             onCreated()
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
-            onError(failure.message?.takeIf { it.length < 180 } ?: "Could not start partner onboarding. Try again.")
+            onError(identityUserMessage(context, failure, IdentityR.string.identity_error_onboarding_start))
         }
     }
 }
@@ -747,7 +761,7 @@ private fun PartnerProfileTab(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TreepAvatar(
-                    displayName = profile?.displayName ?: "Partner",
+                    displayName = profile?.displayName ?: stringResource(IdentityR.string.identity_role_partner),
                     size = 56.dp,
                     accentGold = true,
                 )

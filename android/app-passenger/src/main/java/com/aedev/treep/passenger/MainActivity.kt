@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -78,6 +79,8 @@ import com.aedev.treep.core.identity.ui.IdentityWelcomeScreen
 import com.aedev.treep.core.identity.ui.PhoneAuthenticationScreen
 import com.aedev.treep.core.identity.ui.PolicyConsentScreen
 import com.aedev.treep.core.identity.ui.ProfileCompletionScreen
+import com.aedev.treep.core.identity.ui.identityErrorMessage
+import com.aedev.treep.core.identity.ui.identityUserMessage
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -111,6 +114,7 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
     val session by viewModel.session.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
+    val context = LocalContext.current
     var linkPhone by remember { mutableStateOf(false) }
     var photoProgress by remember { mutableIntStateOf(-1) }
     var photoError by remember { mutableStateOf<String?>(null) }
@@ -125,7 +129,7 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
                     photoProgress = 100
                 } catch (failure: Throwable) {
                     if (failure is CancellationException) throw failure
-                    photoError = failure.message?.takeIf { it.length < 180 } ?: "Profile photo upload failed. Try again."
+                    photoError = identityUserMessage(context, failure, IdentityR.string.identity_error_profile_photo)
                     photoProgress = -1
                 }
             }
@@ -178,7 +182,8 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
                         PolicyConsentScreen(policies, viewModel, isPartner = false) { viewModel.refresh() }
                     } else {
                         IdentityErrorScreen(
-                            message = session.error?.message ?: stringResource(IdentityR.string.identity_configuration_error),
+                            message = session.error?.let { identityErrorMessage(it) }
+                                ?: stringResource(IdentityR.string.identity_configuration_error),
                             onRetry = viewModel::refresh,
                             onSignOut = viewModel::signOut,
                             isPartner = false,
@@ -195,7 +200,7 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
                 )
                 IdentityStatus.ACCOUNT_SUSPENDED -> IdentitySuspendedScreen(viewModel::signOut, isPartner = false)
                 IdentityStatus.RECOVERABLE_ERROR -> IdentityErrorScreen(
-                    message = session.error?.message ?: stringResource(IdentityR.string.identity_error_title),
+                    message = identityErrorMessage(session.error),
                     onRetry = viewModel::refresh,
                     onSignOut = viewModel::signOut,
                     isPartner = false,

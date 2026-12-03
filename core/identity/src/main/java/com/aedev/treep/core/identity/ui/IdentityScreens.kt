@@ -92,6 +92,7 @@ import com.aedev.treep.core.designsystem.withTabularNumerals
 import com.aedev.treep.core.identity.R
 import com.aedev.treep.core.identity.auth.IdentityOperationException
 import com.aedev.treep.core.identity.auth.PhoneVerificationStart
+import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.model.NotificationPreferences
@@ -403,7 +404,7 @@ fun IdentitySignInScreen(
                                 )
                                 onComplete()
                             } catch (exception: Throwable) {
-                                error = userMessage(exception)
+                                error = identityUserMessage(context, exception)
                             } finally {
                                 loading = false
                             }
@@ -492,13 +493,17 @@ fun PhoneAuthenticationScreen(
     fun submitPrimaryAction() {
         if (loading) return
         if (verificationId != null && otp.length != 6) return
+        val normalizedPhone = if (verificationId == null) PhilippinePhoneNumber.normalize(phone) else null
+        if (verificationId == null && normalizedPhone == null) {
+            error = context.getString(R.string.identity_error_invalid_phone)
+            return
+        }
         scope.launch {
             loading = true
             error = null
             try {
                 if (verificationId == null) {
-                    val normalized = PhilippinePhoneNumber.normalize(phone)
-                        ?: error("Enter a valid Philippine mobile number.")
+                    val normalized = checkNotNull(normalizedPhone)
                     when (
                         val result = authActions.requestPhoneCode(
                             activity ?: error("Phone verification is unavailable in this screen."),
@@ -518,7 +523,7 @@ fun PhoneAuthenticationScreen(
                     onComplete()
                 }
             } catch (exception: Throwable) {
-                error = userMessage(exception)
+                error = identityUserMessage(context, exception)
             } finally {
                 loading = false
             }
@@ -648,7 +653,7 @@ fun PhoneAuthenticationScreen(
                                             if (result is PhoneVerificationStart.AutomaticallyVerified) onComplete()
                                             resendAt = System.currentTimeMillis() + 30_000L
                                         } catch (exception: Throwable) {
-                                            error = userMessage(exception)
+                                            error = identityUserMessage(context, exception)
                                         } finally {
                                             loading = false
                                         }
@@ -686,6 +691,7 @@ fun ProfileCompletionScreen(
     onComplete: () -> Unit,
     isPartner: Boolean = false,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val extended = TreepExtendedTheme.colors
     var name by remember(initialName) { mutableStateOf(initialName) }
@@ -775,7 +781,7 @@ fun ProfileCompletionScreen(
                                 viewModel.completeProfile(name.trim(), language)
                                 onComplete()
                             } catch (exception: Throwable) {
-                                error = userMessage(exception)
+                                error = identityUserMessage(context, exception)
                             } finally {
                                 loading = false
                             }
@@ -833,6 +839,7 @@ fun PolicyConsentScreen(
     isPartner: Boolean = false,
     onComplete: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val extended = TreepExtendedTheme.colors
     var termsAccepted by remember { mutableStateOf(false) }
@@ -874,7 +881,7 @@ fun PolicyConsentScreen(
                                         viewModel.acceptPolicies(policies.termsVersion, policies.privacyVersion)
                                         onComplete()
                                     } catch (exception: Throwable) {
-                                        error = userMessage(exception)
+                                        error = identityUserMessage(context, exception)
                                     } finally {
                                         loading = false
                                     }
@@ -1059,7 +1066,7 @@ fun AccountSettingsScreen(
                         reauthenticateByPhone = false
                     } catch (exception: Throwable) {
                         if (exception is CancellationException) throw exception
-                        error = userMessage(exception)
+                        error = identityUserMessage(context, exception)
                     } finally {
                         busy = false
                     }
@@ -1210,7 +1217,7 @@ fun AccountSettingsScreen(
                     checked = bookingUpdates,
                 ) {
                     bookingUpdates = it
-                    savePreferences(scope, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
+                    savePreferences(scope, context, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
                 }
                 TreepDivider()
                 PreferenceRow(
@@ -1219,7 +1226,7 @@ fun AccountSettingsScreen(
                     checked = partnerUpdates,
                 ) {
                     partnerUpdates = it
-                    savePreferences(scope, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
+                    savePreferences(scope, context, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
                 }
                 TreepDivider()
                 PreferenceRow(
@@ -1228,7 +1235,7 @@ fun AccountSettingsScreen(
                     checked = productNews,
                 ) {
                     productNews = it
-                    savePreferences(scope, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
+                    savePreferences(scope, context, viewModel, bookingUpdates, partnerUpdates, productNews, onError = { error = it })
                 }
             }
 
@@ -1286,7 +1293,7 @@ fun AccountSettingsScreen(
                                         reauthenticationRequired = false
                                     } catch (exception: Throwable) {
                                         if (exception is CancellationException) throw exception
-                                        error = userMessage(exception)
+                                        error = identityUserMessage(context, exception)
                                     } finally {
                                         busy = false
                                     }
@@ -1378,7 +1385,7 @@ fun AccountSettingsScreen(
                             reauthenticationRequired = true
                             showDeletion = false
                         }
-                        error = userMessage(exception)
+                        error = identityUserMessage(context, exception)
                     } finally {
                         busy = false
                     }
@@ -1458,6 +1465,7 @@ private fun PreferenceRow(
 
 private fun savePreferences(
     scope: kotlinx.coroutines.CoroutineScope,
+    context: Context,
     viewModel: IdentityViewModel,
     bookingUpdates: Boolean,
     partnerUpdates: Boolean,
@@ -1468,7 +1476,7 @@ private fun savePreferences(
         try {
             viewModel.updateNotifications(NotificationPreferences(bookingUpdates, partnerUpdates, productNews))
         } catch (exception: Throwable) {
-            onError(userMessage(exception))
+            onError(identityUserMessage(context, exception))
         }
     }
 }
@@ -1730,12 +1738,34 @@ fun AccountDeletionSuccess(message: String = stringResource(R.string.identity_de
     )
 }
 
-private fun userMessage(error: Throwable): String {
-    if (error is CancellationException) throw error
-    return when (error) {
-        is IdentityOperationException -> error.identityError.message
-        else -> error.message?.takeIf { it.length < 180 } ?: "Please check your connection and try again."
-    }
+@Composable
+fun identityErrorMessage(error: IdentityError?): String {
+    return stringResource(identityErrorStringRes(error?.code ?: IdentityErrorCode.UNKNOWN))
+}
+
+fun identityUserMessage(
+    context: Context,
+    failure: Throwable,
+    fallbackResource: Int = R.string.identity_error_unknown,
+): String {
+    if (failure is CancellationException) throw failure
+    val code = (failure as? IdentityOperationException)?.identityError?.code
+    return context.getString(code?.let(::identityErrorStringRes) ?: fallbackResource)
+}
+
+internal fun identityErrorStringRes(code: IdentityErrorCode): Int = when (code) {
+    IdentityErrorCode.USER_CANCELLED -> R.string.identity_error_user_cancelled
+    IdentityErrorCode.MISSING_CREDENTIAL -> R.string.identity_error_missing_credential
+    IdentityErrorCode.INVALID_PHONE -> R.string.identity_error_invalid_phone
+    IdentityErrorCode.INVALID_OTP -> R.string.identity_error_invalid_otp
+    IdentityErrorCode.VERIFICATION_EXPIRED -> R.string.identity_error_verification_expired
+    IdentityErrorCode.ACCOUNT_LINKING_CONFLICT -> R.string.identity_error_account_linking_conflict
+    IdentityErrorCode.RATE_LIMITED -> R.string.identity_error_rate_limited
+    IdentityErrorCode.NETWORK -> R.string.identity_error_network
+    IdentityErrorCode.PERMISSION_DENIED -> R.string.identity_error_permission_denied
+    IdentityErrorCode.RECENT_LOGIN_REQUIRED -> R.string.identity_error_recent_login
+    IdentityErrorCode.CONFIGURATION -> R.string.identity_error_configuration
+    IdentityErrorCode.UNKNOWN -> R.string.identity_error_unknown
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
