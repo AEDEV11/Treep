@@ -2,6 +2,8 @@
 
 This plan follows the approved owner phase sequence. Phase 0 planning and the Phase 1 foundation are recorded in the baseline. The owner approved Phase 2.1 live-development integration for the existing `treep-c0e36` project on 2 December 2026. Live development configuration, deployment readback, synthetic policy/checklist setup, and local regression checks are complete. The previously authorized Super Admin grant and live Admin sign-in/protected reads are complete. The redesign candidate from commit `aeb84df` was rolled back after a compiled-bundle crash. The corrected artifact from `9749d90` was explicitly approved, deployed only to Admin Hosting and passed live interactive checks on both domains; rollback version `f43ef12088863eaa` remains available. Phase 2.1 remains open for Passenger/Partner workflows and security-hardening decisions. **Do not start Phase 3 until the owner explicitly approves it.** Staging/production deployment and security-hardening changes remain separate authorization gates.
 
+**Owner decision — 4 December 2026:** TalkBack-specific implementation, testing, and acceptance requirements are **REMOVED BY OWNER DECISION** from Phase 2.1 and the entire roadmap. They are not passed, deferred, or assigned to a future phase. Existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain in scope.
+
 | Phase | Deliverable and exit condition | Status |
 |---|---|---|
 | 0 — Discovery and architecture | Requirements and unresolved business, legal, provider, region and cost questions documented. | Complete |
@@ -13,7 +15,7 @@ This plan follows the approved owner phase sequence. Phase 0 planning and the Ph
 | 5 — Booking and payments | Transactional holds, hosted checkout, webhooks, reconciliation, expiry and refunds. | Not started; merchant approval required |
 | 6 — Trip operations | Manifest, boarding, validated pickup/transit/drop-off/completion, FCM and offline read-only manifest. | Not started |
 | 7 — Admin and Public web | Full operational/admin reporting, support, policy pages and public trip pages beyond Phase 2 verification. | Not started |
-| 8 — Quality assurance | End-to-end concurrency, payments, accessibility, privacy, Maps and cost review. | Not started |
+| 8 — Quality assurance | End-to-end concurrency, payments, existing accessibility requirements, privacy, Maps and cost review. | Not started |
 | 9 — Production readiness | Legal/operator/payment approvals, production environments, monitoring, budgets, beta and launch authorization. | Not started |
 
 ## Required working practice

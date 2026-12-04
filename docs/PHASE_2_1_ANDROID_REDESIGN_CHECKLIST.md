@@ -2,7 +2,7 @@
 
 Updated: 2026-12-04
 
-Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, and **Awaiting legal decision**. The current detailed status is in the [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md).
+Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, **Awaiting legal decision**, and **REMOVED BY OWNER DECISION**. TalkBack-specific implementation, testing, and acceptance were removed by owner decision on 2026-12-04; they are not deferred or scheduled for any phase. Existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain in scope. The current detailed status is in the [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md).
 
 ## Resume checkpoint and protections
 
@@ -14,14 +14,15 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 
 ## Live fictional phone-auth continuation — 4 December 2026
 
-- [x] Confirmed the Samsung SM-A366B is connected; Passenger and Partner Development packages are installed. No app sign-in screen or phone-verification request was opened.
-- [x] Read the Firebase Console access error. The currently signed-in account cannot list `treep-c0e36`; the Firebase CLI session was revoked after a JSON login diagnostic exposed credential material. No test-number values or OTP codes were read.
+- [x] Confirmed the Samsung SM-A366B is connected; Passenger and Partner Development packages are installed. The owner initiated the approved Passenger phone-auth flow; its reported generic-error/waiting result remains unresolved.
+- [x] Restored authorized read-only access to `treep-c0e36`; verified both exact fictional phone-entry memberships in memory without reading or recording codes.
 - [x] Forced local validation passed Firebase environment isolation tests **4/4** and Philippine phone normalizer tests **2/2**.
-- [ ] Reauthenticate to Firebase Console with an account that can read `treep-c0e36`; verify both owner-designated fictional phone entries appear, without sharing their configured codes.
-- [ ] Obtain separate explicit owner approvals for Passenger and Partner live authentication after the entries are verified. Do not reuse the historical deletion-request account.
-- [ ] Have the owner enter each configured OTP privately on the device. Validate Passenger UID/profile/consent/session restore/logout/reauthentication; validate Partner's distinct UID/profile/consent/onboarding access only.
-- [ ] Verify Firebase no-SMS behavior from the configured test entries, and validate live App Check without disabling or bypassing it. Do not create a Partner verification record.
-- [x] Recorded no live auth request, Auth/profile write, verification record, OTP capture, or SMS transmission during this continuation.
+- [x] Separate explicit owner approvals were obtained for Passenger and Partner phone-auth tests. The historical deletion-request account is excluded.
+- [ ] Complete Passenger authentication/profile/current-consent, canonical UID, session restoration, logout, and reauthentication. The diagnostic shows an HTTP 403 permission denial, and the Firebase Android API-key application restriction excludes the Passenger dev package. No completion is claimed.
+- [ ] Complete Partner authentication with a distinct UID, synthetic profile/current consent, and onboarding access only. Do not create a verification record.
+- [x] Confirmed both exact configured entries use Firebase's no-SMS test path; codes remain private. No real SMS was reported as sent.
+- [ ] Validate live App Check on the approved development client without disabling or bypassing it.
+- [x] Owner decision: TalkBack-specific implementation, testing, and acceptance are **REMOVED BY OWNER DECISION** for all phases. No TalkBack testing is scheduled; preserve standard Android semantics, localization, and large-text support.
 
 ## Stage B — Credential helper
 
@@ -55,8 +56,7 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 - [x] Passenger production-config connected suite now has 5 passed, 0 failed, and 1 screenshot-only skip on Samsung SM-A366B (Android 17), including large-text and phone-form IME cases. This does not validate live authentication.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/passenger/`; inspected home light/dark. Test fixtures use synthetic sample data.
 - [x] On device, verify selected auth/navigation labels at 1.5× font scale in English and Filipino, plus Passenger phone-form IME reachability.
-- [ ] Verify screen-reader speech, focus order, and announcements with TalkBack; it was disabled during this run.
-- [x] Passenger shell checkpoint: `9db1e04`. Full Passenger acceptance remains partial until screen-state, language, accessibility and live-flow gates are complete.
+- [x] Passenger shell checkpoint: `9db1e04`. Full Passenger acceptance remains partial until screen-state, language, and live-flow gates are complete. Existing standard accessibility semantics remain in scope; TalkBack-specific acceptance was removed by owner decision.
 
 ## Stage F — Partner redesign
 
@@ -67,8 +67,7 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 - [x] Partner production-config connected suite has 9 passed, 0 failed, and 1 screenshot-only skip on Samsung SM-A366B (Android 17), covering supported role/parser, onboarding, required-field, checklist, phone-validation, workspace and synthetic screenshot cases. This does not validate live onboarding.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
 - [x] On device, verify selected English/Filipino auth and onboarding labels at 1.5× font scale, focused-field scrolling, and Partner Continue visibility with IME.
-- [ ] Verify screen-reader speech and the live blank-phone/verified-phone gate; live phone verification has no compatible configured fictional Philippine number.
-- [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`; localized-error/onboarding-validation batch: `d6b504a`; unsupported Partner type guard: `2f01aea`; strict Philippine phone validation: `b30b5e3`. Full Partner acceptance remains partial pending remaining screen-state and live-flow review.
+- [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`; localized-error/onboarding-validation batch: `d6b504a`; unsupported Partner type guard: `2f01aea`; strict Philippine phone validation: `b30b5e3`. Full Partner acceptance remains partial pending remaining screen-state and live-flow review. TalkBack-specific acceptance was removed by owner decision.
 
 ## Stage G — Live Android Firebase configuration and device validation
 
@@ -102,7 +101,7 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 - [x] `git diff --check` and official logo hash verified for this checkpoint.
 - [x] Captured 30 actual synthetic-fixture Android UI screenshots (15 Passenger, 15 Partner) at 1080×2340 in `docs/screenshots/phase-2.1-device/`. Inherited `docs/screenshots/android-redesign/` remains untouched; screenshots do not represent live account data.
 - [x] Verify sampled Filipino/English large-text labels, Passenger/Partner IME reachability and focused-field scroll, plus visual status/navigation-bar clearance on device.
-- [ ] Verify TalkBack speech, focus order and announcements; TalkBack remained disabled in this run.
+- [x] Owner decision recorded: TalkBack-specific testing is **REMOVED BY OWNER DECISION**, not passed or deferred and not scheduled for a future phase.
 - [x] Update project handover, checklist, progress, changelog and dependency audit with executed results. Phase 2.1 remains open; Phase 3 has not started.
 
 ## Toolchain note
@@ -111,8 +110,8 @@ Use `/usr/lib/jvm/java-25-openjdk` as process-local `JAVA_HOME`; Gradle 9.9.3 an
 
 ## Latest acceptance update — 2026-12-04
 
-The [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) is the current status source. Identity connected tests passed 10/10, Passenger 5/5 plus one screenshot-only skip, Partner 9/9 plus one screenshot-only skip; focused large-text and IME cases passed on the Samsung SM-A366B running Android 17. Eight clean synthetic app captures are saved under `docs/screenshots/phase-2.1-device/large-text/{en-GB,fil-PH}/`. TalkBack speech remains unverified. The test app locale and font scale, system locale, and accessibility settings were restored to their original values; `wm size` remains 1080×2340 and density 450. Live phone/Partner flows, App Check provider/token reconciliation, GCP IAM/Storage/billing readbacks, and legal/retention decisions remain open. Phase 2.1 is not accepted and Phase 3 has not started.
+The [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) is the current status source. Identity connected tests passed 10/10, Passenger 5/5 plus one screenshot-only skip, Partner 9/9 plus one screenshot-only skip; focused large-text and IME cases passed on the Samsung SM-A366B running Android 17. Eight clean synthetic app captures are saved under `docs/screenshots/phase-2.1-device/large-text/{en-GB,fil-PH}/`. The owner removed TalkBack-specific acceptance from all phases; it is not deferred or pending. The test app locale and font scale, system locale, and accessibility settings were restored to their original values; `wm size` remains 1080×2340 and density 450. Live phone/Partner flows, App Check provider/token reconciliation, and legal/retention decisions remain open. Phase 2.1 is not accepted and Phase 3 has not started.
 
 ## Owner-gate continuation — 2026-12-04
 
-The current continuation found no attached ADB device (`adb devices -l` was empty), so the requested TalkBack speech, focus, navigation, form-validation, dialog, OTP, Partner onboarding and verification-status checks could not run. No device setting was changed in this continuation. App Check's aggregate and direct provider reads still disagree; active Firebase CLI 15.34.1 uses distinct `batchGet` and per-app `GET` paths, without proving which provider response is stale. No token exchange was retried during the one-day throttle. The owner register contains the least-read access matrix, corrected gcloud instructions, actionable phone setup, Partner approval request, and deletion/retention decisions. Phase 2.1 remains open.
+At that historical checkpoint `adb devices -l` was empty and no device setting changed. The owner later removed TalkBack-specific implementation/testing/acceptance from all phases. App Check's aggregate and direct provider reads still disagree; active Firebase CLI 15.34.1 uses distinct `batchGet` and per-app `GET` paths, without proving which provider response is stale. No token exchange was retried during the one-day throttle. The owner register contains the least-read access matrix, corrected gcloud instructions, phone setup, Partner approval request, and deletion/retention decisions. Phase 2.1 remains open.

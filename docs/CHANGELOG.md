@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-04 — Owner removes TalkBack-specific roadmap requirements
+
+- Removed TalkBack-specific implementation, testing, and acceptance from Phase 2.1 and every future phase. Status is **REMOVED BY OWNER DECISION**, not passed or deferred.
+- Preserved existing standard Android UI behavior, accessibility semantics, localization, and large-text support. Updated the implementation plan, acceptance matrix, owner decision register, Android checklist, progress log, and handover.
+- Updated the live-auth record: exact fictional entries are configured, Passenger and Partner tests have separate approvals, and the Passenger phone-auth 403 correlates with the Android API key being restricted to the Partner development package. No code or cloud setting changed; a separate owner approval is required before changing key restrictions.
+
 ## 2026-12-04 — Phase 2.1 large-text, locale and IME acceptance
 
 - Shared Compose app bars, bottom navigation and primary/outlined/Google buttons now allow long English and Filipino labels to wrap at large font sizes while keeping button text centered.
 - Added connected UI cases for 1.5× text scaling, 48 dp touch targets, Passenger phone-form keyboard reachability, and Partner focused-field scrolling/Continue reachability. Passenger, Partner and identity connected suites passed 5/5, 9/9 and 10/10 respectively, with one screenshot-only skip in each Passenger/Partner suite.
-- Captured eight clean synthetic app screenshots at 1.5× font scale in English and Filipino under `docs/screenshots/phase-2.1-device/large-text/`. TalkBack spoken navigation remains unverified. Updated the acceptance matrix, device checklist, owner decision register, handover, and security/current-status records.
+- Captured eight clean synthetic app screenshots at 1.5× font scale in English and Filipino under `docs/screenshots/phase-2.1-device/large-text/`. The later owner decision removes TalkBack-specific acceptance from the roadmap. Updated the acceptance matrix, device checklist, owner decision register, handover, and security/current-status records.
 - No Firebase/GCP configuration or live record changed; no SMS, deletion processing, publication, push, or Phase 3 work occurred.
 
 ## 2026-12-03 — Phase 2.1 connected validation and acceptance matrix
