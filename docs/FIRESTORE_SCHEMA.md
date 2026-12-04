@@ -26,6 +26,8 @@ The Phase 3 driver directory derives profile and eligibility from canonical user
 
 Phase 3 assignment documents live under `operators/{operatorId}/driverAssignments`. The associated membership and vehicle carry an `activeAssignmentId` while the assignment is active. Callable transactions own both links and the assignment lifecycle. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
 
+Phase 3 route templates live under `operators/{operatorId}/routes`. They reference canonical `serviceLocalities` records and contain ordered stops and integer-centavo fares for explicitly supported pairs. Both are denied to direct clients. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

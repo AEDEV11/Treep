@@ -14,9 +14,9 @@ val compileFirebaseFunctions = tasks.register<Exec>("compileFirebaseFunctions") 
     commandLine("npm", "run", "test:functions:unit")
 }
 
-tasks.register<Exec>("testFirebaseOperations") {
+val firebaseVehicleTests = tasks.register<Exec>("testFirebaseOperations") {
     group = "verification"
-    description = "Runs the local demo-treep Firebase operations integration suite."
+    description = "Runs the local demo-treep vehicle, driver and assignment integration suite."
     dependsOn(compileFirebaseFunctions)
     workingDir(rootDir)
     environment.remove("FIREBASE_TOKEN")
@@ -26,6 +26,30 @@ tasks.register<Exec>("testFirebaseOperations") {
         "./node_modules/.bin/firebase", "emulators:exec",
         "--project", "demo-treep", "--only", "auth,firestore,functions",
         "node --test tests/firebase/phase3.vehicles.test.mjs",
+    )
+}
+
+tasks.register<Exec>("testFirebaseRoutes") {
+    group = "verification"
+    description = "Runs the local demo-treep route integration suite."
+    dependsOn(compileFirebaseFunctions)
+    mustRunAfter(firebaseVehicleTests)
+    workingDir(rootDir)
+    environment.remove("FIREBASE_TOKEN")
+    environment.remove("GOOGLE_APPLICATION_CREDENTIALS")
+    environment("FUNCTIONS_DISCOVERY_TIMEOUT", "60")
+    val report = layout.buildDirectory.file("reports/firebase/routes.xml")
+    doFirst {
+        val reportFile = report.get().asFile
+        reportFile.parentFile.mkdirs()
+        reportFile.delete()
+    }
+    commandLine(
+        "./node_modules/.bin/firebase", "emulators:exec",
+        "--project", "demo-treep", "--only", "auth,firestore,functions",
+        "node --test --test-timeout=200000 --test-reporter=spec --test-reporter-destination=stdout " +
+            "--test-reporter=junit --test-reporter-destination=build/reports/firebase/routes.xml " +
+            "tests/firebase/phase3.routes.test.mjs",
     )
 }
 

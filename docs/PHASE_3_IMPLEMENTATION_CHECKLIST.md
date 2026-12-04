@@ -6,7 +6,7 @@ Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulat
 - [x] Vehicle registration and management implemented and validated in the emulator. English and Filipino resources compile.
 - [x] Driver directory, operational status and fleet membership safeguards implemented. Driver operations passed emulator validation.
 - [x] Driver–vehicle assignment lifecycle implemented. Concurrency, idempotency, history and role isolation passed emulator validation.
-- [ ] Route templates and centavo fare configuration
+- [x] Route templates and centavo fares implemented and validated with synthetic canonical localities. Pilot locality catalog remains an owner input.
 - [ ] Trip creation, scheduling and publishing
 - [ ] Transactional seat capacity management
 - [ ] Manual passenger bookings without platform booking fees

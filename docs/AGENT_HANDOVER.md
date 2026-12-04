@@ -8,6 +8,12 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 route and fare checkpoint
+
+The Partner workspace exposes route templates and explicit pickup/drop-off centavo fares for ordered canonical localities. The operative geography is the server-owned `serviceLocalities` catalog. The repository documents the locality and fare requirements but contains no approved pilot locality catalog. The local test suite creates synthetic catalog entries. Functions TypeScript, both domain tests, the Partner dev APK and the Partner Android instrumentation APK compiled. The focused `testFirebaseRoutes` Gradle task passed with one passing suite assertion group. A combined parallel run timed out, so route tests use their own emulator task. The task writes a JUnit report to `build/reports/firebase/routes.xml`.
+
+Next is trip scheduling. Use the existing approved trip transitions, an active route and assignment, PHP centavo fare snapshots, Asia/Manila input and UTC intervals, and shared driver UID and plate calendars. The documented turnaround buffer is configuration, and pilot values are not recorded. Preserve local implementation and avoid publishing against real pilot data before those inputs are approved.
+
 ## Phase 3 driver–vehicle assignment checkpoint
 
 Partner owners can create and end assignments from the workspace. Assigned drivers can read their own assignment history. The assignment transaction disallows a second active link for either participant inside the same operator. The paired records must be unlinked before vehicle or driver deactivation or membership revocation. Existing historical assignments stay available.

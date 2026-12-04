@@ -148,7 +148,7 @@ class PartnerRedesignUiTest {
     }
 
     @Test
-    fun partnerApprovedOwnerSeesInvitationActionAndPlannedOperationsNotice() {
+    fun partnerApprovedOwnerSeesInvitationActionAndRoutes() {
         val sampleOwner = UserProfile.previewSample(
             displayName = "Gabriela Silang",
             email = "gabriela@fleet.test",
@@ -163,13 +163,14 @@ class PartnerRedesignUiTest {
                     membershipRole = "OPERATOR_OWNER",
                     onSettings = {},
                     onInvite = {},
+                    onRoutes = {},
                 )
             }
         }
 
         composeRule.onNodeWithText("Your partner verification is approved.").assertIsDisplayed()
         composeRule.onNodeWithText("Invite an assigned driver").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Partner operations will be added in a later approved phase.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Routes and fares").performScrollTo().assertIsDisplayed()
     }
 
     @Test

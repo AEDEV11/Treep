@@ -25,6 +25,14 @@ Within an operator, a driver and a vehicle can each be linked to one current ass
 
 An approved owner lists its own operator's records and may create or end an assignment. An independent owner is restricted to their own driver membership. An active assigned driver lists only their own assignments under an active, approved operator and has no mutation authority.
 
+## Route templates and fares
+
+`serviceLocalities/{localityId}` is the server-owned canonical service-locality catalog. Its `name` and `status` fields name the locality and control whether it can be selected for an active route. The emulator suite creates synthetic entries. Pilot catalog data is an owner input.
+
+`operators/{operatorId}/routes/{routeId}` contains a route name, ordered stops, origin and destination snapshots, explicit supported fare pairs, status, revision and server timestamps. The first and last stops are the origin and destination. A stop contains a locality ID, canonical name snapshot and operator-entered label. The request bound is 30 stops. Each fare has zero-based `from` and `to` indexes in travel order and integer PHP `centavos`. A missing pair is unsupported. The server neither infers fares nor derives service area from a stop label. Published trips must snapshot the selected route and fares.
+
+Approved owners manage routes through callables. A write reads current locality records, rejects duplicate or reversed pairs, and saves the new revision and audit event atomically. Inactive templates remain readable for reference. Only active catalog entries may back an active template.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

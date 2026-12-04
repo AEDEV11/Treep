@@ -1,0 +1,23 @@
+<resources>
+    <string name="routes_title">Routes and fares</string>
+    <string name="route_add">Create route</string>
+    <string name="route_edit">Edit route</string>
+    <string name="routes_empty">No routes yet.</string>
+    <string name="route_error">Could not complete the route request. Check the stops and fares, then try again.</string>
+    <string name="route_saved">Route saved.</string>
+    <string name="route_name">Route name</string>
+    <string name="route_order">Add stops in travel order, from origin to destination.</string>
+    <string name="route_stop_label">Stop name</string>
+    <string name="route_remove_stop">Remove stop</string>
+    <string name="route_add_stop">Add stop</string>
+    <string name="route_no_localities">No approved service localities are available.</string>
+    <string name="route_fares">Fare matrix</string>
+    <string name="route_pickup">Pickup stop</string>
+    <string name="route_dropoff">Drop-off stop</string>
+    <string name="route_centavos">Fare in centavos</string>
+    <string name="route_apply_fare">Apply fare</string>
+    <string name="route_remove_fare">Remove fare</string>
+    <string name="route_save">Save route</string>
+    <string name="route_pair">%1$s to %2$s</string>
+    <string name="route_fare_summary">%1$d centavos</string>
+</resources>

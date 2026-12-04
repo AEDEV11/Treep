@@ -49,4 +49,8 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 | `createOperatorDriverAssignment` | Approved owner | `operatorId`, UUID v4 `requestId`, `driverUid`, canonical `plate`. Returns assignment ID, revision and status. |
 | `endOperatorDriverAssignment` | Approved owner | `operatorId`, `assignmentId`, `expectedRevision`. Ends the link and retains history. |
 
+| `listRouteLocalities` | Approved owner | `operatorId`, optional `after`. Returns active canonical locality IDs and names. |
+| `listOperatorRoutes` | Approved owner | `operatorId`, optional `after`. Returns a page of route templates and fare pairs. |
+| `saveOperatorRoute` | Approved owner | `operatorId`, `routeId`, `name`, `stops`, `fares`, `status`, `expectedRevision`. Returns the ID and committed revision. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

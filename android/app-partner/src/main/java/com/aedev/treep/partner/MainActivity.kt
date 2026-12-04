@@ -103,6 +103,7 @@ private object PartnerRoutes {
     const val VEHICLES = "partner-vehicles"
     const val DRIVERS = "partner-drivers"
     const val ASSIGNMENTS = "partner-assignments"
+    const val ROUTES = "partner-routes"
 }
 
 private object PartnerTabs {
@@ -223,6 +224,22 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable(PartnerRoutes.ROUTES) {
+            val id = vehicleOperatorId
+            if (id != null && !session.user?.phoneNumber.isNullOrBlank() &&
+                session.status in setOf(
+                    IdentityStatus.VERIFICATION_REQUIRED,
+                    IdentityStatus.VERIFICATION_PENDING,
+                    IdentityStatus.VERIFICATION_APPROVED,
+                    IdentityStatus.VERIFICATION_REJECTED,
+                )
+            ) {
+                RouteManagementScreen(id, viewModel) { navController.popBackStack() }
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable(PartnerRoutes.ASSIGNMENTS) {
             val id = vehicleOperatorId ?: membershipOperatorId
             if (id != null && !session.user?.phoneNumber.isNullOrBlank() &&
@@ -346,7 +363,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
+                            onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
+                                    onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
                                     onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
@@ -401,7 +419,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
+                            onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
+                                    onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
                                     onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
@@ -648,6 +667,7 @@ internal fun PartnerWorkspaceShell(
     membershipRole: String?,
     onSettings: () -> Unit,
     onInvite: (() -> Unit)?,
+    onRoutes: (() -> Unit)? = null,
     onAssignments: (() -> Unit)? = null,
     onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
@@ -688,6 +708,7 @@ internal fun PartnerWorkspaceShell(
                 membershipRole = membershipRole,
                 onInvite = onInvite,
                 onSettings = onSettings,
+                onRoutes = onRoutes,
                 onAssignments = onAssignments,
                 onDrivers = onDrivers,
                 onVehicles = onVehicles,
@@ -708,6 +729,7 @@ private fun PartnerDashboardTab(
     membershipRole: String?,
     onInvite: (() -> Unit)?,
     onSettings: () -> Unit,
+    onRoutes: (() -> Unit)? = null,
     onAssignments: (() -> Unit)? = null,
     onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
@@ -778,6 +800,15 @@ private fun PartnerDashboardTab(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (onRoutes != null) {
+                Spacer(Modifier.height(12.dp))
+                TreepButton(
+                    text = stringResource(R.string.routes_title),
+                    onClick = onRoutes,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             if (onAssignments != null) {
                 Spacer(Modifier.height(12.dp))
                 TreepButton(
@@ -808,27 +839,6 @@ private fun PartnerDashboardTab(
             }
         }
 
-        // Planned Operational Modules (truthful pre-Phase-3 roadmap card, zero fake counts)
-        TreepCard {
-            Text(
-                text = stringResource(IdentityR.string.partner_planned_modules_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = extended.ink,
-            )
-            Spacer(Modifier.height(8.dp))
-            TreepListItem(
-                title = stringResource(IdentityR.string.partner_planned_routes_title),
-                subtitle = stringResource(IdentityR.string.partner_planned_routes_body),
-                leadingIcon = TreepIcons.Navigation,
-                iconTone = TreepStatusTone.Gold,
-                trailing = {
-                    TreepStatusBadge(
-                        label = stringResource(IdentityR.string.identity_status_planned),
-                        tone = TreepStatusTone.Gold,
-                    )
-                },
-            )
-        }
     }
 }
 

@@ -1,0 +1,23 @@
+<resources>
+    <string name="routes_title">Mga ruta at pamasahe</string>
+    <string name="route_add">Gumawa ng ruta</string>
+    <string name="route_edit">I-edit ang ruta</string>
+    <string name="routes_empty">Wala pang ruta.</string>
+    <string name="route_error">Hindi makumpleto ang kahilingan. Suriin ang mga hintuan at pamasahe at subukan muli.</string>
+    <string name="route_saved">Na-save ang ruta.</string>
+    <string name="route_name">Pangalan ng ruta</string>
+    <string name="route_order">Idagdag ang mga hintuan ayon sa pagkakasunod ng biyahe, mula sa pinagmulan hanggang sa destinasyon.</string>
+    <string name="route_stop_label">Pangalan ng hintuan</string>
+    <string name="route_remove_stop">Alisin ang hintuan</string>
+    <string name="route_add_stop">Magdagdag ng hintuan</string>
+    <string name="route_no_localities">Walang aprubadong lokalidad para sa serbisyo.</string>
+    <string name="route_fares">Talaan ng pamasahe</string>
+    <string name="route_pickup">Hintuan ng pagsundo</string>
+    <string name="route_dropoff">Hintuan ng pagbaba</string>
+    <string name="route_centavos">Pamasahe sa sentimo</string>
+    <string name="route_apply_fare">Itakda ang pamasahe</string>
+    <string name="route_remove_fare">Alisin ang pamasahe</string>
+    <string name="route_save">I-save ang ruta</string>
+    <string name="route_pair">%1$s hanggang %2$s</string>
+    <string name="route_fare_summary">%1$d sentimo</string>
+</resources>

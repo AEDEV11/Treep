@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Route templates and fares
+
+- Added the Partner route editor for ordered canonical localities, route status, and pickup/drop-off fare pairs in integer centavos.
+- Added bounded locality and route lists, transactional revision checks, and synthetic emulator coverage for locality eligibility, fare validation and concurrent edits.
+
 ## Phase 3 — Driver and vehicle assignments
 
 - Added scoped Partner assignment lists, creation and end workflows, with English and Filipino strings.

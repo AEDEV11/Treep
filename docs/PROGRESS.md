@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 route templates and fares
+
+The Partner workspace can create and edit its own ordered service stops, supported fare pairs and active state. The focused `testFirebaseRoutes` emulator suite passed with synthetic locality catalog rows. The Partner dev APK and instrumentation APK compiled. Pilot catalog data remains an owner input.
+
 ## Phase 3 driver–vehicle assignments
 
 The new assignment callables serialize changes through the existing driver membership and vehicle documents. Historical assignments and audit entries are retained. The Partner screen uses the same authenticated operator workspace and supports owner mutations and assigned-driver reads. Android Studio passed the Partner dev debug build and `testFirebaseOperations`, covering Functions compilation, both domain tests and local emulator vehicle, driver and assignment flows. The detailed contract and validation commands are in [the handover](AGENT_HANDOVER.md).
