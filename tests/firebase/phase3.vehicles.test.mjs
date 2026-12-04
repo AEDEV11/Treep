@@ -40,6 +40,9 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
   await member.update({ role: "OPERATOR_OWNER" });
   await assert.rejects(call("listOperatorVehicles", { operatorId: "outsider" }), code("permission-denied"));
+  await operator.update({ verificationStatus: "SUBMITTED" });
+  await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
+  await operator.update({ verificationStatus: "APPROVED" });
   assert.deepEqual(await call("listOperatorVehicles"), { vehicles: [], next: null });
 
   const vehicle = { plate: "tst-123", label: "Synthetic test vehicle", seatCapacity: 4, status: "ACTIVE", expectedRevision: 0 };
@@ -50,7 +53,8 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   const registered = await save();
   assert.deepEqual(registered, { id: "TST123", revision: 1 });
   assert.deepEqual(await save(), registered);
-  await assert.rejects(save({ label: "Duplicate plate" }), code("already-exists"));
+  await assert.rejects(save({ plate: "TST 123", label: "Duplicate plate" }), code("already-exists"));
+  await assert.rejects(save({ plate: "TST999", expectedRevision: 1 }), code("aborted"));
   await assert.rejects(getDoc(direct), { code: "permission-denied" });
 
   const edits = await Promise.allSettled([
@@ -61,7 +65,14 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   assert.equal(edits.find(({ status }) => status === "rejected").reason.code, "functions/aborted");
   const { vehicles } = await call("listOperatorVehicles");
   assert.equal(vehicles[0].revision, 2);
+  assert.deepEqual(await save({ expectedRevision: 2, status: "INACTIVE" }), { id: "TST123", revision: 3 });
+  assert.equal((await call("listOperatorVehicles")).vehicles[0].status, "INACTIVE");
+  const account = db.doc(`users/${user.uid}`);
+  await account.update({ accountStatus: "SUSPENDED" });
+  await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
+  await assert.rejects(save({ expectedRevision: 3 }), code("permission-denied"));
+  await account.update({ accountStatus: "ACTIVE" });
   await member.update({ status: "REVOKED" });
   await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
-  await assert.rejects(save({ expectedRevision: 2 }), code("permission-denied"));
+  await assert.rejects(save({ expectedRevision: 3 }), code("permission-denied"));
 });

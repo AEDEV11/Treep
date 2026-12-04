@@ -15,6 +15,10 @@ Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulat
 - [ ] Super Admin operational oversight
 - [ ] Security, concurrency and regression testing
 
+## Vehicle validation checkpoint
+
+Vehicle save confirmation is localized in English and Filipino. The integration suite now covers canonical duplicate plates, identifier changes, explicit deactivation and unverified or suspended owners. Partner dev debug assembly, Identity and Firebase JVM test tasks, Functions compilation and both domain tests passed. The emulator suite stopped before executing tests. Firebase CLI 15.37.0 requires Firestore v1.22.0. The IDE sees that JAR in the owner cache, but the shell cannot access the file or resolve Google Storage. The next action is to run the vehicle suite from the owner terminal, then verify the driver directory and membership changes.
+
 ## First batch — vehicles
 
 - Callable vehicle registration, edits, status changes and paginated lists use existing approved operator ownership and auditable, revision-checked Firestore transactions. The Partner app exposes the localized flow through its workspace.

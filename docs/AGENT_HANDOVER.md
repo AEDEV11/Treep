@@ -8,6 +8,10 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 vehicle validation checkpoint
+
+Vehicle save confirmation is localized in English and Filipino. The integration suite now covers canonical duplicate plates, identifier changes, explicit deactivation and unverified or suspended owners. Partner dev debug assembly, Identity and Firebase JVM test tasks, Functions compilation and both domain tests passed. The emulator suite stopped before executing tests. Firebase CLI 15.37.0 requires Firestore v1.22.0. The IDE sees that JAR in the owner cache, but the shell cannot access the file or resolve Google Storage. The next action is to run the vehicle suite from the owner terminal, then verify the driver directory and membership changes.
+
 ## Phase 3 first batch — vehicles
 
 The initial data contract and vehicle backend and Android UI are implemented. Both dev APK builds, Functions compilation and existing domain tests passed. Vehicle-specific emulator evidence is pending because this shell cannot download the Firestore emulator JAR. Resume against `demo-treep` with [the vehicle test](../tests/firebase/phase3.vehicles.test.mjs), then continue with driver and fleet workflows. Existing owner changes outside this batch remain in the working tree.

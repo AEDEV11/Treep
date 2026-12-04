@@ -15,4 +15,5 @@
     <string name="vehicle_cancel">Kanselahin</string>
     <string name="vehicle_back">Bumalik</string>
     <string name="vehicle_seats">%1$d upuan ng pasahero</string>
+    <string name="vehicle_saved">Na-save ang sasakyan.</string>
 </resources>

@@ -49,6 +49,7 @@ internal fun VehicleManagementScreen(operatorId: String, viewModel: IdentityView
     var next by remember(operatorId) { mutableStateOf<String?>(null) }
     var busy by remember(operatorId) { mutableStateOf(true) }
     var failed by remember(operatorId) { mutableStateOf(false) }
+    var saved by rememberSaveable(operatorId) { mutableStateOf(false) }
     var editing by rememberSaveable(operatorId) { mutableStateOf(false) }
     var plate by rememberSaveable(operatorId) { mutableStateOf("") }
     var label by rememberSaveable(operatorId) { mutableStateOf("") }
@@ -88,6 +89,7 @@ internal fun VehicleManagementScreen(operatorId: String, viewModel: IdentityView
 
     fun edit(vehicle: Vehicle?) {
         failed = false
+        saved = false
         plate = vehicle?.plate.orEmpty()
         label = vehicle?.label.orEmpty()
         capacity = vehicle?.seats?.toString().orEmpty()
@@ -109,6 +111,9 @@ internal fun VehicleManagementScreen(operatorId: String, viewModel: IdentityView
             }
             if (failed) {
                 item { Text(stringResource(R.string.vehicle_error), color = MaterialTheme.colorScheme.error) }
+            }
+            if (saved) {
+                item { Text(stringResource(R.string.vehicle_saved)) }
             }
             if (busy) {
                 item { androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -148,6 +153,7 @@ internal fun VehicleManagementScreen(operatorId: String, viewModel: IdentityView
                                                 "status" to if (active) "ACTIVE" else "INACTIVE"),
                                         )
                                         editing = false
+                                        saved = true
                                         vehicles = null
                                         next = null
                                         load()

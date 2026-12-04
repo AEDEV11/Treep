@@ -15,4 +15,5 @@
     <string name="vehicle_cancel">Cancel</string>
     <string name="vehicle_back">Back</string>
     <string name="vehicle_seats">%1$d passenger seats</string>
+    <string name="vehicle_saved">Vehicle saved.</string>
 </resources>
