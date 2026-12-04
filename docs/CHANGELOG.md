@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Driver and vehicle assignments
+
+- Added scoped Partner assignment lists, creation and end workflows, with English and Filipino strings.
+- Added transaction-owned driver and vehicle links, idempotent creation, revision-checked ending, and preserved assignment history.
+
 ## Phase 3 — Vehicle and driver management
 
 - Confirmed vehicle saves in English and Filipino and expanded local emulator test coverage for stale changes, canonical plates, deactivation and operator authorization.

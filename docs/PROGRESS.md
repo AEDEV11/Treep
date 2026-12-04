@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 driver–vehicle assignments
+
+The new assignment callables serialize changes through the existing driver membership and vehicle documents. Historical assignments and audit entries are retained. The Partner screen uses the same authenticated operator workspace and supports owner mutations and assigned-driver reads. Android Studio passed the Partner dev debug build and `testFirebaseOperations`, covering Functions compilation, both domain tests and local emulator vehicle, driver and assignment flows. The detailed contract and validation commands are in [the handover](AGENT_HANDOVER.md).
+
 ## Phase 3 local operations checkpoint
 
 Vehicle management now confirms saves in both supported languages. The Driver directory uses existing membership and identity records for scoped eligibility and status changes. The emulator shell cannot use the host Firestore JAR or resolve its download host. The expanded vehicle and driver integration suite remains pending. See [the handover](AGENT_HANDOVER.md) for the owner-terminal commands.

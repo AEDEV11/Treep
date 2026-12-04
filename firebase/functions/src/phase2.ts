@@ -12,6 +12,7 @@ import {
 } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
+import { createAssignmentCallables } from "./assignments.js";
 import { createVehicleCallables } from "./vehicles.js";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
 import {
@@ -1114,7 +1115,7 @@ async function requireFleetAccess(transaction: Transaction, uid: string, operato
     db.collection("operatorMembers").doc(`${operatorId}_${uid}`),
   );
   const role = member.get("role");
-  const expectedRole = operator.get("partnerType") === "INDEPENDENT_DRIVER"
+  const expectedRole: "INDEPENDENT_DRIVER" | "OPERATOR_OWNER" = operator.get("partnerType") === "INDEPENDENT_DRIVER"
     ? "INDEPENDENT_DRIVER" : "OPERATOR_OWNER";
   if (
     account.get("accountStatus") !== "ACTIVE" ||
@@ -1157,6 +1158,7 @@ export const listOperatorDrivers = onCall(callableOptions, async (request) => {
         membershipStatus: member.get("status"),
         status: member.get("driverStatus") ?? "ACTIVE",
         revision: member.get("driverRevision") ?? 0,
+        assigned: Boolean(member.get("activeAssignmentId")),
         eligible: member.get("status") === "ACTIVE" && member.get("driverStatus") !== "INACTIVE"
           && accounts[index].get("accountStatus") === "ACTIVE",
       })),
@@ -1190,6 +1192,9 @@ export const setOperatorDriverStatus = onCall(callableOptions, async (request) =
     }
     if (status === "ACTIVE" && account.get("accountStatus") !== "ACTIVE") {
       throw new HttpsError("failed-precondition", "The driver account must be active.");
+    }
+    if (status === "INACTIVE" && member.get("activeAssignmentId")) {
+      throw new HttpsError("failed-precondition", "End the driver assignment before deactivating this driver.");
     }
     const revision = member.get("driverRevision") ?? 0;
     const currentStatus = member.get("driverStatus") ?? "ACTIVE";
@@ -1344,6 +1349,9 @@ export const revokeOperatorMembership = onCall(callableOptions, async (request) 
         member.get("operatorId") !== operatorId || member.get("uid") !== memberUid) {
       throw new HttpsError("not-found", "Active assigned driver membership not found.");
     }
+    if (member.get("activeAssignmentId")) {
+      throw new HttpsError("failed-precondition", "End the driver assignment before revoking the membership.");
+    }
     transaction.update(memberRef, { status: "REVOKED", revokedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     appendAudit(transaction, {
       actorUid: identity.uid,
@@ -1443,6 +1451,9 @@ export const setProfilePhotoPath = onCall(callableOptions, async (request) => {
   await db.collection("users").doc(identity.uid).update({ photoPath: storagePath, updatedAt: FieldValue.serverTimestamp() });
   return { photoPath: storagePath };
 });
+
+export const { listOperatorDriverAssignments, createOperatorDriverAssignment, endOperatorDriverAssignment } =
+  createAssignmentCallables({ db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess });
 
 export const { listOperatorVehicles, saveOperatorVehicle } = createVehicleCallables({
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit,

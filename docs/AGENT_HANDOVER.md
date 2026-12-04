@@ -8,7 +8,13 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
-## Phase 3 driver directory checkpoint
+## Phase 3 driver–vehicle assignment checkpoint
+
+Partner owners can create and end assignments from the workspace. Assigned drivers can read their own assignment history. The assignment transaction disallows a second active link for either participant inside the same operator. The paired records must be unlinked before vehicle or driver deactivation or membership revocation. Existing historical assignments stay available.
+
+Android Studio's Gradle runner passed `:android:app-partner:assembleDevDebug testFirebaseOperations`, including Functions TypeScript compilation, both domain tests, and the vehicle, driver, and assignment emulator test. The installed host cache was available through this runner. `testFirebaseRegressions`, Partner staging debug and Partner prod debug builds also passed. Device UI validation remains open. Run `testFirebaseOperations` from Android Studio's Gradle runner or from the repository wrapper. The task compiles Functions and runs the local `demo-treep` vehicle, driver and assignment suite. The equivalent direct shell command remains below. The next batch is reusable route templates with ordered canonical localities and an operator-entered centavo fare matrix. The pilot locality catalog and supported service coverage were not found in the repository.
+
+## Historical Phase 3 driver directory checkpoint
 
 The Partner Drivers screen lists the independent operator's own driver record or the fleet owner's assigned drivers. It shows membership and assignment eligibility and supports activation/deactivation without deleting membership history. Driver changes use existing canonical memberships and a transaction-scoped owner check. The existing invitation and membership revocation callables use the same owner check. Driver tests are in the Phase 3 vehicle integration file and remain pending on the emulator. Functions compilation, both domain tests, both JVM tasks and all six dev/staging/prod debug APK builds passed. ADB reported no connected device.
 
@@ -21,11 +27,11 @@ FUNCTIONS_DISCOVERY_TIMEOUT=60 ./node_modules/.bin/firebase emulators:exec --pro
 
 Then run the Phase 2 invitation and Rules regressions with `npm run test:emulators` and continue with driver/vehicle assignments. Future assignment transactions must check current user, membership, driver status and vehicle state. No assignments are created by this batch.
 
-## Phase 3 vehicle validation checkpoint
+## Historical Phase 3 vehicle validation checkpoint
 
 Vehicle save confirmation is localized in English and Filipino. The integration suite now covers canonical duplicate plates, identifier changes, explicit deactivation and unverified or suspended owners. Partner dev debug assembly, Identity and Firebase JVM test tasks, Functions compilation and both domain tests passed. The emulator suite stopped before executing tests. Firebase CLI 15.37.0 requires Firestore v1.22.0. The IDE sees that JAR in the owner cache, but the shell cannot access the file or resolve Google Storage. The next action is to run the vehicle suite from the owner terminal, then verify the driver directory and membership changes.
 
-## Phase 3 first batch — vehicles
+## Historical Phase 3 first batch — vehicles
 
 The initial data contract and vehicle backend and Android UI are implemented. Both dev APK builds, Functions compilation and existing domain tests passed. Vehicle-specific emulator evidence is pending because this shell cannot download the Firestore emulator JAR. Resume against `demo-treep` with [the vehicle test](../tests/firebase/phase3.vehicles.test.mjs), then continue with driver and fleet workflows. Existing owner changes outside this batch remain in the working tree.
 

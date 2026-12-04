@@ -24,6 +24,8 @@ The Phase 2 Rules and composite index manifest are deployed to the live-developm
 
 The Phase 3 driver directory derives profile and eligibility from canonical user and membership records. The optional `driverStatus` and `driverRevision` fields live on the existing membership and are written by callable transactions. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
 
+Phase 3 assignment documents live under `operators/{operatorId}/driverAssignments`. The associated membership and vehicle carry an `activeAssignmentId` while the assignment is active. Callable transactions own both links and the assignment lifecycle. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

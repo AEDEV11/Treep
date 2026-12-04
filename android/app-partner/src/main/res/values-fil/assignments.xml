@@ -1,0 +1,15 @@
+<resources>
+    <string name="assignments_title">Mga pagtatalaga ng drayber at sasakyan</string>
+    <string name="assignment_create">Gumawa ng pagtatalaga</string>
+    <string name="assignment_choose_driver">Pumili ng drayber</string>
+    <string name="assignment_choose_vehicle">Pumili ng sasakyan</string>
+    <string name="assignment_more_drivers">Mag-load pa ng mga drayber</string>
+    <string name="assignment_more_vehicles">Mag-load pa ng mga sasakyan</string>
+    <string name="assignment_no_candidates">Kailangan ng drayber na maaaring italaga at aktibong sasakyang magagamit.</string>
+    <string name="assignments_empty">Wala pang pagtatalaga.</string>
+    <string name="assignment_end">Tapusin ang pagtatalaga</string>
+    <string name="assignment_end_confirm">Tapusin ang pagtatalaga para sa %1$s? Mananatili ang kasaysayan nito.</string>
+    <string name="assignment_ended">Tapos na</string>
+    <string name="assignment_saved">Na-save ang pagtatalaga.</string>
+    <string name="assignment_error">Hindi makumpleto ang kahilingan. I-refresh at suriin ang drayber at sasakyan.</string>
+</resources>

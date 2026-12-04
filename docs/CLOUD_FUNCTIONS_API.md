@@ -45,4 +45,8 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 | `listOperatorDrivers` | Current approved fleet owner or independent operator | `operatorId`, optional `after`. Returns `drivers` and `next`. The independent operator sees their own row. |
 | `setOperatorDriverStatus` | Current approved fleet owner for assigned drivers, or independent operator for their own driver row | `operatorId`, `driverUid`, `status`, `expectedRevision`. Returns `revision`. An out-of-date conflicting change is rejected. |
 
+| `listOperatorDriverAssignments` | Approved owner or active assigned driver | `operatorId`, optional `after`. Returns a page of assignments scoped to the actor. |
+| `createOperatorDriverAssignment` | Approved owner | `operatorId`, UUID v4 `requestId`, `driverUid`, canonical `plate`. Returns assignment ID, revision and status. |
+| `endOperatorDriverAssignment` | Approved owner | `operatorId`, `assignmentId`, `expectedRevision`. Ends the link and retains history. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

@@ -1,0 +1,15 @@
+<resources>
+    <string name="assignments_title">Driver–vehicle assignments</string>
+    <string name="assignment_create">Create assignment</string>
+    <string name="assignment_choose_driver">Choose a driver</string>
+    <string name="assignment_choose_vehicle">Choose a vehicle</string>
+    <string name="assignment_more_drivers">Load more drivers</string>
+    <string name="assignment_more_vehicles">Load more vehicles</string>
+    <string name="assignment_no_candidates">An eligible driver and an available active vehicle are required.</string>
+    <string name="assignments_empty">No assignments yet.</string>
+    <string name="assignment_end">End assignment</string>
+    <string name="assignment_end_confirm">End the assignment for %1$s? Its history will be kept.</string>
+    <string name="assignment_ended">Ended</string>
+    <string name="assignment_saved">Assignment saved.</string>
+    <string name="assignment_error">Could not complete the request. Refresh and check the driver and vehicle.</string>
+</resources>

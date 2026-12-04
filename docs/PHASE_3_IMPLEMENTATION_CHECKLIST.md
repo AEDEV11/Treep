@@ -3,9 +3,9 @@
 Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval.
 
 - [x] Initial operational architecture and Firestore data contracts published in [the data contract](PHASE_3_DATA_CONTRACTS.md)
-- [ ] Vehicle registration and management implemented. Emulator validation pending.
-- [ ] Driver directory, operational status and fleet invitation/membership safeguards implemented locally. Emulator and device validation pending.
-- [ ] Driver and vehicle assignments
+- [x] Vehicle registration and management implemented and validated in the emulator. English and Filipino resources compile.
+- [x] Driver directory, operational status and fleet membership safeguards implemented. Driver operations passed emulator validation.
+- [x] Driver–vehicle assignment lifecycle implemented. Concurrency, idempotency, history and role isolation passed emulator validation.
 - [ ] Route templates and centavo fare configuration
 - [ ] Trip creation, scheduling and publishing
 - [ ] Transactional seat capacity management

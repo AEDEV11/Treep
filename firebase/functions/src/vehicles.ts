@@ -62,6 +62,7 @@ export function createVehicleCallables({
           seatCapacity: vehicle.get("seatCapacity"),
           status: vehicle.get("status"),
           revision: vehicle.get("revision"),
+          assigned: Boolean(vehicle.get("activeAssignmentId")),
         })),
         next: page.size > pageSize ? page.docs[pageSize - 1].id : null,
       };
@@ -104,6 +105,9 @@ export function createVehicleCallables({
           return { id: vehicle.id, revision };
         }
         throw new HttpsError(expectedRevision === 0 ? "already-exists" : "aborted", "Vehicle changed. Refresh and try again.");
+      }
+      if (status === "INACTIVE" && existing.get("activeAssignmentId")) {
+        throw new HttpsError("failed-precondition", "End the driver assignment before deactivating this vehicle.");
       }
       const fields = {
         plate, label, seatCapacity, status, revision: revision + 1,

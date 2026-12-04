@@ -17,6 +17,14 @@ Treep uses native Partner and Passenger apps and the existing Super Admin web ap
 
 `driverStatus` defaults to ACTIVE and `driverRevision` defaults to zero for existing records. Eligibility requires an active membership, active account and active operational status. A revoked membership remains visible in the fleet directory and cannot be reactivated through the status callable. A new valid invitation can reinstate the same canonical membership and advances the revision. Assignment transactions must recheck these fields.
 
+## Driver–vehicle assignments
+
+`operators/{operatorId}/driverAssignments/{requestId}` is a server-owned, historical record containing the driver UID, driver display-name snapshot, canonical plate, status, revision and server timestamps. The client supplies a UUID v4 request ID. A replay with the same driver and plate returns the same assignment. Reusing the ID for a different pair fails.
+
+Within an operator, a driver and a vehicle can each be linked to one current assignment. Creation reads and updates both participants' `activeAssignmentId` fields in the same transaction that creates the assignment and audit event. Ending an assignment clears both links and preserves the assignment at revision two. The active assignment must end before its driver or vehicle is deactivated or before that driver membership is revoked. Eligibility and account status are checked again when an assignment is used. Global schedule overlap will be enforced by trip publication using the driver UID and plate.
+
+An approved owner lists its own operator's records and may create or end an assignment. An independent owner is restricted to their own driver membership. An active assigned driver lists only their own assignments under an active, approved operator and has no mutation authority.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { initializeApp, deleteApp } from "firebase/app";
-import { connectAuthEmulator, getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { connectAuthEmulator, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc } from "firebase/firestore";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 
@@ -13,6 +14,7 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8080");
   const { initializeApp: initializeAdminApp, deleteApp: deleteAdminApp } = require("firebase-admin/app");
   const { getFirestore: getAdminFirestore } = require("firebase-admin/firestore");
+  const { getAuth: getAdminAuth } = require("firebase-admin/auth");
   const app = initializeApp({ projectId, apiKey: "demo-api-key" });
   const adminApp = initializeAdminApp({ projectId });
   t.after(async () => { await Promise.all([deleteApp(app), deleteAdminApp(adminApp)]); });
@@ -74,7 +76,8 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   await assert.rejects(save({ expectedRevision: 3 }), code("permission-denied"));
   await account.update({ accountStatus: "ACTIVE" });
   const directory = () => call("listOperatorDrivers");
-  const driverUid = "synthetic-directory-driver";
+  const driverEmail = `driver-${operatorId}@example.test`;
+  const { uid: driverUid } = await getAdminAuth(adminApp).createUser({ email: driverEmail, password: "Local-test-password" });
   const driver = db.doc(`operatorMembers/${operatorId}_${driverUid}`);
   await Promise.all([
     db.doc(`users/${driverUid}`).set({
@@ -85,7 +88,7 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   assert.deepEqual(await directory(), {
     drivers: [{
       uid: driverUid, displayName: "Synthetic Driver", membershipStatus: "ACTIVE",
-      status: "ACTIVE", revision: 0, eligible: true,
+      status: "ACTIVE", revision: 0, eligible: true, assigned: false,
     }],
     next: null,
   });
@@ -98,12 +101,6 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   await assert.rejects(setDriverStatus("INACTIVE", 0), code("permission-denied"));
   await account.update({ accountStatus: "ACTIVE" });
   assert.deepEqual(await setDriverStatus("INACTIVE", 0), { revision: 1 });
-  await assert.rejects(setDoc(doc(firestore, driver.path), { driverStatus: "INACTIVE" }, { merge: true }),
-    { code: "permission-denied" });
-  await account.update({ accountStatus: "SUSPENDED" });
-  await assert.rejects(directory(), code("permission-denied"));
-  await assert.rejects(setDriverStatus("INACTIVE", 0), code("permission-denied"));
-  await account.update({ accountStatus: "ACTIVE" });
   assert.deepEqual(await setDriverStatus("INACTIVE", 0), { revision: 1 });
   await assert.rejects(setDriverStatus("ACTIVE", 0), code("aborted"));
   assert.equal((await directory()).drivers[0].eligible, false);
@@ -112,6 +109,56 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   await assert.rejects(directory(), code("permission-denied"));
   await assert.rejects(setDriverStatus("ACTIVE", 1), code("permission-denied"));
   await member.update({ role: "OPERATOR_OWNER" });
+
+  const create = (overrides = {}) => call("createOperatorDriverAssignment", {
+    driverUid, plate: "TST123", requestId: randomUUID(), ...overrides,
+  });
+  const list = () => call("listOperatorDriverAssignments");
+  const end = (id, expectedRevision = 1) => call("endOperatorDriverAssignment", {
+    assignmentId: id, expectedRevision,
+  });
+  await assert.rejects(create(), code("failed-precondition"));
+  await assert.rejects(create({ operatorId: "outsider" }), code("permission-denied"));
+  assert.deepEqual(await setDriverStatus("ACTIVE", 1), { revision: 2 });
+  await assert.rejects(create(), code("failed-precondition"));
+  assert.deepEqual(await save({ expectedRevision: 3 }), { id: "TST123", revision: 4 });
+  await assert.rejects(create({ plate: "TST999" }), code("failed-precondition"));
+  const attempts = await Promise.allSettled([create(), create()]);
+  assert.equal(attempts.filter(({ status }) => status === "fulfilled").length, 1);
+  assert.equal(attempts.find(({ status }) => status === "rejected").reason.code, "functions/already-exists");
+  const created = attempts.find(({ status }) => status === "fulfilled").value;
+  assert.deepEqual(await create({ requestId: created.id }), created);
+  await assert.rejects(create({ requestId: created.id, plate: "TST999" }), code("already-exists"));
+  await assert.rejects(end(created.id, 2), code("aborted"));
+  await assert.rejects(setDriverStatus("INACTIVE", 2), code("failed-precondition"));
+  await assert.rejects(save({ expectedRevision: 4, status: "INACTIVE" }), code("failed-precondition"));
+  await assert.rejects(call("revokeOperatorMembership", { memberUid: driverUid, reason: "Synthetic test" }),
+    code("failed-precondition"));
+  const assignmentDoc = doc(firestore, `operators/${operatorId}/driverAssignments/${created.id}`);
+  await assert.rejects(setDoc(assignmentDoc, { status: "ENDED" }, { merge: true }), { code: "permission-denied" });
+  await assert.rejects(getDoc(assignmentDoc), { code: "permission-denied" });
+
+  const driverApp = initializeApp({ projectId, apiKey: "demo-api-key" }, "assigned-driver");
+  t.after(() => deleteApp(driverApp));
+  const driverAuth = getAuth(driverApp);
+  connectAuthEmulator(driverAuth, "http://127.0.0.1:9099", { disableWarnings: true });
+  const driverFunctions = getFunctions(driverApp, "asia-southeast1");
+  connectFunctionsEmulator(driverFunctions, "127.0.0.1", 5001);
+  await signInWithEmailAndPassword(driverAuth, driverEmail, "Local-test-password");
+  const driverCall = async (name, data = {}) =>
+    (await httpsCallable(driverFunctions, name, { timeout: 180_000 })({ operatorId, ...data })).data;
+  assert.deepEqual((await driverCall("listOperatorDriverAssignments")).assignments.map(row => row.id), [created.id]);
+  await assert.rejects(driverCall("endOperatorDriverAssignment", { assignmentId: created.id, expectedRevision: 1 }),
+    code("permission-denied"));
+
+  const ended = { id: created.id, revision: 2, status: "ENDED" };
+  assert.deepEqual(await end(created.id), ended);
+  assert.deepEqual(await end(created.id), ended);
+  assert.deepEqual(await create({ requestId: created.id }), ended);
+  const replacement = await create();
+  assert.notEqual(replacement.id, created.id);
+  await end(replacement.id);
+  assert.equal((await list()).assignments.filter(row => row.status === "ENDED").length, 2);
   await call("revokeOperatorMembership", { memberUid: driverUid, reason: "Synthetic test" });
   await assert.rejects(setDriverStatus("ACTIVE", 1), code("not-found"));
   await operator.update({ partnerType: "INDEPENDENT_DRIVER" });

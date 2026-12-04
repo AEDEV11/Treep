@@ -102,6 +102,7 @@ private object PartnerRoutes {
     const val SETTINGS = "partner-settings"
     const val VEHICLES = "partner-vehicles"
     const val DRIVERS = "partner-drivers"
+    const val ASSIGNMENTS = "partner-assignments"
 }
 
 private object PartnerTabs {
@@ -132,6 +133,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     var hasActiveOperatorMembership by remember { mutableStateOf(false) }
     var membershipRole by remember { mutableStateOf<String?>(null) }
     var vehicleOperatorId by remember(session.user?.uid) { mutableStateOf<String?>(null) }
+    var membershipOperatorId by remember(session.user?.uid) { mutableStateOf<String?>(null) }
     var uploadedDocuments by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var partnerLoadGeneration by remember { mutableIntStateOf(0) }
     var photoProgress by remember { mutableIntStateOf(-1) }
@@ -158,6 +160,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 uploadedDocuments = nextDocuments
                 hasActiveOperatorMembership = approvedMembership != null
                 membershipRole = approvedMembership?.get("role") as? String
+                membershipOperatorId = approvedMembership?.get("operatorId") as? String
                 vehicleOperatorId = memberships.firstOrNull {
                     it["operatorStatus"] == "ACTIVE" && it["verificationStatus"] == "APPROVED" &&
                         it["role"] in setOf("OPERATOR_OWNER", "INDEPENDENT_DRIVER")
@@ -220,6 +223,22 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable(PartnerRoutes.ASSIGNMENTS) {
+            val id = vehicleOperatorId ?: membershipOperatorId
+            if (id != null && !session.user?.phoneNumber.isNullOrBlank() &&
+                session.status in setOf(
+                    IdentityStatus.VERIFICATION_REQUIRED,
+                    IdentityStatus.VERIFICATION_PENDING,
+                    IdentityStatus.VERIFICATION_APPROVED,
+                    IdentityStatus.VERIFICATION_REJECTED,
+                )
+            ) {
+                DriverAssignmentScreen(id, vehicleOperatorId == id, viewModel) { navController.popBackStack() }
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable(PartnerRoutes.DRIVERS) {
             val operatorId = vehicleOperatorId
             if (operatorId != null && !session.user?.phoneNumber.isNullOrBlank() &&
@@ -327,7 +346,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
+                            onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
+                                    onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
                                     onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         session.status == IdentityStatus.VERIFICATION_REQUIRED && request == null -> AccountTypeSelection(
@@ -381,7 +401,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
+                            onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
+                                    onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
                                     onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         else -> VerificationStatusScreen(
@@ -627,6 +648,7 @@ internal fun PartnerWorkspaceShell(
     membershipRole: String?,
     onSettings: () -> Unit,
     onInvite: (() -> Unit)?,
+    onAssignments: (() -> Unit)? = null,
     onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
 ) {
@@ -666,6 +688,7 @@ internal fun PartnerWorkspaceShell(
                 membershipRole = membershipRole,
                 onInvite = onInvite,
                 onSettings = onSettings,
+                onAssignments = onAssignments,
                 onDrivers = onDrivers,
                 onVehicles = onVehicles,
             )
@@ -685,6 +708,7 @@ private fun PartnerDashboardTab(
     membershipRole: String?,
     onInvite: (() -> Unit)?,
     onSettings: () -> Unit,
+    onAssignments: (() -> Unit)? = null,
     onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
 ) {
@@ -753,6 +777,15 @@ private fun PartnerDashboardTab(
                 onClick = onSettings,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (onAssignments != null) {
+                Spacer(Modifier.height(12.dp))
+                TreepButton(
+                    text = stringResource(R.string.assignments_title),
+                    onClick = onAssignments,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             if (onDrivers != null) {
                 Spacer(Modifier.height(12.dp))
