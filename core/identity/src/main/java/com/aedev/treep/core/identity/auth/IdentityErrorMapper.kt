@@ -6,12 +6,19 @@ import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.functions.FirebaseFunctionsException
 
 object IdentityErrorMapper {
+    internal fun verificationExpired() = IdentityError(
+        IdentityErrorCode.VERIFICATION_EXPIRED,
+        "This verification session expired. Request a new code.",
+        retryable = false,
+    )
+
     fun map(error: Throwable): IdentityError {
         val code = when {
             error is GetCredentialCancellationException -> IdentityErrorCode.USER_CANCELLED
@@ -20,11 +27,17 @@ object IdentityErrorMapper {
             error is FirebaseAuthRecentLoginRequiredException -> IdentityErrorCode.RECENT_LOGIN_REQUIRED
             error is FirebaseTooManyRequestsException -> IdentityErrorCode.RATE_LIMITED
             error is FirebaseNetworkException -> IdentityErrorCode.NETWORK
+            error is FirebaseAuthException && error.errorCode == "ERROR_WEB_CONTEXT_CANCELED" ->
+                IdentityErrorCode.USER_CANCELLED
+            error is FirebaseAuthException && error.errorCode in setOf(
+                "ERROR_SESSION_EXPIRED",
+                "ERROR_INVALID_VERIFICATION_ID",
+            ) -> IdentityErrorCode.VERIFICATION_EXPIRED
             error is FirebaseAuthInvalidCredentialsException -> {
                 when {
-                    error.errorCode.contains("SESSION_EXPIRED", ignoreCase = true) -> IdentityErrorCode.VERIFICATION_EXPIRED
-                    error.errorCode.contains("INVALID_PHONE", ignoreCase = true) -> IdentityErrorCode.INVALID_PHONE
-                    else -> IdentityErrorCode.INVALID_OTP
+                    error.errorCode == "ERROR_INVALID_PHONE_NUMBER" -> IdentityErrorCode.INVALID_PHONE
+                    error.errorCode == "ERROR_INVALID_VERIFICATION_CODE" -> IdentityErrorCode.INVALID_OTP
+                    else -> IdentityErrorCode.UNKNOWN
                 }
             }
             error is FirebaseFunctionsException -> when (error.code) {

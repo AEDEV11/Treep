@@ -53,6 +53,9 @@
     <string name="identity_suspended_title">Hindi magamit ang account</string>
     <string name="identity_suspended_body">Suspendido ang account na ito. Makipag-ugnayan sa Treep support kung sa palagay mo ay mali ito.</string>
     <string name="identity_private_sign_in">Mag-sign in para buksan ang mga pribadong feature ng account.</string>
+    <string name="identity_verifying_device">Sinusuri ang seguridad ng iyong device…</string>
+    <string name="identity_cancel_device_verification">Kanselahin ang beripikasyon</string>
+    <string name="identity_error_phone_verification">Hindi makumpirma ang seguridad ng iyong device. Subukan muli.</string>
     <string name="identity_error_title">Hindi nakumpleto ang kahilingan</string>
     <string name="identity_error_user_cancelled">Kinansela ang pag-sign in.</string>
     <string name="identity_error_missing_credential">Pumili ng Google account para magpatuloy.</string>

@@ -53,6 +53,9 @@
     <string name="identity_suspended_title">Account unavailable</string>
     <string name="identity_suspended_body">This account is currently suspended. Contact Treep support if you think this is a mistake.</string>
     <string name="identity_private_sign_in">Sign in to open private account features.</string>
+    <string name="identity_verifying_device">Verifying your device securely…</string>
+    <string name="identity_cancel_device_verification">Cancel verification</string>
+    <string name="identity_error_phone_verification">We could not verify your device. Please try again.</string>
     <string name="identity_error_title">We could not complete that request</string>
     <string name="identity_error_user_cancelled">Sign-in was cancelled.</string>
     <string name="identity_error_missing_credential">Choose a Google account to continue.</string>

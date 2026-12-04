@@ -36,6 +36,7 @@ import com.aedev.treep.core.identity.model.VerificationSummary
 import com.aedev.treep.core.identity.session.IdentityAppMode
 import com.aedev.treep.core.identity.session.IdentitySessionManager
 import com.aedev.treep.core.identity.session.IdentityViewModel
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -170,6 +171,33 @@ class IdentityScreensTest {
             assertTrue(actions.verifiedCodes.single() == "123456")
             assertTrue(completed)
         }
+    }
+
+    @Test
+    fun phoneVerificationCanBeCancelledAndRetriedWithoutSubmittingTwice() {
+        val actions = FakePhoneAuthenticationActions {
+            if (requestedNumbers.size == 1) awaitCancellation()
+        }
+        composeRule.setContent {
+            TreepTheme {
+                PhoneAuthenticationScreen(
+                    authActions = actions,
+                    linkToCurrentUser = false,
+                    initialPhoneNumber = "09171234567",
+                    onComplete = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Send code").performClick()
+        composeRule.onNodeWithText("Verifying your device securely…").assertIsDisplayed()
+        composeRule.onNodeWithText("Send code").assertIsNotEnabled()
+        composeRule.onNodeWithText("Cancel verification").performClick()
+        composeRule.onNodeWithText("Sign-in was cancelled.").assertIsDisplayed()
+        composeRule.onNodeWithText("Send code").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("6-digit code").assertIsDisplayed()
+        composeRule.runOnIdle { assertTrue(actions.requestedNumbers.size == 2) }
     }
 
     @Test
@@ -336,7 +364,9 @@ class IdentityScreensTest {
         return IdentityViewModel(sessionManager, useCases)
     }
 
-    private class FakePhoneAuthenticationActions : PhoneAuthenticationActions {
+    private class FakePhoneAuthenticationActions(
+        private val onRequest: suspend FakePhoneAuthenticationActions.() -> Unit = {},
+    ) : PhoneAuthenticationActions {
         val requestedNumbers = mutableListOf<String>()
         val requestedLinkToCurrentUser = mutableListOf<Boolean>()
         val requestedReauthentication = mutableListOf<Boolean>()
@@ -354,6 +384,7 @@ class IdentityScreensTest {
             requestedNumbers += phoneNumber
             requestedLinkToCurrentUser += linkToCurrentUser
             requestedReauthentication += reauthenticate
+            onRequest()
             return PhoneVerificationStart.CodeSent("synthetic-verification-session")
         }
 

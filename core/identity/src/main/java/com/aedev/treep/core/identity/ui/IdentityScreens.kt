@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +103,10 @@ import com.aedev.treep.core.identity.model.PhilippinePhoneNumber
 import com.aedev.treep.core.identity.model.PolicyDocuments
 import com.aedev.treep.core.identity.session.IdentityViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -479,52 +485,99 @@ fun PhoneAuthenticationScreen(
     var verificationId by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var resendAt by remember { mutableLongStateOf(0L) }
+    var resendAt by rememberSaveable { mutableLongStateOf(0L) }
     var remainingSeconds by remember { mutableIntStateOf(0) }
+    var requestingCode by remember { mutableStateOf(false) }
+    var requestJob by remember { mutableStateOf<Job?>(null) }
+    var needsNewCode by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (needsNewCode && verificationId == null && !loading) {
+            error = context.getString(R.string.identity_error_verification_expired)
+            needsNewCode = false
+        }
+    }
 
     LaunchedEffect(resendAt) {
-        while (System.currentTimeMillis() < resendAt) {
-            remainingSeconds = ((resendAt - System.currentTimeMillis()) / 1000L).toInt().coerceAtLeast(1)
+        while (SystemClock.elapsedRealtime() < resendAt) {
+            val milliseconds = (resendAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+            remainingSeconds = ((milliseconds + 999L) / 1_000L).toInt()
             delay(1_000L)
         }
         remainingSeconds = 0
     }
 
-    fun submitPrimaryAction() {
-        if (loading) return
-        if (verificationId != null && otp.length != 6) return
-        val normalizedPhone = if (verificationId == null) PhilippinePhoneNumber.normalize(phone) else null
-        if (verificationId == null && normalizedPhone == null) {
+    fun showPhoneError(failure: Exception, requestingCode: Boolean) {
+        val code = (failure as? IdentityOperationException)?.identityError?.code
+        if (code == IdentityErrorCode.VERIFICATION_EXPIRED) {
+            verificationId = null
+            otp = ""
+        }
+        error = if (requestingCode && code == IdentityErrorCode.UNKNOWN) {
+            context.getString(R.string.identity_error_phone_verification)
+        } else {
+            identityUserMessage(context, failure, R.string.identity_error_phone_verification)
+        }
+    }
+
+    fun requestCode(resendId: String? = null) {
+        if (loading || SystemClock.elapsedRealtime() < resendAt) return
+        val normalized = PhilippinePhoneNumber.normalize(phone)
+        if (normalized == null) {
             error = context.getString(R.string.identity_error_invalid_phone)
             return
         }
-        scope.launch {
-            loading = true
-            error = null
+        loading = true
+        requestingCode = true
+        needsNewCode = true
+        error = null
+        requestJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                if (verificationId == null) {
-                    val normalized = checkNotNull(normalizedPhone)
-                    when (
-                        val result = authActions.requestPhoneCode(
-                            activity ?: error("Phone verification is unavailable in this screen."),
-                            normalized,
-                            linkToCurrentUser = linkToCurrentUser,
-                            reauthenticate = reauthenticate,
-                        )
-                    ) {
-                        is PhoneVerificationStart.CodeSent -> {
-                            phone = normalized
-                            verificationId = result.verificationId
-                            resendAt = System.currentTimeMillis() + 30_000L
-                        }
-                        PhoneVerificationStart.AutomaticallyVerified -> onComplete()
+                when (
+                    val result = authActions.requestPhoneCode(
+                        activity ?: error("Phone verification requires an Activity."),
+                        normalized,
+                        resendId,
+                        linkToCurrentUser,
+                        reauthenticate,
+                    )
+                ) {
+                    is PhoneVerificationStart.CodeSent -> {
+                        phone = normalized
+                        otp = ""
+                        verificationId = result.verificationId
+                        remainingSeconds = 30
+                        resendAt = SystemClock.elapsedRealtime() + 30_000L
                     }
-                } else {
-                    authActions.verifyPhoneCode(verificationId!!, otp, linkToCurrentUser, reauthenticate)
-                    onComplete()
+                    PhoneVerificationStart.AutomaticallyVerified -> onComplete()
                 }
-            } catch (exception: Throwable) {
-                error = identityUserMessage(context, exception)
+            } catch (exception: Exception) {
+                showPhoneError(exception, requestingCode = true)
+            } finally {
+                if (currentCoroutineContext().isActive) needsNewCode = verificationId != null
+                requestingCode = false
+                loading = false
+            }
+        }
+    }
+
+    fun submitPrimaryAction() {
+        if (loading) return
+        val id = verificationId
+        if (id == null) {
+            requestCode()
+            return
+        }
+        if (otp.length != 6) return
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                authActions.verifyPhoneCode(id, otp, linkToCurrentUser, reauthenticate)
+                onComplete()
+            } catch (exception: Exception) {
+                showPhoneError(exception, requestingCode = false)
+                needsNewCode = verificationId != null
             } finally {
                 loading = false
             }
@@ -554,7 +607,7 @@ fun PhoneAuthenticationScreen(
                             text = stringResource(
                                 if (verificationId == null) R.string.identity_send_code else R.string.identity_verify_code,
                             ),
-                            enabled = !loading && (verificationId == null || otp.length == 6),
+                            enabled = !loading && if (verificationId == null) remainingSeconds == 0 else otp.length == 6,
                             loading = loading,
                             trailingIcon = TreepIcons.ArrowForward,
                             onClick = { submitPrimaryAction() },
@@ -591,6 +644,26 @@ fun PhoneAuthenticationScreen(
                     message = stringResource(R.string.identity_phone_partner_required_note),
                     tone = TreepStatusTone.Info,
                     icon = TreepIcons.ShieldCheck,
+                )
+            }
+
+            if (verificationId == null && remainingSeconds > 0) {
+                Text(stringResource(R.string.identity_resend_wait, remainingSeconds))
+            }
+
+            if (requestingCode) {
+                TreepInlineBanner(
+                    message = stringResource(R.string.identity_verifying_device),
+                    tone = TreepStatusTone.Info,
+                    icon = TreepIcons.ShieldCheck,
+                )
+                TreepTextAction(
+                    text = stringResource(R.string.identity_cancel_device_verification),
+                    onClick = {
+                        requestJob?.cancel()
+                        needsNewCode = verificationId != null
+                        error = context.getString(R.string.identity_error_user_cancelled)
+                    },
                 )
             }
 
@@ -639,28 +712,7 @@ fun PhoneAuthenticationScreen(
                                 text = stringResource(R.string.identity_resend_code),
                                 enabled = !loading,
                                 leadingIcon = TreepIcons.Refresh,
-                                onClick = {
-                                    scope.launch {
-                                        loading = true
-                                        error = null
-                                        try {
-                                            val result = authActions.requestPhoneCode(
-                                                activity ?: error("Phone verification is unavailable in this screen."),
-                                                phone,
-                                                verificationId,
-                                                linkToCurrentUser,
-                                                reauthenticate,
-                                            )
-                                            if (result is PhoneVerificationStart.CodeSent) verificationId = result.verificationId
-                                            if (result is PhoneVerificationStart.AutomaticallyVerified) onComplete()
-                                            resendAt = System.currentTimeMillis() + 30_000L
-                                        } catch (exception: Throwable) {
-                                            error = identityUserMessage(context, exception)
-                                        } finally {
-                                            loading = false
-                                        }
-                                    }
-                                },
+                                onClick = { requestCode(verificationId) },
                             )
                         }
                         TreepTextAction(
@@ -669,6 +721,7 @@ fun PhoneAuthenticationScreen(
                             onClick = {
                                 verificationId = null
                                 otp = ""
+                                needsNewCode = false
                                 error = null
                             },
                         )
