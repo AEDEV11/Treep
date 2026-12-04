@@ -1,0 +1,18 @@
+<resources>
+    <string name="vehicles_title">Mga sasakyan</string>
+    <string name="vehicle_add">Magrehistro ng sasakyan</string>
+    <string name="vehicle_edit">I-edit ang sasakyan</string>
+    <string name="vehicle_plate">Numero ng plaka</string>
+    <string name="vehicle_label">Pangalan o modelo ng sasakyan</string>
+    <string name="vehicle_capacity">Upuan ng pasahero</string>
+    <string name="vehicle_active">Aktibo</string>
+    <string name="vehicle_inactive">Hindi aktibo</string>
+    <string name="vehicle_save">I-save ang sasakyan</string>
+    <string name="vehicle_empty">Wala pang nakarehistrong sasakyan.</string>
+    <string name="vehicle_error">Hindi makumpleto ang kahilingan para sa sasakyan. I-refresh at subukan muli.</string>
+    <string name="vehicle_refresh">I-refresh</string>
+    <string name="vehicle_next">Mag-load pa</string>
+    <string name="vehicle_cancel">Kanselahin</string>
+    <string name="vehicle_back">Bumalik</string>
+    <string name="vehicle_seats">%1$d upuan ng pasahero</string>
+</resources>

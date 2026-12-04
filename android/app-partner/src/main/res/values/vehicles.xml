@@ -1,0 +1,18 @@
+<resources>
+    <string name="vehicles_title">Vehicles</string>
+    <string name="vehicle_add">Register vehicle</string>
+    <string name="vehicle_edit">Edit vehicle</string>
+    <string name="vehicle_plate">Plate number</string>
+    <string name="vehicle_label">Vehicle name or model</string>
+    <string name="vehicle_capacity">Passenger seats</string>
+    <string name="vehicle_active">Active</string>
+    <string name="vehicle_inactive">Inactive</string>
+    <string name="vehicle_save">Save vehicle</string>
+    <string name="vehicle_empty">No vehicles registered.</string>
+    <string name="vehicle_error">Could not complete the vehicle request. Refresh and try again.</string>
+    <string name="vehicle_refresh">Refresh</string>
+    <string name="vehicle_next">Load more</string>
+    <string name="vehicle_cancel">Cancel</string>
+    <string name="vehicle_back">Back</string>
+    <string name="vehicle_seats">%1$d passenger seats</string>
+</resources>

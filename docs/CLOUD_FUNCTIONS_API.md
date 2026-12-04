@@ -40,4 +40,4 @@ On 2 December 2026, 26 callable functions were deployed to `treep-c0e36` in `asi
 
 Inputs are object/schema validated, strings bounded, IDs format-checked, user input allowlisted, transitions asserted, ownership re-read within transactions where state may change, and event timestamps use server timestamp. Operations use per-UID/per-callable rate limits; draft creation uses a hashed idempotency key. Sensitive operations write event/audit records. Expected codes include `unauthenticated`, `permission-denied`, `invalid-argument`, `failed-precondition`, `not-found`, `already-exists`, `deadline-exceeded`, `resource-exhausted`, `aborted`, `data-loss`, and `internal`.
 
-No Phase 3 vehicle, driver, route, trip, manifest, booking or payment function is implemented. Firebase Admin SDK bypasses Rules, so every new callable must preserve independent server-side validation and avoid logging identity document contents or tokens.
+See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

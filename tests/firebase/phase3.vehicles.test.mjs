@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { initializeApp, deleteApp } from "firebase/app";
+import { connectAuthEmulator, getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc } from "firebase/firestore";
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
+
+const require = createRequire(new URL("../../firebase/functions/package.json", import.meta.url));
+const projectId = "demo-treep";
+
+test("vehicle callable scopes and revision conflicts", async (t) => {
+  assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8080");
+  const { initializeApp: initializeAdminApp, deleteApp: deleteAdminApp } = require("firebase-admin/app");
+  const { getFirestore: getAdminFirestore } = require("firebase-admin/firestore");
+  const app = initializeApp({ projectId, apiKey: "demo-api-key" });
+  const adminApp = initializeAdminApp({ projectId });
+  t.after(async () => { await Promise.all([deleteApp(app), deleteAdminApp(adminApp)]); });
+  const auth = getAuth(app);
+  const firestore = getFirestore(app);
+  const functions = getFunctions(app, "asia-southeast1");
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectFirestoreEmulator(firestore, "127.0.0.1", 8080);
+  connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+
+  const operatorId = `op-${Date.now()}`;
+  const call = async (name, data = {}) =>
+    (await httpsCallable(functions, name, { timeout: 180_000 })({ operatorId, ...data })).data;
+  const code = (value) => ({ code: `functions/${value}` });
+  await assert.rejects(call("listOperatorVehicles"), code("unauthenticated"));
+  const { user } = await createUserWithEmailAndPassword(auth, `${operatorId}@example.test`, "Local-test-password");
+  const db = getAdminFirestore(adminApp);
+  const operator = db.doc(`operators/${operatorId}`);
+  const member = db.doc(`operatorMembers/${operatorId}_${user.uid}`);
+  await Promise.all([
+    db.doc(`users/${user.uid}`).set({ accountStatus: "ACTIVE" }),
+    operator.set({ ownerUid: user.uid, status: "ACTIVE", verificationStatus: "APPROVED", partnerType: "FLEET_OPERATOR" }),
+    member.set({ uid: user.uid, operatorId, status: "ACTIVE", role: "ASSIGNED_DRIVER" }),
+  ]);
+  await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
+  await member.update({ role: "OPERATOR_OWNER" });
+  await assert.rejects(call("listOperatorVehicles", { operatorId: "outsider" }), code("permission-denied"));
+  assert.deepEqual(await call("listOperatorVehicles"), { vehicles: [], next: null });
+
+  const vehicle = { plate: "tst-123", label: "Synthetic test vehicle", seatCapacity: 4, status: "ACTIVE", expectedRevision: 0 };
+  const save = (overrides) => call("saveOperatorVehicle", { ...vehicle, ...overrides });
+  await assert.rejects(save({ seatCapacity: 1.5 }), code("invalid-argument"));
+  const direct = doc(firestore, `operators/${operatorId}/vehicles/TST123`);
+  await assert.rejects(setDoc(direct, vehicle), { code: "permission-denied" });
+  const registered = await save();
+  assert.deepEqual(registered, { id: "TST123", revision: 1 });
+  assert.deepEqual(await save(), registered);
+  await assert.rejects(save({ label: "Duplicate plate" }), code("already-exists"));
+  await assert.rejects(getDoc(direct), { code: "permission-denied" });
+
+  const edits = await Promise.allSettled([
+    save({ expectedRevision: 1, seatCapacity: 6 }),
+    save({ expectedRevision: 1, status: "INACTIVE" }),
+  ]);
+  assert.equal(edits.filter(({ status }) => status === "fulfilled").length, 1);
+  assert.equal(edits.find(({ status }) => status === "rejected").reason.code, "functions/aborted");
+  const { vehicles } = await call("listOperatorVehicles");
+  assert.equal(vehicles[0].revision, 2);
+  await member.update({ status: "REVOKED" });
+  await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
+  await assert.rejects(save({ expectedRevision: 2 }), code("permission-denied"));
+});

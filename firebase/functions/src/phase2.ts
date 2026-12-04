@@ -11,6 +11,7 @@ import {
 } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
+import { createVehicleCallables } from "./vehicles.js";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
 import {
   assertVerificationTransition,
@@ -1323,6 +1324,10 @@ export const setProfilePhotoPath = onCall(callableOptions, async (request) => {
   if (!verifyFileSignature(mimeType, bytes)) throw new HttpsError("invalid-argument", "The image contents do not match its declared type.");
   await db.collection("users").doc(identity.uid).update({ photoPath: storagePath, updatedAt: FieldValue.serverTimestamp() });
   return { photoPath: storagePath };
+});
+
+export const { listOperatorVehicles, saveOperatorVehicle } = createVehicleCallables({
+  db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit,
 });
 
 export const expireVerificationRequests = isEmulator ? onCall(callableOptions, async (request) => {

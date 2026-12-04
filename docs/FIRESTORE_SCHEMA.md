@@ -29,7 +29,7 @@ The Phase 2 Rules and composite index manifest are deployed to the live-developm
 - Admin SDK bypasses Rules: each callable validates authentication, active status, role/claim version, ownership, membership and state transition as needed.
 - Submitted onboarding/document data is private. Public profiles are a separate, allowlisted projection. Operator docs remain private even when an operator is approved.
 - `APPROVED` means operator verification only. It does not approve any Phase 3 vehicle/driver or grant trip publishing capability.
-- No `drivers`, `vehicles`, `routes`, `trips`, booking, payment, financial, support, or notification collection is implemented in Phase 2. Such access remains default deny.
+- Phase 3 vehicle records and operation-specific permissions are specified in [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md). Client access to these records is denied.
 
 ## Storage and deletion
 

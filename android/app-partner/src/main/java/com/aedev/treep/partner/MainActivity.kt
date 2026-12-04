@@ -100,6 +100,7 @@ private object PartnerRoutes {
     const val INVITATION = "partner-invitation"
     const val INVITE = "partner-invite"
     const val SETTINGS = "partner-settings"
+    const val VEHICLES = "partner-vehicles"
 }
 
 private object PartnerTabs {
@@ -129,6 +130,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     var partnerLoading by remember { mutableStateOf(false) }
     var hasActiveOperatorMembership by remember { mutableStateOf(false) }
     var membershipRole by remember { mutableStateOf<String?>(null) }
+    var vehicleOperatorId by remember(session.user?.uid) { mutableStateOf<String?>(null) }
     var uploadedDocuments by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var partnerLoadGeneration by remember { mutableIntStateOf(0) }
     var photoProgress by remember { mutableIntStateOf(-1) }
@@ -155,6 +157,10 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 uploadedDocuments = nextDocuments
                 hasActiveOperatorMembership = approvedMembership != null
                 membershipRole = approvedMembership?.get("role") as? String
+                vehicleOperatorId = memberships.firstOrNull {
+                    it["operatorStatus"] == "ACTIVE" && it["verificationStatus"] == "APPROVED" &&
+                        it["role"] in setOf("OPERATOR_OWNER", "INDEPENDENT_DRIVER")
+                }?.get("operatorId") as? String
             }
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
@@ -213,6 +219,22 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable(PartnerRoutes.VEHICLES) {
+            val operatorId = vehicleOperatorId
+            if (operatorId != null && !session.user?.phoneNumber.isNullOrBlank() &&
+                session.status in setOf(
+                    IdentityStatus.VERIFICATION_REQUIRED,
+                    IdentityStatus.VERIFICATION_PENDING,
+                    IdentityStatus.VERIFICATION_APPROVED,
+                    IdentityStatus.VERIFICATION_REJECTED,
+                )
+            ) {
+                VehicleManagementScreen(operatorId, viewModel, onBack = { navController.popBackStack() })
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable(PartnerRoutes.ENTRY) {
             when (session.status) {
                 IdentityStatus.INITIALIZING, IdentityStatus.AUTHENTICATED -> IdentityLoadingScreen(isPartner = true)
@@ -288,6 +310,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
+                            onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         session.status == IdentityStatus.VERIFICATION_REQUIRED && request == null -> AccountTypeSelection(
                             onIndependentDriver = {
@@ -340,6 +363,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
+                            onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         else -> VerificationStatusScreen(
                             session = session,
@@ -584,6 +608,7 @@ internal fun PartnerWorkspaceShell(
     membershipRole: String?,
     onSettings: () -> Unit,
     onInvite: (() -> Unit)?,
+    onVehicles: (() -> Unit)? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(PartnerTabs.DASHBOARD) }
     val destinations = listOf(
@@ -621,6 +646,7 @@ internal fun PartnerWorkspaceShell(
                 membershipRole = membershipRole,
                 onInvite = onInvite,
                 onSettings = onSettings,
+                onVehicles = onVehicles,
             )
             PartnerTabs.PROFILE -> PartnerProfileTab(
                 profile = profile,
@@ -638,6 +664,7 @@ private fun PartnerDashboardTab(
     membershipRole: String?,
     onInvite: (() -> Unit)?,
     onSettings: () -> Unit,
+    onVehicles: (() -> Unit)? = null,
 ) {
     val extended = TreepExtendedTheme.colors
     val roleLabel = when (membershipRole) {
@@ -705,12 +732,15 @@ private fun PartnerDashboardTab(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(Modifier.height(12.dp))
-            TreepInlineBanner(
-                message = stringResource(IdentityR.string.identity_partner_approved_later_phase),
-                tone = TreepStatusTone.Info,
-                icon = TreepIcons.Info,
-            )
+            if (onVehicles != null) {
+                Spacer(Modifier.height(12.dp))
+                TreepButton(
+                    text = stringResource(R.string.vehicles_title),
+                    leadingIcon = TreepIcons.Car,
+                    onClick = onVehicles,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         // Planned Operational Modules (truthful pre-Phase-3 roadmap card, zero fake counts)
@@ -721,19 +751,6 @@ private fun PartnerDashboardTab(
                 color = extended.ink,
             )
             Spacer(Modifier.height(8.dp))
-            TreepListItem(
-                title = stringResource(IdentityR.string.partner_planned_vehicles_title),
-                subtitle = stringResource(IdentityR.string.partner_planned_vehicles_body),
-                leadingIcon = TreepIcons.Car,
-                iconTone = TreepStatusTone.Info,
-                trailing = {
-                    TreepStatusBadge(
-                        label = stringResource(IdentityR.string.identity_status_planned),
-                        tone = TreepStatusTone.Gold,
-                    )
-                },
-            )
-            TreepDivider()
             TreepListItem(
                 title = stringResource(IdentityR.string.partner_planned_routes_title),
                 subtitle = stringResource(IdentityR.string.partner_planned_routes_body),
