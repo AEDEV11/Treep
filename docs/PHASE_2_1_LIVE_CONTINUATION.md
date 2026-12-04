@@ -26,17 +26,9 @@ Fresh automated Chromium contexts on both Admin domains still return HTTP 403 fr
 
 ## Proposed live synthetic verification scenario — approval required
 
-Prerequisites: a safe verified Philippine test phone, approved synthetic-only document set, a separate approved Partner test actor, and owner authorization for the exact live mutations below. Use the existing Admin reviewer only for owner-approved review steps. Never use real identity documents or grant operational privileges before approval.
+The current precise approval request, write inventory, cost boundary and retention ledger are in the [owner decision register](PHASE_2_1_OWNER_DECISION_REGISTER.md). Proposed scope is one dedicated `INDEPENDENT_DRIVER` actor in `treep-c0e36`, only if that type is already approved by live requirements. Submit synthetic watermarked documents through additional-information, revision and resubmission; finish with `REJECTED` to avoid a membership grant. Use the existing authorized Admin reviewer only. A separate request-ID-specific approval is required to finish `APPROVED`, which creates a real membership. No live draft, upload, submission, review, role change, or cleanup is authorized here.
 
-1. Authenticate the Partner test actor and record its development consent/profile (`users`, `consentRecords`), if not already present.
-2. Create **one** independent-driver or fleet-operator draft through `createVerificationDraft` (`verificationApplicants`, `verificationRequests`, `_idempotency`, audit/event records). To test both account types independently, use separate approved actors and separate requests.
-3. Save synthetic onboarding fields and upload watermarked synthetic files to the private verification Storage path, creating document metadata (`verificationDocuments` and audit/event records).
-4. Submit the request (`SUBMITTED`), then read the Admin queue, details and private files with the authorized Admin account.
-5. Request additional information (`MORE_INFORMATION_REQUIRED`), revise the draft and replace only allowed synthetic documents, then resubmit.
-6. Approve the synthetic request with the authorized Admin account, verify the exact new partner role/membership and denied cross-account operations, and inspect audit history.
-7. Record all created document/request IDs in an owner-controlled private test ledger for retention/cleanup review. No permanent account or record deletion is implicit.
-
-The emulator integration tests exercise this workflow without live mutations. **No live synthetic draft, upload, submission, review decision or role grant is authorized by this document.** Obtain explicit owner approval for the specific actors, synthetic documents, each live review decision and retention plan before execution.
+The backend review status is `ADDITIONAL_INFORMATION_REQUIRED`, as used by `requestAdditionalInformation`. The emulator integration tests exercise the lifecycle without live mutations. Never use real identity documents or bypass a requirements-policy state.
 
 ## Separate infrastructure hardening plans — read-only assessment
 
@@ -91,3 +83,9 @@ This update supersedes earlier statements in this file that physical-device larg
 - No Hosting, Functions, Rules, IAM, Storage, App Check, billing, Auth provider, project setting, or live record was changed. Logo SHA-256 remains `27a4893c8d66018756cb5ef75954a5bc198820f0feaa5c5945b7409f12da9b5a` across source, package and design-system copies. The dependency audit was not rerun; re-audit remains scheduled for on/after 9 December 2026.
 
 The current owner actions, provider/service readiness table, exact GCP read steps, expected Partner write ledger, infrastructure proposals, deletion workflow and legal decisions are in [PHASE_2_1_OWNER_DECISION_REGISTER.md](PHASE_2_1_OWNER_DECISION_REGISTER.md). Current acceptance status is in [PHASE_2_1_ACCEPTANCE_MATRIX.md](PHASE_2_1_ACCEPTANCE_MATRIX.md). Phase 2.1 is not accepted; Phase 3 remains unstarted.
+
+## Owner gates follow-up — 4 December 2026
+
+The current continuation verified the gcloud config without a cloud read: account `adriel.dev.123@gmail.com`, project `queueease-6f749`; the earlier `treep-c0e36` project read was denied and not retried. The separately authenticated Firebase CLI identity is `aedev98@gmail.com` and can list the Firebase apps. Active Firebase CLI 15.34.1 read-only App Check checks reproduce the aggregate “not configured” versus direct Super Admin provider “configured” mismatch. Inspection of that active CLI shows aggregate listing uses App Check `:batchGet`, while provider listing uses per-app `GET`; this identifies the divergent code paths but not which returned configuration is stale or incomplete. Local Admin initialization uses its configured reCAPTCHA Enterprise provider. Prior allowed-domain confirmation and successful interactive protected calls exist; headed and headless automated browsers previously returned HTTP 403 `PERMISSION_DENIED: App attestation failed`. Automation/browser risk is a hypothesis, not a confirmed cause. GCP access still blocks fresh reCAPTCHA/API-key restriction reads. No App Check token exchange was retried during the one-day throttle interval.
+
+No ADB device is connected in this continuation, so TalkBack speech/focus/navigation checks could not run. No owner/phone approval, live Partner test, deletion processing, provider/IAM/Storage/billing mutation, deployment, push, or publication occurred. See the current acceptance matrix for remaining gates.

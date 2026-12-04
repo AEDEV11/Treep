@@ -24,6 +24,26 @@ Updated: 2026-12-04
 - The live fictional Philippine OTP configuration is not compatible with Treep's validator; no number was added and no real SMS was sent. No live Partner write/review/role grant, deletion processing, cloud mutation, publication, push, or Phase 3 work occurred. The historical account deletion request has not been refreshed and remains owner follow-up.
 - The [acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) and [owner decision register](PHASE_2_1_OWNER_DECISION_REGISTER.md) are the current status/action sources. Phase 2.1 is not accepted. Re-run dependency audits on or after 9 December 2026.
 
+## Owner-gate continuation — 4 December 2026
+
+- This continuation recovered clean `main` at `8f22bfd`, two commits ahead of `origin/main`. No owner modifications or screenshot evidence were present or changed. Documentation updates are committed locally in the current checkpoint; no push occurred.
+- Safe `gcloud auth list --filter=status:ACTIVE --format='value(account)'` reports `adriel.dev.123@gmail.com`; `gcloud config list --format='get(core.account,core.project)'` reports project `queueease-6f749`. The historical read-only `treep-c0e36` project description was denied under that identity and was not repeated. `npm run firebase:whoami` safely reports the separate Firebase CLI account `aedev98@gmail.com`. The owner register now uses account-neutral `gcloud auth login` steps and lists the minimum read-only permissions by task.
+- Current Firebase App Check reads with active CLI 15.34.1 reproduce the aggregate/provider mismatch. Aggregate listing marks all six apps “not configured”; the direct Super Admin provider listing reports reCAPTCHA Enterprise configured, TTL 1 hour, minimum score 0.5. Active CLI source inspection confirms the aggregate uses provider `:batchGet` responses and the per-app command uses `GET`; this establishes divergent paths, not which response is stale or incomplete. The Admin source initializes the configured provider; prior evidence records key match and both Admin domains allowed. Prior interactive protected reads succeeded, while headed and headless automation returned HTTP 403 `PERMISSION_DENIED: App attestation failed`. This supports an automation/browser-attestation hypothesis but does not confirm a cause. API-key/reCAPTCHA restriction readback remains blocked by GCP access. No App Check token request was retried during its one-day throttle, and no setting changed.
+- Current `adb devices -l` is empty. No TalkBack validation was possible and no device preference was changed. Do not repeat the previously successful large-text, localization, or keyboard checks unless a future change affects them.
+- The owner register now provides canonical `+639XXXXXXXXX` compatibility limits (syntax alone does not prove a number fictional), exact Firebase Console setup, separate Passenger/Partner test-account requirements, an evidence-based App Check read-only investigation, scoped IAM permission bundles, a Partner synthetic lifecycle approval request with expected writes/cost/cleanup and a rejection finish, and an account-deletion decision workflow for owner/Philippine-counsel review. The Partner approval request and test OTP authorization remain outstanding.
+- Last known deletion status is the historical 3 December live read: `REQUESTED`, Auth enabled, profile `ACTIVE`; it was not refreshed or processed. No real SMS, live test identity/verification, account deactivation, deletion, cloud mutation, deployment, Git push, publishing, or Phase 3 work occurred. Keep the 9 December 2026 dependency re-audit schedule.
+
+### Exact next actions
+
+1. Reconnect the Samsung SM-A366B, enable TalkBack temporarily from its saved original state, validate the listed announcements/focus paths, then restore settings.
+2. Owner configures and reads back a confirmed-fictional Philippine test number in Firebase Authentication; returns persona reservation and explicit authorization before any live test account sign-in.
+3. Owner authenticates gcloud as the project-authorized identity, sets local project `treep-c0e36`, verifies the selected account/project, and supplies only the listed read-only permissions. Refresh IAM, runtime identity, Storage and budget reads after that identity/grant changes.
+4. Owner reviews/approves or declines the precise synthetic Partner request after phone setup and assigns the private retention-ledger owner. Approval membership or cleanup needs separate authorization.
+5. Owner and qualified Philippine counsel decide the deletion, retention, legal-hold, financial/audit and notification policy. Do not process the existing request until a separate execution approval.
+6. On or after 9 December 2026, re-audit root, production-only and Functions dependencies and verify supported upstream fixes before considering changes.
+
+Phase 2.1 remains open. Continue to protect the deployed Super Admin and Public website; do not push, deploy, change cloud settings, process accounts, or begin Phase 3.
+
 ## Latest continuation update — 3 December 2026
 
 - Start of this continuation: branch `main`, HEAD `7ab035e` (`docs: record Partner phone validation checkpoint`). The owner changes in `gradle.properties`, untracked `gradle/gradle-daemon-jvm.properties`, and inherited `docs/screenshots/android-redesign/` were preserved and excluded from commits.
