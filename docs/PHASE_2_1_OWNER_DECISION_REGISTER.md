@@ -6,7 +6,7 @@ Updated: 2026-12-05
 
 The owner approved official Firebase Android phone app verification, including automatic reCAPTCHA fallback in both apps, and two scoped cloud corrections for `treep-c0e36`.
 
-- **Approved** — Add the verified Passenger and Partner dev package/signing pairs to the affected Android key while preserving existing entries and API restrictions. Enable PH while preserving the SMS policy for every other region. A project-authorized principal is required to apply and verify these changes.
+- **Approved** — On the distinct keys selected by the dev builds, apply only the verified package and signing SHA-1 corrections needed for that key. Preserve existing entries and API restrictions. Enable PH while preserving the SMS policy for every other region. The current CLI session needs project-authorized Firebase and Google Cloud accounts. The existing approvals cover these two scoped corrections.
 - **Open decision** — If the existing Android key cannot satisfy the Firebase-hosted browser request, validate a supported restricted-key arrangement before provisioning or changing any key for that flow.
 - **Separate approvals pending** — Obtain a current approval for each live fictional Passenger and Partner test after confirming the exact entries. Keep OTP entry private. A separate decision is also needed for any Identity Platform upgrade, billable service activation, IAM change or project-wide phone enforcement. See the [security architecture](SECURITY_ARCHITECTURE.md).
 

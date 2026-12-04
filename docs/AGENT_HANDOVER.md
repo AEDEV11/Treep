@@ -5,7 +5,24 @@ Updated: 2026-12-05
 ## Phone authentication continuation from 7007c9f — 5 December 2026
 
 - Owner approved the two development package key corrections, PH SMS policy correction and official Android reCAPTCHA phone verification. Historical statements requiring approval for the two scoped corrections are superseded.
-- The shared native flow now distinguishes verification progress, supports cancellation and retry, and prevents late callbacks after OTP entry from taking an automatic credential action. The reCAPTCHA Android library is included for future Enterprise compatibility.
+- The shared native flow distinguishes verification progress, supports cancellation and retry, and ignores callbacks after OTP entry starts. Automatic credential use checks cancellation, Activity lifetime and the initiating account for linking or reauthentication. The resend cooldown survives recreation and changing the number in the same screen. The separate reCAPTCHA Android SDK is deferred to the Enterprise rollout.
+- Continuation started at `b94f6cb`. The IDE file reader can read both the Fedora Java 25 `conf` symlink path and its package-owned target, while the agent shell cannot. Gradle 9.9.3 is cached, and running its wrapper on complete Azul Java 21 still selects the repository's Java 25 daemon and fails before tasks. No system JDK repair is indicated by this comparison. Run the matrix in a Fedora terminal or IDE context with a complete Java 25 daemon.
+- The emulator artifact endpoint `storage.googleapis.com` cannot resolve in the agent shell. Resume the existing `demo-treep` suite from a network context that can fetch the emulator JAR. Reauthenticate project-authorized CLI accounts and reconnect the Samsung before the approved cloud reads and per-persona testing.
+
+The next local gate is this host-side Gradle command. Run it with the shell's complete Java 25 installation and measure APK timestamps from the start of the build.
+
+```sh
+./gradlew \
+  :core:identity:testDebugUnitTest :core:firebase:testDebugUnitTest \
+  :core:identity:assembleDebugAndroidTest \
+  :android:app-passenger:assembleDevDebug :android:app-passenger:assembleStagingDebug \
+  :android:app-passenger:assembleProdRelease :android:app-passenger:signingReport \
+  :android:app-partner:assembleDevDebug :android:app-partner:assembleStagingDebug \
+  :android:app-partner:assembleProdRelease :android:app-partner:signingReport \
+  -PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=false
+```
+
+Cached Firebase Auth `25.0.0` includes the SDK's browsable `RecaptchaActivity`. Confirm this activity in the fresh merged manifests and verify hosted browser return separately from fictional OTP and Play Integrity evidence. Both local Firebase dev configs match the intended project and package and select distinct keys.
 - This IDE terminal has no authorized Firebase or Google Cloud CLI principal, and ADB reported no attached device. Current key association and fingerprints, SMS regions, Identity Platform subtype, authorized domain, Play Integrity and browser return are pending. Fresh per-persona owner approval is also needed after reconfirming exact fictional entries.
 - The last live evidence remains Passenger HTTP 403 and Partner 17006. Track App Check throttle/token parsing independently. See the [acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) and [security architecture](SECURITY_ARCHITECTURE.md).
 - Partner `17020` follow-up: the workspace APK built about one minute before the reported failure has `FIREBASE_USE_EMULATORS=true` and uses the emulator-only host `10.0.2.2:9099`. This explains the transport failure if that APK was installed on the Samsung. For live development, rebuild and install using `:android:app-partner:installDevDebug -PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=false`. The attempted live assembly stopped at the missing Java 25 `java.security` file. ADB had no connected device for installed-build confirmation or retesting.

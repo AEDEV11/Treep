@@ -3,7 +3,7 @@
 ## 2026-12-05 — Phase 2.1 Android phone verification
 
 - Added localized security-verification progress and cancellation for Passenger and Partner, guarded native SDK callbacks, and improved expired-session recovery and resend protection.
-- Prepared the shared Android reCAPTCHA dependency for future Identity Platform phone protection. Recorded owner approval for native verification, the Android key correction and the PH SMS policy correction. Cloud changes and live attestation remain pending.
+- Documented the separate Android reCAPTCHA dependency for an approved future Identity Platform rollout. Native fallback stays in Firebase Auth. Recorded the shell access blocker for Java 25 and the approved scope for key and PH policy correction.
 
 ## 2026-12-04 — Owner removes TalkBack-specific roadmap requirements
 
