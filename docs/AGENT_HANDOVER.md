@@ -2,6 +2,16 @@
 
 Updated: 2026-12-04
 
+## Live fictional phone-auth readiness — 4 December 2026
+
+- Resume checkpoint: clean `main` at `0fc3d8c`, three commits ahead of `origin/main`. Current continuation changes are documentation only; no Firebase/cloud settings or app source changed.
+- ADB reports the Samsung SM-A366B / Android 17 online, with Passenger and Partner Development packages installed at version `0.1.0`. `accessibility_enabled=0`; TalkBack was not tested or enabled.
+- Firebase Console access to `treep-c0e36` failed under the currently signed-in browser account (“project does not exist or you do not have permission”). The Firebase CLI session was logged out after `firebase login:list --json` exposed cached credential material. Do not run JSON login-list diagnostics or print auth/config responses. Neither designated test-number entry was verified; no code was read.
+- No phone auth request, Auth user, profile/consent write, session change, verification record, or SMS was created. The historical deletion-request account was not used. The owner must verify both configured fictional entries first, then separately approve Passenger and Partner tests; the owner enters each configured OTP privately on the device.
+- Passenger test scope: dedicated Auth UID distinct from the historical deletion-request UID; validate canonical UID, synthetic profile/current consent completion, restored session, logout, and reauthentication. Partner scope: a separate dedicated UID, synthetic profile/current consent, and onboarding access only. No verification submission/review record.
+- Forced local validation: Firebase environment tests **4/4** and Philippine phone normalizer tests **2/2** passed. Source review shows App Check is installed for live configurations; the development debug provider requires its explicit dev-only flag and `treep-c0e36`, normal live builds use Play Integrity, and release builds reject the debug provider. Live attestation and remote provider configuration remain unverified.
+- No real SMS, cloud mutation, deploy, push, or Phase 3 work occurred. Firebase CLI reauthentication is required for read-only project checks. The prior credential-bearing diagnostic was followed by successful `firebase logout`; do not reproduce the credential values.
+
 ## Current checkpoint
 
 - Repository: `/home/adrielespiritu/Documents/AeDev/Treep`
@@ -12,7 +22,7 @@ Updated: 2026-12-04
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
 
-## Current acceptance checkpoint — 4 December 2026
+## Previous acceptance checkpoint — 4 December 2026
 
 - This continuation started from a clean worktree at `f1e924e` on `main`. The earlier handover notes about dirty `gradle.properties` and an untracked `gradle/gradle-daemon-jvm.properties` describe an earlier checkpoint; neither file was modified in this continuation. No unrelated owner edits were present or overwritten.
 - The Android responsive-label/source-test/screenshot batch is committed locally as `6c5494b` (`fix(android): support large text in localized controls`). The acceptance and owner/security documentation batch is separate; neither commit has been pushed.
@@ -24,7 +34,7 @@ Updated: 2026-12-04
 - The live fictional Philippine OTP configuration is not compatible with Treep's validator; no number was added and no real SMS was sent. No live Partner write/review/role grant, deletion processing, cloud mutation, publication, push, or Phase 3 work occurred. The historical account deletion request has not been refreshed and remains owner follow-up.
 - The [acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) and [owner decision register](PHASE_2_1_OWNER_DECISION_REGISTER.md) are the current status/action sources. Phase 2.1 is not accepted. Re-run dependency audits on or after 9 December 2026.
 
-## Owner-gate continuation — 4 December 2026
+## Earlier owner-gate continuation (superseded) — 4 December 2026
 
 - This continuation recovered clean `main` at `8f22bfd`, two commits ahead of `origin/main`. No owner modifications or screenshot evidence were present or changed. Documentation updates are committed locally in the current checkpoint; no push occurred.
 - Safe `gcloud auth list --filter=status:ACTIVE --format='value(account)'` reports `adriel.dev.123@gmail.com`; `gcloud config list --format='get(core.account,core.project)'` reports project `queueease-6f749`. The historical read-only `treep-c0e36` project description was denied under that identity and was not repeated. `npm run firebase:whoami` safely reports the separate Firebase CLI account `aedev98@gmail.com`. The owner register now uses account-neutral `gcloud auth login` steps and lists the minimum read-only permissions by task.

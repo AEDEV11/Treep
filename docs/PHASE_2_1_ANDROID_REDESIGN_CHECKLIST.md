@@ -12,6 +12,17 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 - No live deployment, infrastructure mutation, unapproved live data change, real SMS, Git push, publishing, or Phase 3 work.
 - The live Super Admin stays protected; deployment evidence is in `PROGRESS.md`.
 
+## Live fictional phone-auth continuation — 4 December 2026
+
+- [x] Confirmed the Samsung SM-A366B is connected; Passenger and Partner Development packages are installed. No app sign-in screen or phone-verification request was opened.
+- [x] Read the Firebase Console access error. The currently signed-in account cannot list `treep-c0e36`; the Firebase CLI session was revoked after a JSON login diagnostic exposed credential material. No test-number values or OTP codes were read.
+- [x] Forced local validation passed Firebase environment isolation tests **4/4** and Philippine phone normalizer tests **2/2**.
+- [ ] Reauthenticate to Firebase Console with an account that can read `treep-c0e36`; verify both owner-designated fictional phone entries appear, without sharing their configured codes.
+- [ ] Obtain separate explicit owner approvals for Passenger and Partner live authentication after the entries are verified. Do not reuse the historical deletion-request account.
+- [ ] Have the owner enter each configured OTP privately on the device. Validate Passenger UID/profile/consent/session restore/logout/reauthentication; validate Partner's distinct UID/profile/consent/onboarding access only.
+- [ ] Verify Firebase no-SMS behavior from the configured test entries, and validate live App Check without disabling or bypassing it. Do not create a Partner verification record.
+- [x] Recorded no live auth request, Auth/profile write, verification record, OTP capture, or SMS transmission during this continuation.
+
 ## Stage B — Credential helper
 
 - [x] Inspect helper and supported formats; parse active-account and bullet-list output; strip terminal controls; deduplicate; return only validated addresses.

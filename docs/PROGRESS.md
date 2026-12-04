@@ -2,7 +2,15 @@
 
 **As of:** 4 December 2026. **Current phase:** Phase 2.2 — Public website, branding and legal pages. **Status:** The reviewed Public website is deployed at `https://treep-c0e36.web.app`; legal content remains draft-only. The corrected Super Admin redesign is live on the separate Admin Hosting site as version `7e3035d4f2999005` and passed interactive checks on both Admin domains. Passenger/Partner live workflows, App Check readiness, fresh IAM/Storage/billing readbacks, TalkBack, legal/retention decisions and other Phase 2.1 gates remain open. Phase 3 is not authorized and has not started.
 
-## Owner-gate continuation — 4 December 2026
+## Phase 2.1 live fictional phone-auth continuation — 4 December 2026
+
+- Resumed from clean `main` checkpoint `0fc3d8c`, three commits ahead of `origin/main`. The Samsung SM-A366B / Android 17 is connected; Passenger and Partner Development packages are installed. TalkBack is disabled (`accessibility_enabled=0`); no device settings changed.
+- Could not verify the two designated fictional phone entries: Firebase Console reported that the current account lacks project access. No test-number map or OTP code was read. The Firebase CLI session was revoked after `firebase login:list --json` emitted cached credential material; reauthentication is needed for further Firebase CLI reads. No access retry was made under the denied Console identity.
+- No auth UI or phone-verification request was opened. No Passenger/Partner Auth user, profile, consent, session, or verification record was created or changed. No real SMS was sent. The historical deletion-request account was not used.
+- Forced local checks passed `:core:firebase:testDebugUnitTest` **4/4** and `:core:identity:testDebugUnitTest --tests com.aedev.treep.core.identity.model.PhilippinePhoneNumberTest` **2/2**. Source review confirms local environment guards and App Check provider selection; live attestation and the existing remote provider mismatch remain unverified.
+- Next: owner signs into the Firebase Console with read access and verifies both test entries without sharing codes. After that, obtain separate Passenger and Partner approvals, then have the owner enter each OTP privately on the device. Keep the Passenger test UID separate from the historical deletion request. Partner scope is profile completion/onboarding access only; no verification record. Do not deploy, push, or start Phase 3.
+
+## Earlier owner-gate continuation (superseded) — 4 December 2026
 
 - Checkpoint recovered at clean `main` HEAD `8f22bfd`, two commits ahead of `origin/main`. No owner modifications or screenshot assets were present or changed. No implementation change was needed for the remaining gates in this continuation.
 - `gcloud auth list --filter=status:ACTIVE --format='value(account)'` and safe config reads report active account `adriel.dev.123@gmail.com`, configured project `queueease-6f749`. The previous project read of `treep-c0e36` was denied and was not repeated. The safe Firebase CLI identity is `aedev98@gmail.com`; these identities are separate. Correct authentication/project commands and scoped read-only permissions are in the owner register.
