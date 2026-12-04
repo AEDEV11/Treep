@@ -1,6 +1,13 @@
 # Phase 2.1 Android Redesign Checklist
 
-Updated: 2026-12-04
+Updated: 2026-12-05
+
+## Phone authentication update — 5 December 2026
+
+- [x] Owner-approved native Firebase phone app verification through the shared Activity-backed Compose flow.
+- [x] Add an English and Filipino device-verification state, cancellation and retry. Preserve explicit sign-in, linking and reauthentication actions.
+- [ ] Apply and verify the authorized development key and PH policy corrections once project access is available.
+- [ ] Verify official browser return and Play Integrity separately on Android. Reconfirm the fictional entries and obtain separate Passenger and Partner test approvals before attempting either live flow.
 
 Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, **Awaiting legal decision**, and **REMOVED BY OWNER DECISION**. TalkBack-specific implementation, testing, and acceptance were removed by owner decision on 2026-12-04; they are not deferred or scheduled for any phase. Existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain in scope. The current detailed status is in the [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md).
 

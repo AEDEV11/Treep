@@ -1,6 +1,14 @@
 # Phase 2.1 Owner Decision Register
 
-Updated: 2026-12-04
+Updated: 2026-12-05
+
+## Phone authentication approvals — 5 December 2026
+
+The owner approved official Firebase Android phone app verification, including automatic reCAPTCHA fallback in both apps, and two scoped cloud corrections for `treep-c0e36`.
+
+- **Approved** — Add the verified Passenger and Partner dev package/signing pairs to the affected Android key while preserving existing entries and API restrictions. Enable PH while preserving the SMS policy for every other region. A project-authorized principal is required to apply and verify these changes.
+- **Open decision** — If the existing Android key cannot satisfy the Firebase-hosted browser request, validate a supported restricted-key arrangement before provisioning or changing any key for that flow.
+- **Separate approvals pending** — Obtain a current approval for each live fictional Passenger and Partner test after confirming the exact entries. Keep OTP entry private. A separate decision is also needed for any Identity Platform upgrade, billable service activation, IAM change or project-wide phone enforcement. See the [security architecture](SECURITY_ARCHITECTURE.md).
 
 This register turns the remaining Phase 2.1 gates into concrete owner actions. It documents recommendations and read-only findings; the separately recorded phone-auth approvals are limited to the approved fictional identities and test steps. It does not authorize any verification record, deletion, cloud mutation, publication, or deployment.
 

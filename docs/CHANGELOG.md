@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 — Phase 2.1 Android phone verification
+
+- Added localized security-verification progress and cancellation for Passenger and Partner, guarded native SDK callbacks, and improved expired-session recovery and resend protection.
+- Prepared the shared Android reCAPTCHA dependency for future Identity Platform phone protection. Recorded owner approval for native verification, the Android key correction and the PH SMS policy correction. Cloud changes and live attestation remain pending.
+
 ## 2026-12-04 — Owner removes TalkBack-specific roadmap requirements
 
 - Removed TalkBack-specific implementation, testing, and acceptance from Phase 2.1 and every future phase. Status is **REMOVED BY OWNER DECISION**, not passed or deferred.

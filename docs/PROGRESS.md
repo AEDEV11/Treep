@@ -1,5 +1,10 @@
 # Project progress
 
+## Phase 2.1 phone authentication — 5 December 2026
+
+- Continued from `7007c9f` with owner approval for official Firebase app verification, development Android key corrections and PH SMS policy correction. Shared Android verification and Enterprise dependency preparation are in the working batch.
+- Current CLI authorization and a connected Android device are outstanding. Passenger 403, Partner 17006, separate App Check errors and live attestation remain open. Existing Phase 2.1 approval boundaries and other phase decisions still apply.
+
 **As of:** 4 December 2026. **Current phase:** Phase 2.2 — Public website, branding and legal pages. **Status:** The reviewed Public website is deployed at `https://treep-c0e36.web.app`; legal content remains draft-only. The corrected Super Admin redesign is live on the separate Admin Hosting site as version `7e3035d4f2999005` and passed interactive checks on both Admin domains. Passenger/Partner live workflows, App Check readiness, legal/retention decisions and other Phase 2.1 gates remain open. TalkBack-specific implementation, testing, and acceptance were **REMOVED BY OWNER DECISION** from all phases on 4 December; existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain. Phase 3 is not authorized and has not started.
 
 ## Owner decision and live-auth update — 4 December 2026

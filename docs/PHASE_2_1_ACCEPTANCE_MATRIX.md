@@ -1,10 +1,19 @@
 # Phase 2.1 Acceptance Matrix
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 
-This continuation began from clean `main` at `0fc3d8c` (three commits ahead of `origin/main`). This update records the current live-auth access gate and local validation only; no source code, Firebase configuration, live account, or screenshot asset was changed. This matrix records acceptance evidence, not production readiness.
+## Phone authentication remediation — 5 December 2026
 
-**Overall status: Phase 2.1 is not accepted.** Local UI, Firebase environment-guard tests, and Philippine phone-normalizer tests passed. Read-only access to `treep-c0e36` is restored; both designated fictional phone entries were verified without reading or recording their codes. Passenger and Partner tests were separately approved. The Passenger attempt fails with HTTP 403 `Permission denied on the service`; no successful sign-in/profile/session evidence is established. Read-only key metadata identifies a package-restriction mismatch as the strongest cause. The Partner flow has not yet been completed. App Check attestation, remaining billing/legal-retention decisions, and the scheduled dependency re-audit remain open. **TalkBack-specific requirements are REMOVED BY OWNER DECISION**, not passed or deferred. Existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain in scope. Phase 3 has not started.
+| Requirement | State | Evidence or next gate |
+|---|---|---|
+| Correct Android key restrictions for both dev packages | Blocked by environment | Checkpoint `7007c9f` shows Passenger HTTP 403 and a Partner-only restriction on the inspected key. The current local dev configs select distinct keys, so match each key to the applicable cloud restriction before editing. The local debug keystore fingerprints match the registration evidence recorded earlier. Verify current registrations, preserve existing entries and API targets, and recheck Identity Toolkit and Secure Token with authorized access. |
+| Enable the Philippines in the SMS policy | Blocked by environment | Partner last returned 17006. The owner approved enabling PH while preserving all other regions and restrictions. Current policy and result require authorized access. |
+| Native SDK app verification for Passenger and Partner | Implemented but unverified live | Shared Activity-backed Firebase SDK path, bilingual progress and cancellation, retry, expiry handling and duplicate protection. Capture Play Integrity and official browser return separately from fictional OTP success. |
+| Controlled fictional OTP for both personas | Awaiting explicit approval | Recheck exact fictional entries in memory. Obtain a separate current approval for each persona and leave OTP entry to the owner. Verify distinct Firebase UIDs, session restore, logout and reauthentication. |
+| Enterprise phone bot and SMS toll fraud defense | Awaiting explicit approval | Android dependency preparation only. See the [security architecture](SECURITY_ARCHITECTURE.md) for platform status, compatibility, billing, threshold and rollback gates. |
+| Firebase App Check | Implemented but unverified live | Historical Passenger throttle and Partner token parse error remain separate from Auth app verification. No new token fetch was initiated. |
+
+**Overall status: Phase 2.1 is not accepted.** The phone-auth table above contains current evidence and approvals. The existing App Check, billing and legal retention decisions, and scheduled dependency re-audit remain open. TalkBack-specific requirements remain **REMOVED BY OWNER DECISION**. Standard Android accessibility semantics, localization and large-text support remain in scope. Phase 3 has not started.
 
 Status labels used: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, **Awaiting legal decision**, and **REMOVED BY OWNER DECISION**.
 

@@ -1,6 +1,14 @@
 # Agent Handover
 
-Updated: 2026-12-04
+Updated: 2026-12-05
+
+## Phone authentication continuation from 7007c9f — 5 December 2026
+
+- Owner approved the two development package key corrections, PH SMS policy correction and official Android reCAPTCHA phone verification. Historical statements requiring approval for the two scoped corrections are superseded.
+- The shared native flow now distinguishes verification progress, supports cancellation and retry, and prevents late callbacks after OTP entry from taking an automatic credential action. The reCAPTCHA Android library is included for future Enterprise compatibility.
+- This IDE terminal has no authorized Firebase or Google Cloud CLI principal, and ADB reported no attached device. Current key association and fingerprints, SMS regions, Identity Platform subtype, authorized domain, Play Integrity and browser return are pending. Fresh per-persona owner approval is also needed after reconfirming exact fictional entries.
+- The last live evidence remains Passenger HTTP 403 and Partner 17006. Track App Check throttle/token parsing independently. See the [acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) and [security architecture](SECURITY_ARCHITECTURE.md).
+- The local debug keystore SHA-1 and SHA-256 match both historically recorded dev registrations. The current API-key restriction, registrations and SMS policy still require fresh readback. `npm run test:emulators` stopped before running tests because the Firestore emulator download was unreachable. The redacted scan of `firestore-debug.log` found 0 credential-pattern matches.
 
 ## Owner decision and live fictional phone-auth status — 4 December 2026
 
