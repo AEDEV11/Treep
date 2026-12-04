@@ -4,8 +4,13 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
@@ -25,6 +30,7 @@ import com.aedev.treep.core.identity.auth.PhoneVerificationStart
 import com.aedev.treep.core.identity.auth.UnavailableIdentityAuthRepository
 import com.aedev.treep.core.identity.data.UnavailableIdentityProfileRepository
 import com.aedev.treep.core.identity.domain.IdentityUseCases
+import com.aedev.treep.core.identity.R as IdentityR
 import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.model.IdentityStatus
 import com.aedev.treep.core.identity.model.PolicyDocuments
@@ -45,6 +51,7 @@ import com.aedev.treep.core.identity.ui.ProfileCompletionScreen
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
@@ -107,9 +114,126 @@ class PassengerRedesignUiTest {
     }
 
     @Test
+    fun largeTextControlsExposeFullLabelsAndAccessibleTouchTargets() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val density = context.resources.displayMetrics.density
+        val viewModel = createPreviewViewModel(context)
+        val googleLabel = context.getString(IdentityR.string.identity_google_sign_in)
+        val currentScreen = mutableStateOf<@Composable () -> Unit>({})
+
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 1.5f)) {
+                currentScreen.value.invoke()
+            }
+        }
+        composeRule.runOnIdle {
+            currentScreen.value = {
+                TreepTheme(darkTheme = false) {
+                    IdentitySignInScreen(
+                        viewModel = viewModel,
+                        webClientId = "synthetic",
+                        onPhone = {},
+                        onComplete = {},
+                        onBack = {},
+                        isPartner = false,
+                    )
+                }
+            }
+        }
+
+        val googleButton = composeRule.onNodeWithText(googleLabel)
+        googleButton.assertIsDisplayed().assertHasClickAction()
+        assertTouchTargetAtLeast48Dp(googleButton, density)
+        val googleText = composeRule.onNodeWithText(googleLabel, useUnmergedTree = true)
+        val minimumGoogleLabelHeightDp = if (googleLabel.length >= 24) 34f else 15f
+        assertTrue(
+            "Google label should remain readable at large text",
+            googleText.fetchSemanticsNode().boundsInRoot.height / density >= minimumGoogleLabelHeightDp,
+        )
+
+        composeRule.runOnIdle {
+            currentScreen.value = {
+                TreepTheme(darkTheme = false) {
+                    PassengerWorkspaceShell(
+                        profile = UserProfile.previewSample(displayName = "Maria Clara"),
+                        isGuest = false,
+                        onSettings = {},
+                        onLinkPhone = {},
+                        onSignIn = {},
+                        onBack = null,
+                    )
+                }
+            }
+        }
+
+        val bookingsLabel = context.getString(IdentityR.string.nav_bookings)
+        val bookingsItem = composeRule.onNodeWithText(bookingsLabel)
+        bookingsItem.assertIsDisplayed().assertHasClickAction()
+        assertTouchTargetAtLeast48Dp(bookingsItem, density)
+        val bookingsText = composeRule.onNodeWithText(bookingsLabel, useUnmergedTree = true)
+        val minimumBookingsLabelHeightDp = if (bookingsLabel.contains(' ')) 30f else 15f
+        assertTrue(
+            "Bookings label should remain readable at large text",
+            bookingsText.fetchSemanticsNode().boundsInRoot.height / density >= minimumBookingsLabelHeightDp,
+        )
+    }
+
+    @Test
+    fun phoneFormKeepsSendActionReachableWithImeVisible() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val density = context.resources.displayMetrics.density
+        val authActions = object : PhoneAuthenticationActions {
+            override suspend fun requestPhoneCode(
+                activity: Activity,
+                phoneNumber: String,
+                resendId: String?,
+                linkToCurrentUser: Boolean,
+                reauthenticate: Boolean,
+            ) = PhoneVerificationStart.CodeSent("synthetic-session")
+
+            override suspend fun verifyPhoneCode(
+                verificationId: String,
+                code: String,
+                linkToCurrentUser: Boolean,
+                reauthenticate: Boolean,
+            ) = SignedInUser("synthetic-uid", "Juan", null, "+639171234567", false, true, null)
+        }
+
+        composeRule.setContent {
+            TreepTheme(darkTheme = false) {
+                PhoneAuthenticationScreen(
+                    authActions = authActions,
+                    linkToCurrentUser = false,
+                    initialPhoneNumber = "",
+                    onComplete = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        val phoneField = composeRule.onNode(hasSetTextAction())
+        phoneField.performClick()
+        phoneField.performTextInput("09171234567")
+        composeRule.waitForIdle()
+
+        val sendCode = composeRule.onNodeWithText(context.getString(IdentityR.string.identity_send_code))
+        sendCode.assertIsDisplayed().assertHasClickAction()
+        assertTouchTargetAtLeast48Dp(phoneField, density)
+        assertTouchTargetAtLeast48Dp(sendCode, density)
+
+        val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val output = File(context.externalCacheDir, "screenshots/accessibility").apply { mkdirs() }
+        FileOutputStream(File(output, "passenger-phone-ime-large-text.png")).use { stream ->
+            screenshot.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        }
+    }
+
+    @Test
     fun capturePassengerRedesignScreenshots() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("captureScreenshots") == "true")
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val scenarioDark = InstrumentationRegistry.getArguments().getString("captureTheme") == "dark"
         val outDir = File(context.externalCacheDir, "screenshots/passenger").apply { mkdirs() }
         val viewModel = createPreviewViewModel(context)
         val sampleProfile = UserProfile.previewSample(
@@ -143,7 +267,7 @@ class PassengerRedesignUiTest {
             }
         }
 
-        fun saveScreen(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
+        fun saveScreen(name: String, darkTheme: Boolean = scenarioDark, content: @Composable () -> Unit) {
             composeRule.runOnIdle {
                 currentScreen.value = { TreepTheme(darkTheme = darkTheme) { content() } }
             }
@@ -179,7 +303,7 @@ class PassengerRedesignUiTest {
                 }
             }
         }
-        composeRule.onNodeWithText("Send code").performClick()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.identity_send_code)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("4829")
         writePng("06-otp-verification-light")
 
@@ -217,10 +341,10 @@ class PassengerRedesignUiTest {
                 }
             }
         }
-        composeRule.onNodeWithText("Bookings").performClick()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.nav_bookings)).performClick()
         writePng("12-bookings-empty-light")
 
-        composeRule.onNodeWithText("Profile").performClick()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.nav_profile)).performClick()
         writePng("13-profile-light")
 
         saveScreen("14-settings-light") {
@@ -248,5 +372,12 @@ class PassengerRedesignUiTest {
         val sessionManager = IdentitySessionManager(env, authRepo, profileRepo, IdentityAppMode.PASSENGER)
         val useCases = IdentityUseCases(authRepo, GoogleCredentialManager(context, authRepo), profileRepo)
         return IdentityViewModel(sessionManager, useCases)
+    }
+
+    private fun assertTouchTargetAtLeast48Dp(node: SemanticsNodeInteraction, density: Float) {
+        val bounds = node.fetchSemanticsNode().boundsInRoot
+        val minimum = 48f * density
+        assertTrue("Touch target width is below 48dp: ${bounds.width / density}dp", bounds.width >= minimum)
+        assertTrue("Touch target height is below 48dp: ${bounds.height / density}dp", bounds.height >= minimum)
     }
 }

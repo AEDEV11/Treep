@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -171,8 +172,8 @@ fun TreepTopAppBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(horizontal = 12.dp),
+                    .heightIn(min = 64.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (onBack != null) {
@@ -205,7 +206,8 @@ fun TreepTopAppBar(
                                 text = title,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = extended.ink,
-                                maxLines = 1,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -214,7 +216,8 @@ fun TreepTopAppBar(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = extended.muted,
-                                maxLines = 1,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -261,11 +264,13 @@ fun TreepBottomNavigation(
                     },
                     label = {
                         Text(
+                            modifier = Modifier.fillMaxWidth(),
                             text = destination.label,
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             ),
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis,
                         )
                     },

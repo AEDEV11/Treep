@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -68,6 +69,58 @@ class PartnerRedesignUiTest {
         assertNull(parsePartnerApplicationType("ASSIGNED_DRIVER"))
         assertNull(parsePartnerApplicationType("FUTURE_PARTNER_TYPE"))
         assertNull(parsePartnerApplicationType(null))
+    }
+
+    @Test
+    fun partnerFormScrollsToFocusedFieldAndKeepsContinueVisibleWithIme() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val viewModel = createNoOpCallableViewModel(context)
+        val currentScreen = mutableStateOf<@Composable () -> Unit>({})
+
+        composeRule.setContent {
+            currentScreen.value.invoke()
+        }
+        composeRule.runOnIdle {
+            currentScreen.value = {
+                TreepTheme(darkTheme = false) {
+                    PartnerOnboardingScreen(
+                        viewModel = viewModel,
+                        requestId = "synthetic-ime-request",
+                        partnerType = PartnerType.INDEPENDENT_DRIVER,
+                        userPhoneNumber = "+639181234567",
+                        initialData = mapOf(
+                            "legalName" to "Maria Santos",
+                            "email" to "maria.santos@operator.test",
+                            "addressLine" to "42 Provincial Highway",
+                            "barangay" to "San Isidro",
+                            "cityOrMunicipality" to "Calamba",
+                            "province" to "Laguna",
+                        ),
+                        requiredDocuments = emptyList(),
+                        uploadedCategoriesForRevision = emptyList(),
+                        startResubmission = false,
+                        onSubmitted = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        // The populated TextField semantics expose the entered value rather than its floating label.
+        // In this independent-driver step, Province is the sixth editable field.
+        val provinceField = composeRule.onAllNodes(hasSetTextAction())[5]
+        provinceField.performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        provinceField.assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.identity_continue))
+            .assertIsDisplayed()
+
+        val screenshot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val output = File(context.externalCacheDir, "screenshots/accessibility").apply { mkdirs() }
+        FileOutputStream(File(output, "partner-form-ime-large-text.png")).use { stream ->
+            screenshot.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        }
     }
 
     @Test
@@ -246,6 +299,7 @@ class PartnerRedesignUiTest {
     fun capturePartnerRedesignScreenshots() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("captureScreenshots") == "true")
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val scenarioDark = InstrumentationRegistry.getArguments().getString("captureTheme") == "dark"
         val outDir = File(context.externalCacheDir, "screenshots/partner").apply { mkdirs() }
         val viewModel = createNoOpCallableViewModel(context)
         val partnerProfile = UserProfile.previewSample(
@@ -267,7 +321,7 @@ class PartnerRedesignUiTest {
             }
         }
 
-        fun saveScreen(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
+        fun saveScreen(name: String, darkTheme: Boolean = scenarioDark, content: @Composable () -> Unit) {
             composeRule.runOnIdle {
                 currentScreen.value = { TreepTheme(darkTheme = darkTheme) { content() } }
             }
@@ -311,10 +365,10 @@ class PartnerRedesignUiTest {
         }
         writePng("06-onboarding-personal-light")
 
-        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.identity_continue)).performClick()
         writePng("07-document-upload-light")
 
-        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText(context.getString(IdentityR.string.identity_continue)).performClick()
         writePng("08-submission-review-light")
 
         saveScreen("09-verification-status-needs-info-light") {
