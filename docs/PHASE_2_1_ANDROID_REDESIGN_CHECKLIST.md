@@ -1,8 +1,8 @@
 # Phase 2.1 Android Redesign Checklist
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 
-Status key: **Done** = implemented and verified in this repository/session; **Partial** = implementation exists but acceptance is incomplete or unverified; **Pending** = not yet completed. Prior reports are not treated as current test evidence unless repository artifacts support them.
+Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, and **Awaiting legal decision**. The current detailed status is in the [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md).
 
 ## Resume checkpoint and protections
 
@@ -41,9 +41,10 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] The shared identity review found and fixed two fail-closed gaps: unknown/missing verification states and invitation-only partner types no longer become editable drafts; phone OTP now follows explicit sign-in, account-link, or reauthentication intent and requires the original signed-in user for link/reauth.
 - [x] Continued auth/account review found that Google sign-in could implicitly link to any current user and a cancelled phone request could still start automatic authentication. Google now follows explicit sign-in; callbacks from a cancelled in-flight request are ignored and its resend state is released, while automatic verification after a normal code-sent return remains enabled. Failed account-deletion requests close the confirmation so the localized error is visible; added Compose coverage. Source checkpoint: `3a02eb0`.
 - [x] Passenger `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
-- [x] Passenger connected production-config instrumentation passed 4/4 on Samsung SM-A366B (Android 17), covering the recoverable empty-config, guest/navigation and synthetic screenshot cases. This does not validate live authentication.
+- [x] Passenger production-config connected suite now has 5 passed, 0 failed, and 1 screenshot-only skip on Samsung SM-A366B (Android 17), including large-text and phone-form IME cases. This does not validate live authentication.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/passenger/`; inspected home light/dark. Test fixtures use synthetic sample data.
-- [ ] Validate auth/navigation regression, accessibility, large text, IME and scroll behavior on an actual device.
+- [x] On device, verify selected auth/navigation labels at 1.5× font scale in English and Filipino, plus Passenger phone-form IME reachability.
+- [ ] Verify screen-reader speech, focus order, and announcements with TalkBack; it was disabled during this run.
 - [x] Passenger shell checkpoint: `9db1e04`. Full Passenger acceptance remains partial until screen-state, language, accessibility and live-flow gates are complete.
 
 ## Stage F — Partner redesign
@@ -52,9 +53,10 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Partner onboarding carries the server `requirementsVersion` into the document step, displays an explicit unavailable state when the server returns no required document categories, and uses localized upload-success copy. State is keyed by request ID. Missing required fields now show inline validation and stage-specific document, declaration, and Philippine phone guidance. Missing or unsupported verification types now show a localized retry state instead of silently selecting another type. The phone gate uses the shared Philippine mobile-number normalizer, not a country-code prefix check.
 - [x] Verification-listener decoding rejects unknown or missing backend status/type values, including invitation-only `ASSIGNED_DRIVER`, rather than treating them as an editable draft. Parser tests cover every supported status and both supported self-service partner types.
 - [x] Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks succeeded; dev JVM unit-test task succeeded, with no app JVM unit-test sources present.
-- [x] Partner connected production-config instrumentation passed 9/9 on Samsung SM-A366B (Android 17), covering supported role/parser, onboarding, required-field, checklist, phone-validation, workspace and synthetic screenshot cases. This does not validate live onboarding.
+- [x] Partner production-config connected suite has 9 passed, 0 failed, and 1 screenshot-only skip on Samsung SM-A366B (Android 17), covering supported role/parser, onboarding, required-field, checklist, phone-validation, workspace and synthetic screenshot cases. This does not validate live onboarding.
 - [x] Inherited rendered screenshots exist in `docs/screenshots/android-redesign/partner/`; inspected light/dark dashboards and onboarding. Test fixtures use synthetic sample data.
-- [ ] Validate blank-phone gate, keyboard/IME, upload progression, verification state, accessibility and role navigation on an actual device.
+- [x] On device, verify selected English/Filipino auth and onboarding labels at 1.5× font scale, focused-field scrolling, and Partner Continue visibility with IME.
+- [ ] Verify screen-reader speech and the live blank-phone/verified-phone gate; live phone verification has no compatible configured fictional Philippine number.
 - [x] Partner shell checkpoint: `f0e5fff`; shared identity/onboarding checkpoint: `ff20604`; localized-error/onboarding-validation batch: `d6b504a`; unsupported Partner type guard: `2f01aea`; strict Philippine phone validation: `b30b5e3`. Full Partner acceptance remains partial pending remaining screen-state and live-flow review.
 
 ## Stage G — Live Android Firebase configuration and device validation
@@ -65,7 +67,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] SDK 37 minor API catalog and dependent Android library build scripts are committed in `a98b05e`.
 - [x] Read-only Firebase CLI listing confirmed both existing development Android registrations in `treep-c0e36`; local Google Services package/app IDs and web OAuth clients match. `signingReport` and Firebase SHA readbacks match SHA-1 and SHA-256 for both registrations.
 - [x] Live `devDebug` BuildConfig selection was verified in the prior build: project `treep-c0e36`, emulators disabled, debug App Check enabled only for the dev debug build. This continuation used production-config tests and did not reset or change installed `.dev` app data.
-- [x] Wireless ADB reconnected to Samsung SM-A366B (Android 17). Core identity and production-config Passenger/Partner connected suites passed 23/23. API 35/API 37 AVD startup remains a separate failure (emulator RenderThread SIGSEGV).
+- [x] Earlier combined connected run passed 23 tests across identity and Passenger/Partner; the latest per-module run passed 10 identity, 5 Passenger, and 9 Partner cases, with screenshot-only skips noted above. API 35/API 37 AVD startup remains a separate failure (emulator RenderThread SIGSEGV).
 - [ ] Complete any additional live sign-in/session/profile/consent paths only within the existing owner authorization. Do not send real SMS, process the existing deletion request, or create a live verification record.
 - [x] APK output paths were located under each app's `build/outputs/apk/{dev,staging,prod}/debug/`; current sizes and hashes are recorded in `AGENT_HANDOVER.md`.
 
@@ -80,7 +82,7 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 ## Stage I — Final regression
 
 - [x] Passenger and Partner `devDebug`, `stagingDebug`, and `prodDebug` assembly tasks; both live `devDebug` builds also passed with `-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=true`. Latest matrix passed after checkpoint `3a02eb0`.
-- [x] Design-system, Firebase, and identity JVM tests passed 3/3, 4/4, and 17/17. Core identity connected tests passed 10/10; Passenger and Partner production-config connected suites passed 4/4 and 9/9, including the account-deletion error Compose case.
+- [x] The earlier JVM matrix passed design-system 3/3, Firebase 4/4, and identity 17/17. Latest core identity connected tests passed 10/10; Passenger and Partner production-config connected suites passed 5/5 and 9/9, with one screenshot-only skip in each.
 - [x] Functions domain unit tests passed 2/2. Public and Admin production builds completed with `env OPENSSL_CONF=/dev/null npm run build:web`.
 - [x] Latest Public Playwright regression passed 18 tests with 1 Hosting-only test skipped (the screenshot-writing test was excluded to preserve inherited screenshots). Earlier complete run passed 19 tests with 1 Hosting-only skip.
 - [x] Connected Compose tests ran on physical Android 17: identity 10/10, Passenger 4/4, Partner 9/9. Two targeted screenshot instrumentation methods also passed 1/1 each.
@@ -88,13 +90,14 @@ Status key: **Done** = implemented and verified in this repository/session; **Pa
 - [x] Admin compiled browser smoke passed in Chromium at 1440×900 and 390×844 with successful render/reload, loaded assets, no exceptions or failed requests, and no App Check request on the login page. Firefox/WebKit binaries are unavailable. No credentials were submitted.
 - [x] `git diff --check` and official logo hash verified for this checkpoint.
 - [x] Captured 30 actual synthetic-fixture Android UI screenshots (15 Passenger, 15 Partner) at 1080×2340 in `docs/screenshots/phase-2.1-device/`. Inherited `docs/screenshots/android-redesign/` remains untouched; screenshots do not represent live account data.
-- [ ] Validate Filipino rendering, large-text/accessibility, IME/keyboard and system-bar behavior; the current connected suite does not cover those gates.
+- [x] Verify sampled Filipino/English large-text labels, Passenger/Partner IME reachability and focused-field scroll, plus visual status/navigation-bar clearance on device.
+- [ ] Verify TalkBack speech, focus order and announcements; TalkBack remained disabled in this run.
 - [x] Update project handover, checklist, progress, changelog and dependency audit with executed results. Phase 2.1 remains open; Phase 3 has not started.
 
 ## Toolchain note
 
 Use `/usr/lib/jvm/java-25-openjdk` as process-local `JAVA_HOME`; Gradle 9.9.3 and Java 25.0.5 passed. The Android SDK exists at `/home/adrielespiritu/Android/Sdk`, although `ANDROID_HOME` is unset and tools are not all on `PATH`. Node commands require process-local `OPENSSL_CONF=/dev/null`; npm/Google Storage DNS resolves. `/dev/kvm` exists; AVD startup previously segfaulted in emulator `RenderThread`. Wireless ADB is connected to the physical Android 17 device. Firebase CLI readbacks work, but the documented active gcloud identity lacks access for IAM, Storage and billing reads.
 
-## Latest acceptance update — 2026-12-03
+## Latest acceptance update — 2026-12-04
 
-The persistent [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) is the current status source. Connected production-config UI coverage and screenshot capture passed; live Google/phone/verification flows, targeted accessibility/IME checks, GCP IAM/Storage/billing readbacks, App Check 403 diagnosis, and legal/retention decisions remain open. Phase 2.1 is not accepted and Phase 3 has not started.
+The [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) is the current status source. Identity connected tests passed 10/10, Passenger 5/5 plus one screenshot-only skip, Partner 9/9 plus one screenshot-only skip; focused large-text and IME cases passed on the Samsung SM-A366B running Android 17. Eight clean synthetic app captures are saved under `docs/screenshots/phase-2.1-device/large-text/{en-GB,fil-PH}/`. TalkBack speech remains unverified. The test app locale and font scale, system locale, and accessibility settings were restored to their original values; `wm size` remains 1080×2340 and density 450. Live phone/Partner flows, App Check provider/token reconciliation, GCP IAM/Storage/billing readbacks, and legal/retention decisions remain open. Phase 2.1 is not accepted and Phase 3 has not started.

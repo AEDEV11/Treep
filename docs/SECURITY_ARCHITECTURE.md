@@ -98,3 +98,13 @@ firebase hosting:clone treep-c0e36-admin@6d4f58ff87ecb5f0 treep-c0e36-admin:live
 ```
 
 The trusted script requires the exact UID, exact expected Auth email for `--apply`, project `treep-c0e36`, and a recorded owner authorization reference; it refuses emulator variables and inactive accounts. Dry-run and apply usage are in `DEPLOYMENT_GUIDE.md`. No Auth provider/domain, App Check enforcement, IAM, Functions, Rules, Storage, or Public Hosting setting was changed by this deployment. Afterward, the owner updated the existing restricted reCAPTCHA key's allowed-domain list in console; no broad-domain setting was enabled. Phase 2.1 remains open for Passenger/Partner and phone workflows, IAM/Storage review and remaining legal/retention gates. Phase 3 remains unstarted.
+
+## Fresh Phase 2.1 read-only review — 4 December 2026
+
+This section supersedes earlier statements in this file when describing current App Check, GCP identity access, or today's read freshness. The more detailed evidence and staged proposals are in [PHASE_2_1_OWNER_DECISION_REGISTER.md](PHASE_2_1_OWNER_DECISION_REGISTER.md); the full gate list is in [PHASE_2_1_ACCEPTANCE_MATRIX.md](PHASE_2_1_ACCEPTANCE_MATRIX.md).
+
+- Firebase lists six existing App Check apps. Aggregate `appcheck:apps:list` says all six are not configured, while direct per-app provider reads report reCAPTCHA Enterprise configured with 3600-second TTL. Android additionally reports Play Integrity `n/a` / `NO_INTEGRITY`. The local Admin live-development site key matches the Admin app provider readback; its minimum score is 0.5. Reconciliation and real Android attestation remain open.
+- Fresh enforcement listing: Authentication, Firestore and Storage are Unenforced; AI Logic and Realtime Database are Off; SQL Connect and replay protection are Off. The callable Functions source sets `enforceAppCheck: !isEmulator`; deployed settings were not freshly read, so treat that as source configuration only.
+- A previous headless Admin SDK token request returned HTTP 403 and a one-day `appCheck/initial-throttle`; no retry occurred inside that window. No provider, key, allowed domain or enforcement setting changed. Do not weaken reCAPTCHA restrictions or enforcement to make automation pass.
+- The current gcloud principal does not have access to project `treep-c0e36`; one read-only project description was denied and was not retried. The earlier runtime IAM, Storage and billing readbacks in this file are historical and require refresh under a project-authorized, read-only principal before they are used for a migration decision.
+- No GCP/Firebase resource or live record was changed. The dependency graph was not re-audited on 4 December; the next scheduled review remains on or after 9 December 2026.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 — Phase 2.1 large-text, locale and IME acceptance
+
+- Shared Compose app bars, bottom navigation and primary/outlined/Google buttons now allow long English and Filipino labels to wrap at large font sizes while keeping button text centered.
+- Added connected UI cases for 1.5× text scaling, 48 dp touch targets, Passenger phone-form keyboard reachability, and Partner focused-field scrolling/Continue reachability. Passenger, Partner and identity connected suites passed 5/5, 9/9 and 10/10 respectively, with one screenshot-only skip in each Passenger/Partner suite.
+- Captured eight clean synthetic app screenshots at 1.5× font scale in English and Filipino under `docs/screenshots/phase-2.1-device/large-text/`. TalkBack spoken navigation remains unverified. Updated the acceptance matrix, device checklist, owner decision register, handover, and security/current-status records.
+- No Firebase/GCP configuration or live record changed; no SMS, deletion processing, publication, push, or Phase 3 work occurred.
+
 ## 2026-12-03 — Phase 2.1 connected validation and acceptance matrix
 
 - Aligned three Android instrumentation assertions with the user-visible localized error and scrollable settings layout (`200ca2a`). Physical Android 17 connected suites passed: identity 10/10, Passenger 4/4, Partner 9/9.

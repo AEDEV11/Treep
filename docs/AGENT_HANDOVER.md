@@ -1,6 +1,6 @@
 # Agent Handover
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 
 ## Current checkpoint
 
@@ -11,6 +11,18 @@ Updated: 2026-12-03
 - Checkpoints: helper `73d055e`; resume docs `62d409f`; design system `528baeb`; OAuth config `199aaf2`; SDK catalog `a98b05e`; shared identity/onboarding `ff20604`; Partner app `f0e5fff`; Passenger app `9db1e04`; localized error/validation batch `d6b504a`; unsupported type guard `2f01aea`; phone validation `b30b5e3`.
 - Owner files that must remain untouched and unstaged: `gradle.properties` (modified) and `gradle/gradle-daemon-jvm.properties` (untracked).
 - Preserve all remaining inherited work; do not reset, stash, discard, or overwrite it.
+
+## Current acceptance checkpoint — 4 December 2026
+
+- This continuation started from a clean worktree at `f1e924e` on `main`. The earlier handover notes about dirty `gradle.properties` and an untracked `gradle/gradle-daemon-jvm.properties` describe an earlier checkpoint; neither file was modified in this continuation. No unrelated owner edits were present or overwritten.
+- The Android responsive-label/source-test/screenshot batch is committed locally as `6c5494b` (`fix(android): support large text in localized controls`). The acceptance and owner/security documentation batch is separate; neither commit has been pushed.
+- Shared Compose app bars, bottom navigation and primary/outlined/Google buttons now wrap longer labels to two lines at large font sizes. Passenger and Partner instrumentation now covers 1.5× text, minimum 48 dp touch targets, phone-form IME reachability, and focused-field scroll/reachability.
+- Physical device: Samsung SM-A366B, Android 17 / API 37, 1080×2340 at density 450. Passenger connected suite: 5 passed, 0 failed, 1 screenshot-only skip; Partner: 9 passed, 0 failed, 1 screenshot-only skip; identity: 10 passed. Passenger/Partner large-text visual cases and each targeted IME test passed. Design-system unit tests passed. XML reports are in their Gradle `build/outputs/androidTest-results/connected` directories.
+- Eight synthetic app-only English and Filipino large-text PNGs are under `docs/screenshots/phase-2.1-device/large-text/{en-GB,fil-PH}/`; existing screenshot assets were preserved. TalkBack was not enabled, so spoken navigation remains unverified. App locale/font scale and accessibility settings were restored; device display size and density remain 1080×2340 / 450 dpi.
+- Read-only App Check review confirms an unresolved aggregate/app-specific provider mismatch and Android Play Integrity `n/a` / `NO_INTEGRITY`. Auth, Firestore and Storage remain Unenforced; AI Logic and Realtime Database are Off. No setting changed. Headless Admin token retry was not attempted during the prior one-day SDK throttle.
+- GCP read-only access remains unavailable under active `adriel.dev.123@gmail.com`; one project read was denied and not retried. Exact owner reauthentication and minimum read permissions are in `PHASE_2_1_OWNER_DECISION_REGISTER.md`. Historical IAM/Storage/billing findings are clearly distinguished from fresh evidence.
+- The live fictional Philippine OTP configuration is not compatible with Treep's validator; no number was added and no real SMS was sent. No live Partner write/review/role grant, deletion processing, cloud mutation, publication, push, or Phase 3 work occurred. The historical account deletion request has not been refreshed and remains owner follow-up.
+- The [acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md) and [owner decision register](PHASE_2_1_OWNER_DECISION_REGISTER.md) are the current status/action sources. Phase 2.1 is not accepted. Re-run dependency audits on or after 9 December 2026.
 
 ## Latest continuation update — 3 December 2026
 
@@ -51,11 +63,11 @@ The first full Public browser run had one privacy-page visibility timeout; the f
 
 ### Exact next action
 
-1. Use the persistent [Phase 2.1 acceptance matrix](PHASE_2_1_ACCEPTANCE_MATRIX.md). Connected production-config UI tests and screenshots are complete for the existing synthetic tests.
-2. Obtain a safe provider-supported fictional Philippine test number before OTP/Partner live-flow validation. Do not submit live verification data or process the previously submitted `REQUESTED` account-deletion request without explicit approval and a legal/retention plan.
-3. Resolve the Admin App Check provider-list discrepancy and headless 403 after the one-day SDK throttle expires; do not weaken the provider score, domains or enforcement. Current Auth/Firestore/Storage enforcement is Unenforced.
-4. Ask the owner for gcloud project viewer/read access to refresh IAM, Storage CORS/UBLA/PAP and billing readbacks. Prior GCP readbacks are historical. Obtain legal/business decisions for retention, deletion lifecycle and final consent policy.
-5. Re-audit Firebase/root dependencies on or after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
+1. Follow the owner action and approval gates in `PHASE_2_1_OWNER_DECISION_REGISTER.md`; keep all cloud and live-record writes disabled until their exact separate approvals are in hand.
+2. After owner-authorized gcloud access is restored, refresh IAM/runtime identities, Storage ACL/CORS/UBLA/PAP/token metadata, and billing budgets/recipients. Do not repeat the denied project read under the same principal.
+3. Resolve App Check provider listing and valid-client metrics. Do not retry the throttled headless token request before its SDK retry time or weaken keys/enforcement to satisfy automation.
+4. Obtain an owner-selected configured fictional Philippine test number and explicit authorization before any OTP or synthetic Partner live lifecycle. Keep existing deletion request unprocessed pending legal policy and explicit approval.
+5. Run focused TalkBack checks, settle legal/retention policy with Philippine counsel, and re-audit dependencies on or after 9 December 2026. Keep Phase 2.1 open; do not start Phase 3.
 
 ## Existing implementation at resume
 

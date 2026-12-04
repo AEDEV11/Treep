@@ -93,3 +93,7 @@ Fresh read-only Firebase CLI checks show the Super Admin web app's app-specific 
 A direct modular Firebase App Check SDK token request from headless Chromium on the live Admin origin failed with `appCheck/initial-throttle`; the SDK reported a 403 and a one-day retry interval. No token was exposed, no protected database/function call was made, and no second retry was attempted. The App Check 403's provider-level cause remains unknown. Do not lower the reCAPTCHA score, widen site-key domains, or change enforcement to make automated checks pass.
 
 The dependency graph was not changed in this validation. The audit results above remain current: 20 root findings (6 high, 14 moderate), four production-only high rows from the same gRPC chain, zero Functions findings, and unresolved `tar@7.5.24` tooling advisories. Keep the re-audit on or after 9 December 2026.
+
+## Continuation status — 4 December 2026
+
+No dependency or lockfile changed, and npm audit was not rerun on 4 December. Therefore the counts above are still the latest evidence from 3 December, not a fresh audit result. Re-run root, production-only, and Functions audits on or after 9 December 2026 (or sooner if a compatible upstream Firebase release is published); inspect supported release metadata before changing versions. No override, suppression, or risk acceptance was added by this continuation.
