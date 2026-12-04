@@ -2,7 +2,13 @@
 
 Updated: 2026-12-05
 
-## Phone authentication approvals — 5 December 2026
+## Owner acceptance and Phase 3 authorization
+
+Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items.
+
+Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval.
+
+## Historical phone authentication approvals — 5 December 2026
 
 The owner approved official Firebase Android phone app verification, including automatic reCAPTCHA fallback in both apps, and two scoped cloud corrections for `treep-c0e36`.
 

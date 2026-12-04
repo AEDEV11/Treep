@@ -1,6 +1,12 @@
 # Project progress
 
-## Phase 2.1 phone authentication — 5 December 2026
+## Phase 2.1 closeout and Phase 3 start — 5 December 2026
+
+Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items.
+
+Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. The older status entries below describe historical checkpoints.
+
+## Historical Phase 2.1 phone authentication — 5 December 2026
 
 - Continued from `b94f6cb` with the working Android patch intact. Native Firebase phone verification uses the Auth SDK. The separate Enterprise dependency is deferred pending owner approval. The sandbox cannot resolve the emulator download or access the Fedora Java 25 security config that the IDE can read.
 - Android validation completed at `81d5ed1`. Identity JVM 17/17, Firebase JVM 4/4, identity instrumentation compilation and all six APK builds passed. CLI authorization, PH policy, key correction, native live attestation, controlled fictional sign-in and the separate App Check investigation remain open.

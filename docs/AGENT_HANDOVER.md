@@ -2,7 +2,13 @@
 
 Updated: 2026-12-05
 
-## Phone authentication continuation from 7007c9f — 5 December 2026
+## Current checkpoint — 5 December 2026
+
+Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Preserve the existing phone OTP, Google, reCAPTCHA, Play Integrity and App Check implementation. Reopen authentication only for an evidenced regression.
+
+Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
+
+## Historical phone authentication continuation from 7007c9f — 5 December 2026
 
 - Owner approved the two development package key corrections, PH SMS policy correction and official Android reCAPTCHA phone verification. Historical statements requiring approval for the two scoped corrections are superseded.
 - The shared native flow distinguishes verification progress, supports cancellation and retry, and ignores callbacks after OTP entry starts. Automatic credential use checks cancellation, Activity lifetime and the initiating account for linking or reauthentication. The resend cooldown survives recreation and changing the number in the same screen. The separate reCAPTCHA Android SDK is deferred to the Enterprise rollout.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 — Owner accepts Phase 2.1
+
+- Recorded successful live authentication from the owner's manual testing and opened Phase 3 for local implementation.
+- Retained open security advisories and production-readiness obligations.
+
 ## 2026-12-05 — Phase 2.1 Android phone verification
 
 - Added localized security-verification progress and cancellation for Passenger and Partner, guarded native SDK callbacks, and improved expired-session recovery and resend protection.

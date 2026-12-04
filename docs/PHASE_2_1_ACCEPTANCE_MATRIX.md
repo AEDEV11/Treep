@@ -2,7 +2,11 @@
 
 Updated: 2026-12-05
 
-## Phone authentication remediation — 5 December 2026
+Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented.
+
+Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. The earlier test and remediation entries below retain their checkpoint statuses.
+
+## Historical phone authentication remediation — 5 December 2026
 
 | Requirement | State | Evidence or next gate |
 |---|---|---|
@@ -14,7 +18,7 @@ Updated: 2026-12-05
 | Handset build validation | Passed | 17 Identity and 4 Firebase JVM tests passed. Identity instrumentation compiled, and both apps produced fresh dev, staging and production APKs. Both live dev APKs use cloud routing and include Firebase's browser callback activity. See the [artifact record](AGENT_HANDOVER.md). |
 | Firebase App Check | Implemented but unverified live | Historical Passenger throttle and Partner token parse error remain separate from Auth app verification. No new token fetch was initiated. |
 
-**Overall status: Phase 2.1 is not accepted.** The phone-auth table above contains current evidence and approvals. The existing App Check, billing and legal retention decisions, and scheduled dependency re-audit remain open. TalkBack-specific requirements remain **REMOVED BY OWNER DECISION**. Standard Android accessibility semantics, localization and large-text support remain in scope. Phase 3 has not started.
+TalkBack-specific requirements remain **REMOVED BY OWNER DECISION**. Standard Android accessibility semantics, localization and large-text support remain in scope.
 
 Status labels used: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by environment**, **Awaiting owner action**, **Awaiting explicit approval**, **Awaiting legal decision**, and **REMOVED BY OWNER DECISION**.
 
