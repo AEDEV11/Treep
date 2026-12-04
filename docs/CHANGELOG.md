@@ -4,7 +4,7 @@
 
 - Removed TalkBack-specific implementation, testing, and acceptance from Phase 2.1 and every future phase. Status is **REMOVED BY OWNER DECISION**, not passed or deferred.
 - Preserved existing standard Android UI behavior, accessibility semantics, localization, and large-text support. Updated the implementation plan, acceptance matrix, owner decision register, Android checklist, progress log, and handover.
-- Updated the live-auth record: exact fictional entries are configured, Passenger and Partner tests have separate approvals, and the Passenger phone-auth 403 correlates with the Android API key being restricted to the Partner development package. No code or cloud setting changed; a separate owner approval is required before changing key restrictions.
+- Updated the live-auth record: exact fictional entries are configured, Passenger and Partner tests have separate approvals, Passenger's 403 correlates with the Android API key being restricted to the Partner development package, and Partner Auth returned 17006 because the `PH` SMS region is disabled. App Check token retrieval errors remain separate. No code or cloud setting changed; key and SMS-region changes require separate owner approval.
 
 ## 2026-12-04 — Phase 2.1 large-text, locale and IME acceptance
 

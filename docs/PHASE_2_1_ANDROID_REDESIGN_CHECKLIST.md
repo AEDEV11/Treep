@@ -14,12 +14,12 @@ Status key: **Passed**, **Failed**, **Implemented but unverified**, **Blocked by
 
 ## Live fictional phone-auth continuation — 4 December 2026
 
-- [x] Confirmed the Samsung SM-A366B is connected; Passenger and Partner Development packages are installed. The owner initiated the approved Passenger phone-auth flow; its reported generic-error/waiting result remains unresolved.
+- [x] Confirmed the Samsung SM-A366B is connected; Passenger and Partner Development packages are installed. The approved Passenger phone-auth attempt returned HTTP 403, correlated with the Android API-key app restriction excluding the Passenger dev package.
 - [x] Restored authorized read-only access to `treep-c0e36`; verified both exact fictional phone-entry memberships in memory without reading or recording codes.
 - [x] Forced local validation passed Firebase environment isolation tests **4/4** and Philippine phone normalizer tests **2/2**.
 - [x] Separate explicit owner approvals were obtained for Passenger and Partner phone-auth tests. The historical deletion-request account is excluded.
 - [ ] Complete Passenger authentication/profile/current-consent, canonical UID, session restoration, logout, and reauthentication. The diagnostic shows an HTTP 403 permission denial, and the Firebase Android API-key application restriction excludes the Passenger dev package. No completion is claimed.
-- [ ] Complete Partner authentication with a distinct UID, synthetic profile/current consent, and onboarding access only. Do not create a verification record.
+- [ ] Complete Partner authentication with a distinct UID, synthetic profile/current consent, and onboarding access only. The request returned Firebase Auth status `17006` because the `PH` region is not enabled; any region-policy change requires separate approval. Do not create a verification record.
 - [x] Confirmed both exact configured entries use Firebase's no-SMS test path; codes remain private. No real SMS was reported as sent.
 - [ ] Validate live App Check on the approved development client without disabling or bypassing it.
 - [x] Owner decision: TalkBack-specific implementation, testing, and acceptance are **REMOVED BY OWNER DECISION** for all phases. No TalkBack testing is scheduled; preserve standard Android semantics, localization, and large-text support.
