@@ -3,7 +3,7 @@
 ## Phase 2.1 phone authentication — 5 December 2026
 
 - Continued from `b94f6cb` with the working Android patch intact. Native Firebase phone verification uses the Auth SDK. The separate Enterprise dependency is deferred pending owner approval. The sandbox cannot resolve the emulator download or access the Fedora Java 25 security config that the IDE can read.
-- Current CLI authorization and a connected Android device are outstanding. Passenger 403, Partner 17006, separate App Check errors and live attestation remain open. Existing Phase 2.1 approval boundaries and other phase decisions still apply.
+- Android validation completed at `81d5ed1`. Identity JVM 17/17, Firebase JVM 4/4, identity instrumentation compilation and all six APK builds passed. CLI authorization, PH policy, key correction, native live attestation, controlled fictional sign-in and the separate App Check investigation remain open.
 
 **As of:** 4 December 2026. **Current phase:** Phase 2.2 — Public website, branding and legal pages. **Status:** The reviewed Public website is deployed at `https://treep-c0e36.web.app`; legal content remains draft-only. The corrected Super Admin redesign is live on the separate Admin Hosting site as version `7e3035d4f2999005` and passed interactive checks on both Admin domains. Passenger/Partner live workflows, App Check readiness, legal/retention decisions and other Phase 2.1 gates remain open. TalkBack-specific implementation, testing, and acceptance were **REMOVED BY OWNER DECISION** from all phases on 4 December; existing standard Android UI behavior, accessibility semantics, localization, and large-text support remain. Phase 3 is not authorized and has not started.
 

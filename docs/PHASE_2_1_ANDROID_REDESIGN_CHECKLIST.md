@@ -6,7 +6,7 @@ Updated: 2026-12-05
 
 - [x] Owner-approved native Firebase phone app verification through the shared Activity-backed Compose flow.
 - [x] Add an English and Filipino device-verification state, cancellation and retry. Preserve explicit sign-in, linking and reauthentication actions.
-- [ ] Run the JVM suites, compile identity instrumentation and build both apps for dev, staging and production with Gradle 9.9.3 and the complete Java 25 daemon. Verify new artifact times, package names, checksums and signing reports.
+- [x] Identity and Firebase JVM tests passed, identity instrumentation compiled, and fresh dev, staging and production APKs were verified for both apps. Both production APKs are unsigned.
 - [ ] Apply and verify the authorized development key and PH policy corrections once project access is available.
 - [ ] Verify official browser return and Play Integrity separately on Android. Reconfirm the fictional entries and obtain separate Passenger and Partner test approvals before attempting either live flow.
 

@@ -9,7 +9,21 @@ Updated: 2026-12-05
 - Continuation started at `b94f6cb`. The IDE file reader can read both the Fedora Java 25 `conf` symlink path and its package-owned target, while the agent shell cannot. Gradle 9.9.3 is cached, and running its wrapper on complete Azul Java 21 still selects the repository's Java 25 daemon and fails before tasks. No system JDK repair is indicated by this comparison. Run the matrix in a Fedora terminal or IDE context with a complete Java 25 daemon.
 - The emulator artifact endpoint `storage.googleapis.com` cannot resolve in the agent shell. Resume the existing `demo-treep` suite from a network context that can fetch the emulator JAR. Reauthenticate project-authorized CLI accounts and reconnect the Samsung before the approved cloud reads and per-persona testing.
 
-The next local gate is this host-side Gradle command. Run it with the shell's complete Java 25 installation and measure APK timestamps from the start of the build.
+The Android patch was committed at `81d5ed1` after 17 Identity and 4 Firebase JVM tests passed, identity instrumentation compiled, and all six variant APKs were rebuilt. The Android Studio tool response timed out after 300 seconds, while the host Gradle build continued producing the fresh reports and artifacts below. The on-device instrumentation test and live flows still require an attached Samsung. The host IDE can see the cached Firestore and Storage emulator JARs, while the agent shell cannot see them or resolve the download host. Run the existing `npm run test:emulators` from the Fedora host against `demo-treep`.
+
+Fresh artifact timestamps are on 4 December UTC (5 December in Manila). The four debug app APKs and instrumentation APK use signing certificate SHA-1 `585b6483fcedceacb41512a16ac6ae88fd4da62e` and SHA-256 `82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899`. Production release artifacts are unsigned. Both dev APKs have emulator routing disabled and include the Firebase browser callback activity.
+
+| Package | Build time (UTC) | APK SHA-256 |
+|---|---|---|
+| `com.aedev.treep.core.identity.test` | 17:45:48 | `e88f27ffa7833536c19cba667eb6937360c9c69f6e59aad3eff4b014b318f173` |
+| `com.aedev.treep.dev` | 17:46:50 | `cf24a1798861bb0727c91973f1af108cddc782bc35a0fe307191eacbe4500034` |
+| `com.aedev.treep.staging` | 17:46:51 | `73c796b30ee228375faafefed31745dff6e5fc4c72a43b89546f3327aa791ed3` |
+| `com.aedev.treep` | 17:48:50 | `18156610747472af8470765e47f4a7249814b3387016e00315959c8318ba69a1` |
+| `com.aedev.treep.partner.dev` | 17:48:45 | `e40b0c75f18268bde2c8b28282a33e17860464b010551e225ee636075db18427` |
+| `com.aedev.treep.partner.staging` | 17:49:06 | `6336e765686f3f135c4a264991c68313977e9e842ce9d0db6d355bb9e6b391ac` |
+| `com.aedev.treep.partner` | 17:49:54 | `4aa40a5ddcc34e363da8436fd0c7e9aedb7c9b7b31115d5ad21bb015f8116fd8` |
+
+Reproduction command for a Fedora host or IDE with complete Java 25:
 
 ```sh
 ./gradlew \

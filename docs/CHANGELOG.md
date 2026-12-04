@@ -4,6 +4,7 @@
 
 - Added localized security-verification progress and cancellation for Passenger and Partner, guarded native SDK callbacks, and improved expired-session recovery and resend protection.
 - Documented the separate Android reCAPTCHA dependency for an approved future Identity Platform rollout. Native fallback stays in Firebase Auth. Recorded the shell access blocker for Java 25 and the approved scope for key and PH policy correction.
+- Validated and committed the Android patch at `81d5ed1`. Both JVM suites passed, identity instrumentation compiled and six APKs were built. Both dev APKs use live Firebase routing and the Firebase-managed browser return activity.
 
 ## 2026-12-04 — Owner removes TalkBack-specific roadmap requirements
 
