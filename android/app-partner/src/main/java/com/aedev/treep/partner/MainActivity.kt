@@ -101,6 +101,7 @@ private object PartnerRoutes {
     const val INVITE = "partner-invite"
     const val SETTINGS = "partner-settings"
     const val VEHICLES = "partner-vehicles"
+    const val DRIVERS = "partner-drivers"
 }
 
 private object PartnerTabs {
@@ -219,6 +220,22 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable(PartnerRoutes.DRIVERS) {
+            val operatorId = vehicleOperatorId
+            if (operatorId != null && !session.user?.phoneNumber.isNullOrBlank() &&
+                session.status in setOf(
+                    IdentityStatus.VERIFICATION_REQUIRED,
+                    IdentityStatus.VERIFICATION_PENDING,
+                    IdentityStatus.VERIFICATION_APPROVED,
+                    IdentityStatus.VERIFICATION_REJECTED,
+                )
+            ) {
+                DriverManagementScreen(operatorId, viewModel, onBack = { navController.popBackStack() })
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable(PartnerRoutes.VEHICLES) {
             val operatorId = vehicleOperatorId
             if (operatorId != null && !session.user?.phoneNumber.isNullOrBlank() &&
@@ -310,7 +327,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
+                            onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
+                                    onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         session.status == IdentityStatus.VERIFICATION_REQUIRED && request == null -> AccountTypeSelection(
                             onIndependentDriver = {
@@ -363,7 +381,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
+                            onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
+                                    onVehicles = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.VEHICLES) } },
                         )
                         else -> VerificationStatusScreen(
                             session = session,
@@ -608,6 +627,7 @@ internal fun PartnerWorkspaceShell(
     membershipRole: String?,
     onSettings: () -> Unit,
     onInvite: (() -> Unit)?,
+    onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(PartnerTabs.DASHBOARD) }
@@ -646,6 +666,7 @@ internal fun PartnerWorkspaceShell(
                 membershipRole = membershipRole,
                 onInvite = onInvite,
                 onSettings = onSettings,
+                onDrivers = onDrivers,
                 onVehicles = onVehicles,
             )
             PartnerTabs.PROFILE -> PartnerProfileTab(
@@ -664,6 +685,7 @@ private fun PartnerDashboardTab(
     membershipRole: String?,
     onInvite: (() -> Unit)?,
     onSettings: () -> Unit,
+    onDrivers: (() -> Unit)? = null,
     onVehicles: (() -> Unit)? = null,
 ) {
     val extended = TreepExtendedTheme.colors
@@ -731,6 +753,16 @@ private fun PartnerDashboardTab(
                 onClick = onSettings,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            if (onDrivers != null) {
+                Spacer(Modifier.height(12.dp))
+                TreepButton(
+                    text = stringResource(R.string.drivers_title),
+                    leadingIcon = TreepIcons.Users,
+                    onClick = onDrivers,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
             if (onVehicles != null) {
                 Spacer(Modifier.height(12.dp))

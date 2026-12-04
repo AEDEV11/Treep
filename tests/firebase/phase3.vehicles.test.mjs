@@ -28,6 +28,7 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
     (await httpsCallable(functions, name, { timeout: 180_000 })({ operatorId, ...data })).data;
   const code = (value) => ({ code: `functions/${value}` });
   await assert.rejects(call("listOperatorVehicles"), code("unauthenticated"));
+  await assert.rejects(call("listOperatorDrivers"), code("unauthenticated"));
   const { user } = await createUserWithEmailAndPassword(auth, `${operatorId}@example.test`, "Local-test-password");
   const db = getAdminFirestore(adminApp);
   const operator = db.doc(`operators/${operatorId}`);
@@ -72,6 +73,54 @@ test("vehicle callable scopes and revision conflicts", async (t) => {
   await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
   await assert.rejects(save({ expectedRevision: 3 }), code("permission-denied"));
   await account.update({ accountStatus: "ACTIVE" });
+  const directory = () => call("listOperatorDrivers");
+  const driverUid = "synthetic-directory-driver";
+  const driver = db.doc(`operatorMembers/${operatorId}_${driverUid}`);
+  await Promise.all([
+    db.doc(`users/${driverUid}`).set({
+      accountStatus: "ACTIVE", displayName: "Synthetic Driver", email: "private@example.test",
+    }),
+    driver.set({ operatorId, uid: driverUid, role: "ASSIGNED_DRIVER", status: "ACTIVE" }),
+  ]);
+  assert.deepEqual(await directory(), {
+    drivers: [{
+      uid: driverUid, displayName: "Synthetic Driver", membershipStatus: "ACTIVE",
+      status: "ACTIVE", revision: 0, eligible: true,
+    }],
+    next: null,
+  });
+  const setDriverStatus = (status, expectedRevision) =>
+    call("setOperatorDriverStatus", { driverUid, status, expectedRevision });
+  await assert.rejects(setDoc(doc(firestore, driver.path), { driverStatus: "INACTIVE" }, { merge: true }),
+    { code: "permission-denied" });
+  await account.update({ accountStatus: "SUSPENDED" });
+  await assert.rejects(directory(), code("permission-denied"));
+  await assert.rejects(setDriverStatus("INACTIVE", 0), code("permission-denied"));
+  await account.update({ accountStatus: "ACTIVE" });
+  assert.deepEqual(await setDriverStatus("INACTIVE", 0), { revision: 1 });
+  await assert.rejects(setDoc(doc(firestore, driver.path), { driverStatus: "INACTIVE" }, { merge: true }),
+    { code: "permission-denied" });
+  await account.update({ accountStatus: "SUSPENDED" });
+  await assert.rejects(directory(), code("permission-denied"));
+  await assert.rejects(setDriverStatus("INACTIVE", 0), code("permission-denied"));
+  await account.update({ accountStatus: "ACTIVE" });
+  assert.deepEqual(await setDriverStatus("INACTIVE", 0), { revision: 1 });
+  await assert.rejects(setDriverStatus("ACTIVE", 0), code("aborted"));
+  assert.equal((await directory()).drivers[0].eligible, false);
+  await assert.rejects(call("listOperatorDrivers", { operatorId: "outsider" }), code("permission-denied"));
+  await member.update({ role: "ASSIGNED_DRIVER" });
+  await assert.rejects(directory(), code("permission-denied"));
+  await assert.rejects(setDriverStatus("ACTIVE", 1), code("permission-denied"));
+  await member.update({ role: "OPERATOR_OWNER" });
+  await call("revokeOperatorMembership", { memberUid: driverUid, reason: "Synthetic test" });
+  await assert.rejects(setDriverStatus("ACTIVE", 1), code("not-found"));
+  await operator.update({ partnerType: "INDEPENDENT_DRIVER" });
+  await member.update({ role: "INDEPENDENT_DRIVER" });
+  assert.deepEqual((await directory()).drivers.map((row) => row.uid), [user.uid]);
+  assert.deepEqual(await call("setOperatorDriverStatus", {
+    driverUid: user.uid, status: "INACTIVE", expectedRevision: 0,
+  }), { revision: 1 });
+  await assert.rejects(setDriverStatus("ACTIVE", 1), code("permission-denied"));
   await member.update({ status: "REVOKED" });
   await assert.rejects(call("listOperatorVehicles"), code("permission-denied"));
   await assert.rejects(save({ expectedRevision: 3 }), code("permission-denied"));

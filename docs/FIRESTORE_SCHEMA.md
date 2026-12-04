@@ -22,6 +22,8 @@ The Phase 2 Rules and composite index manifest are deployed to the live-developm
 | `_rateLimits/{sha256(uid:operation)}` | Internal rate bucket: operation, start milliseconds, count and expiry. | Hashed deterministic ID; Functions only, default-deny rules. Callable rate limits are per UID/operation/window. | Expiry field is recorded; Firestore TTL is not provisioned. |
 | `_idempotency/{sha256(uid:operation:key)}` | Internal idempotency mapping to verification request ID and creation time. | Deterministic opaque key; Functions only; currently protects draft creation retries. | Retention/TTL not configured. |
 
+The Phase 3 driver directory derives profile and eligibility from canonical user and membership records. The optional `driverStatus` and `driverRevision` fields live on the existing membership and are written by callable transactions. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

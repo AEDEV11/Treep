@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth, type DecodedIdToken, type UserRecord } from "firebase-admin/auth";
 import {
+  FieldPath,
   FieldValue,
   Timestamp,
   getFirestore,
@@ -1106,6 +1107,110 @@ export const getVerificationDetail = onCall(callableOptions, async (request) => 
   };
 });
 
+async function requireFleetAccess(transaction: Transaction, uid: string, operatorId: string) {
+  const [account, operator, member] = await transaction.getAll(
+    db.collection("users").doc(uid),
+    db.collection("operators").doc(operatorId),
+    db.collection("operatorMembers").doc(`${operatorId}_${uid}`),
+  );
+  const role = member.get("role");
+  const expectedRole = operator.get("partnerType") === "INDEPENDENT_DRIVER"
+    ? "INDEPENDENT_DRIVER" : "OPERATOR_OWNER";
+  if (
+    account.get("accountStatus") !== "ACTIVE" ||
+    operator.get("ownerUid") !== uid ||
+    operator.get("status") !== "ACTIVE" ||
+    operator.get("verificationStatus") !== "APPROVED" ||
+    !["INDEPENDENT_DRIVER", "FLEET_OPERATOR"].includes(operator.get("partnerType")) ||
+    member.get("operatorId") !== operatorId || member.get("uid") !== uid ||
+    member.get("status") !== "ACTIVE" || role !== expectedRole
+  ) {
+    throw new HttpsError("permission-denied", "Approved operator ownership is required.");
+  }
+  return { role: expectedRole, member };
+}
+
+export const listOperatorDrivers = onCall(callableOptions, async (request) => {
+  const uid = requiredUid(request);
+  const data = record(request.data);
+  const operatorId = validateId(data.operatorId, "operatorId");
+  const after = data.after == null ? null : stringValue(data.after, "after", 220);
+  if (after !== null && (!after.startsWith(`${operatorId}_`) || after.includes("/"))) {
+    throw new HttpsError("invalid-argument", "Invalid driver cursor.");
+  }
+  await consumeRateLimit(uid, "listOperatorDrivers", 120);
+  return db.runTransaction(async (transaction) => {
+    const owner = await requireFleetAccess(transaction, uid, operatorId);
+    const query = db.collection("operatorMembers").where("operatorId", "==", operatorId)
+      .orderBy(FieldPath.documentId()).limit(26);
+    const page = owner.role === "INDEPENDENT_DRIVER" ? null
+      : await transaction.get(after ? query.startAfter(after) : query);
+    const members = (page?.docs.slice(0, 25) ?? [owner.member])
+      .filter(member => ["ASSIGNED_DRIVER", "INDEPENDENT_DRIVER"].includes(member.get("role")));
+    const accounts = members.length === 0 ? [] : await transaction.getAll(
+      ...members.map(member => db.collection("users").doc(member.get("uid"))),
+    );
+    return {
+      drivers: members.map((member, index) => ({
+        uid: member.get("uid"),
+        displayName: accounts[index].get("displayName") ?? "",
+        membershipStatus: member.get("status"),
+        status: member.get("driverStatus") ?? "ACTIVE",
+        revision: member.get("driverRevision") ?? 0,
+        eligible: member.get("status") === "ACTIVE" && member.get("driverStatus") !== "INACTIVE"
+          && accounts[index].get("accountStatus") === "ACTIVE",
+      })),
+      next: page && page.size > 25 ? page.docs[24].id : null,
+    };
+  }, { readOnly: true });
+});
+
+export const setOperatorDriverStatus = onCall(callableOptions, async (request) => {
+  const uid = requiredUid(request);
+  const data = record(request.data);
+  const operatorId = validateId(data.operatorId, "operatorId");
+  const driverUid = stringValue(data.driverUid, "driverUid", 128);
+  const { status, expectedRevision } = data;
+  if (driverUid.includes("/") || (status !== "ACTIVE" && status !== "INACTIVE") ||
+      typeof expectedRevision !== "number" || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+    throw new HttpsError("invalid-argument", "Invalid driver status change.");
+  }
+  await consumeRateLimit(uid, "setOperatorDriverStatus", 60);
+  return db.runTransaction(async (transaction) => {
+    const owner = await requireFleetAccess(transaction, uid, operatorId);
+    const membership = db.collection("operatorMembers").doc(`${operatorId}_${driverUid}`);
+    const [member, account] = await transaction.getAll(membership, db.collection("users").doc(driverUid));
+    if (owner.role === "INDEPENDENT_DRIVER" && uid !== driverUid) {
+      throw new HttpsError("permission-denied", "Independent drivers may manage only their own status.");
+    }
+    const role = owner.role === "INDEPENDENT_DRIVER" ? "INDEPENDENT_DRIVER" : "ASSIGNED_DRIVER";
+    if (member.get("role") !== role || member.get("status") !== "ACTIVE" ||
+        member.get("operatorId") !== operatorId || member.get("uid") !== driverUid) {
+      throw new HttpsError("not-found", "Active driver membership not found.");
+    }
+    if (status === "ACTIVE" && account.get("accountStatus") !== "ACTIVE") {
+      throw new HttpsError("failed-precondition", "The driver account must be active.");
+    }
+    const revision = member.get("driverRevision") ?? 0;
+    const currentStatus = member.get("driverStatus") ?? "ACTIVE";
+    if (revision !== expectedRevision) {
+      if (revision === expectedRevision + 1 && currentStatus === status) return { revision };
+      throw new HttpsError("aborted", "Driver status changed. Refresh and try again.");
+    }
+    if (currentStatus === status) return { revision };
+    transaction.update(membership, {
+      driverStatus: status,
+      driverRevision: revision + 1,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    appendAudit(transaction, {
+      actorUid: uid, actorRole: owner.role, action: "OPERATOR_DRIVER_STATUS_CHANGED",
+      targetType: "operatorMembership", targetId: membership.id,
+    });
+    return { revision: revision + 1 };
+  });
+});
+
 export const inviteOperatorMember = onCall(callableOptions, async (request) => {
   const identity = await requireActiveIdentity(request);
   await consumeRateLimit(identity.uid, "inviteOperatorMember", 10);
@@ -1122,18 +1227,15 @@ export const inviteOperatorMember = onCall(callableOptions, async (request) => {
   if (contactType === "EMAIL" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
     throw new HttpsError("invalid-argument", "Enter a valid email address.");
   }
-  const operatorRef = db.collection("operators").doc(operatorId);
-  const membershipRef = db.collection("operatorMembers").doc(`${operatorId}_${identity.uid}`);
-  const [operator, membership] = await Promise.all([operatorRef.get(), membershipRef.get()]);
-  if (!operator.exists || operator.get("verificationStatus") !== "APPROVED" || membership.get("status") !== "ACTIVE") {
-    throw new HttpsError("permission-denied", "Only an approved operator owner can invite a driver.");
-  }
-  if (membership.get("role") !== "OPERATOR_OWNER") throw new HttpsError("permission-denied", "Only the operator owner may issue invitations.");
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const invitationRef = db.collection("operatorInvitations").doc();
   const now = Timestamp.now();
   await db.runTransaction(async (transaction) => {
+    const owner = await requireFleetAccess(transaction, identity.uid, operatorId);
+    if (owner.role !== "OPERATOR_OWNER") {
+      throw new HttpsError("permission-denied", "Only fleet owners may invite drivers.");
+    }
     transaction.create(invitationRef, {
       invitationId: invitationRef.id,
       tokenHash,
@@ -1182,8 +1284,19 @@ export const acceptOperatorInvitation = onCall(callableOptions, async (request) 
     if (!operator.exists || operator.get("verificationStatus") !== "APPROVED" || operator.get("status") !== "ACTIVE") {
       throw new HttpsError("failed-precondition", "This operator is not active.");
     }
-    const currentMembership = await transaction.get(membershipRef);
-    if (currentMembership.exists && currentMembership.get("status") === "ACTIVE") throw new HttpsError("already-exists", "You already belong to this operator.");
+    const [currentMembership, account] = await transaction.getAll(
+      membershipRef,
+      db.collection("users").doc(identity.uid),
+    );
+    if (account.get("accountStatus") !== "ACTIVE" || operator.get("ownerUid") === identity.uid) {
+      throw new HttpsError("permission-denied", "This account cannot accept the driver invitation.");
+    }
+    if (currentMembership.exists && (currentMembership.get("status") !== "REVOKED" ||
+        currentMembership.get("role") !== "ASSIGNED_DRIVER" ||
+        currentMembership.get("operatorId") !== operatorId ||
+        currentMembership.get("uid") !== identity.uid)) {
+      throw new HttpsError("already-exists", "You already belong to this operator.");
+    }
     transaction.set(membershipRef, {
       membershipId: membershipRef.id,
       operatorId,
@@ -1191,9 +1304,11 @@ export const acceptOperatorInvitation = onCall(callableOptions, async (request) 
       role: "ASSIGNED_DRIVER",
       scopes: ["assigned_trips:view"],
       status: "ACTIVE",
-      createdAt: FieldValue.serverTimestamp(),
+      driverStatus: "ACTIVE",
+      driverRevision: currentMembership.exists ? (currentMembership.get("driverRevision") ?? 0) + 1 : 0,
+      createdAt: currentMembership.get("createdAt") ?? FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }, { merge: true });
     transaction.update(invitation.ref, {
       status: "ACCEPTED",
       acceptedByUid: identity.uid,
@@ -1217,15 +1332,18 @@ export const revokeOperatorMembership = onCall(callableOptions, async (request) 
   const operatorId = validateId(data.operatorId, "operatorId");
   const memberUid = stringValue(data.memberUid, "memberUid", 128);
   const reason = stringValue(data.reason, "reason", 500);
-  const owner = await db.collection("operatorMembers").doc(`${operatorId}_${identity.uid}`).get();
-  if (owner.get("role") !== "OPERATOR_OWNER" || owner.get("status") !== "ACTIVE") {
-    throw new HttpsError("permission-denied", "Only an active operator owner may revoke a membership.");
-  }
+  if (memberUid.includes("/")) throw new HttpsError("invalid-argument", "Invalid member UID.");
   const memberRef = db.collection("operatorMembers").doc(`${operatorId}_${memberUid}`);
   await db.runTransaction(async (transaction) => {
+    const owner = await requireFleetAccess(transaction, identity.uid, operatorId);
+    if (owner.role !== "OPERATOR_OWNER") {
+      throw new HttpsError("permission-denied", "Only fleet owners may revoke driver memberships.");
+    }
     const member = await transaction.get(memberRef);
-    if (!member.exists || member.get("status") !== "ACTIVE") throw new HttpsError("not-found", "Active operator membership not found.");
-    if (member.get("role") === "OPERATOR_OWNER") throw new HttpsError("failed-precondition", "Operator ownership cannot be revoked through this workflow.");
+    if (member.get("status") !== "ACTIVE" || member.get("role") !== "ASSIGNED_DRIVER" ||
+        member.get("operatorId") !== operatorId || member.get("uid") !== memberUid) {
+      throw new HttpsError("not-found", "Active assigned driver membership not found.");
+    }
     transaction.update(memberRef, { status: "REVOKED", revokedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     appendAudit(transaction, {
       actorUid: identity.uid,

@@ -4,7 +4,7 @@ Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulat
 
 - [x] Initial operational architecture and Firestore data contracts published in [the data contract](PHASE_3_DATA_CONTRACTS.md)
 - [ ] Vehicle registration and management implemented. Emulator validation pending.
-- [ ] Independent driver and fleet operator management
+- [ ] Driver directory, operational status and fleet invitation/membership safeguards implemented locally. Emulator and device validation pending.
 - [ ] Driver and vehicle assignments
 - [ ] Route templates and centavo fare configuration
 - [ ] Trip creation, scheduling and publishing

@@ -1,0 +1,12 @@
+<resources>
+    <string name="drivers_title">Drivers</string>
+    <string name="drivers_empty">No drivers in this operation yet.</string>
+    <string name="driver_error">Could not complete the driver request. Refresh and try again.</string>
+    <string name="driver_saved">Driver status saved.</string>
+    <string name="driver_unnamed">Unnamed driver</string>
+    <string name="driver_membership_ended">Membership ended</string>
+    <string name="driver_eligible">Available for assignment</string>
+    <string name="driver_unavailable">Unavailable for assignment</string>
+    <string name="driver_deactivate">Deactivate driver</string>
+    <string name="driver_activate">Activate driver</string>
+</resources>

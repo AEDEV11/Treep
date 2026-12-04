@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Vehicle and driver management
+
+- Confirmed vehicle saves in English and Filipino and expanded local emulator test coverage for stale changes, canonical plates, deactivation and operator authorization.
+- Added the Partner driver directory with operational status and eligibility. Hardened existing fleet invitation and revocation ownership checks and retained canonical membership records.
+
 ## 2026-12-05 — Owner accepts Phase 2.1
 
 - Recorded successful live authentication from the owner's manual testing and opened Phase 3 for local implementation.

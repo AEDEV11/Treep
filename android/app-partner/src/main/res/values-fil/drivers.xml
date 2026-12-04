@@ -1,0 +1,12 @@
+<resources>
+    <string name="drivers_title">Mga drayber</string>
+    <string name="drivers_empty">Wala pang drayber sa operasyong ito.</string>
+    <string name="driver_error">Hindi makumpleto ang kahilingan para sa drayber. I-refresh at subukan muli.</string>
+    <string name="driver_saved">Na-save ang katayuan ng drayber.</string>
+    <string name="driver_unnamed">Drayber na walang pangalan</string>
+    <string name="driver_membership_ended">Natapos na ang pagiging miyembro</string>
+    <string name="driver_eligible">Maaaring italaga</string>
+    <string name="driver_unavailable">Hindi maaaring italaga</string>
+    <string name="driver_deactivate">I-deactivate ang drayber</string>
+    <string name="driver_activate">I-activate ang drayber</string>
+</resources>

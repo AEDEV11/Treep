@@ -40,4 +40,9 @@ On 2 December 2026, 26 callable functions were deployed to `treep-c0e36` in `asi
 
 Inputs are object/schema validated, strings bounded, IDs format-checked, user input allowlisted, transitions asserted, ownership re-read within transactions where state may change, and event timestamps use server timestamp. Operations use per-UID/per-callable rate limits; draft creation uses a hashed idempotency key. Sensitive operations write event/audit records. Expected codes include `unauthenticated`, `permission-denied`, `invalid-argument`, `failed-precondition`, `not-found`, `already-exists`, `deadline-exceeded`, `resource-exhausted`, `aborted`, `data-loss`, and `internal`.
 
+| Phase 3 callable | Authorization | Request and result |
+|---|---|---|
+| `listOperatorDrivers` | Current approved fleet owner or independent operator | `operatorId`, optional `after`. Returns `drivers` and `next`. The independent operator sees their own row. |
+| `setOperatorDriverStatus` | Current approved fleet owner for assigned drivers, or independent operator for their own driver row | `operatorId`, `driverUid`, `status`, `expectedRevision`. Returns `revision`. An out-of-date conflicting change is rejected. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

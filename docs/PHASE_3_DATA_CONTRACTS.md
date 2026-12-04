@@ -11,6 +11,12 @@ Treep uses native Partner and Passenger apps and the existing Super Admin web ap
 
 `listOperatorVehicles` accepts an operator ID and optional cursor. The response returns up to 25 vehicles ordered by plate and a cursor for the next page. `saveOperatorVehicle` creates at revision zero and updates at the current revision. A retry of the immediately previous successful request returns the existing revision if the values match. A competing edit with different values fails. Inactive vehicles remain available as historical references. Canonical plate uniqueness is scoped to the operator. An edit that supplies a different unregistered plate with a nonzero revision fails without creating another registration.
 
+## Implemented driver contract
+
+`operatorMembers/{operatorId}_{uid}` remains the canonical driver membership. The directory returns the driver's UID, canonical display name, membership status, operational status, revision and derived eligibility. It excludes contact information. The fleet owner sees assigned drivers in its own operation. An independent operator sees and manages their own driver status. Assigned drivers cannot open an operator directory or change driver status.
+
+`driverStatus` defaults to ACTIVE and `driverRevision` defaults to zero for existing records. Eligibility requires an active membership, active account and active operational status. A revoked membership remains visible in the fleet directory and cannot be reactivated through the status callable. A new valid invitation can reinstate the same canonical membership and advances the revision. Assignment transactions must recheck these fields.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

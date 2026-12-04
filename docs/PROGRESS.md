@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 local operations checkpoint
+
+Vehicle management now confirms saves in both supported languages. The Driver directory uses existing membership and identity records for scoped eligibility and status changes. The emulator shell cannot use the host Firestore JAR or resolve its download host. The expanded vehicle and driver integration suite remains pending. See [the handover](AGENT_HANDOVER.md) for the owner-terminal commands.
+
 ## Phase 2.1 closeout and Phase 3 start — 5 December 2026
 
 Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items.
