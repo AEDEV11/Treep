@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 audit — 6 December 2026
+
+Created [Phase 3 acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md) for gates A–M. Current working-tree Android dev APK and test APK assembly, shared JVM test tasks, and both app lint tasks passed; Functions domain tests passed 2/2; Admin/Public TypeScript/Vite builds and Public prerender passed. These are local candidate checks, not deployed or connected-device acceptance. Public Playwright's 20 cases stopped before assertions because Chromium 1255 is absent; installer failed DNS resolution. The owner reports Partner App Check working; fresh sanitized valid Auth/App Check callable and live workflow evidence remains outstanding. Local Firebase CLI has no authorized account, so current deployed Functions/Rules/indexes/Hosting and live state were not read back. No live records or cloud settings changed. Phase 3 remains BLOCKED, and conditional Phase 4 progression has not started. Preserve unrelated working-tree changes and the 9 December dependency re-audit.
+
 ## Refactoring owner acceptance — 5 December 2026
 
 **COMPLETED BY OWNER ACCEPTANCE** at `main` / `3c0cfec`, including Partner UID-scoping correction `c17bccf`. Independent Public browser 20/20, shared JVM 24/24 and Functions domain 2/2 passed. Engineering validation remains PARTIAL: connected Partner UID tests, APK update compatibility, authenticated live workflows, variant-specific Google Services/clean CI, and full warning inventory remain open. Deferred lint: Passenger GradleDependency 1 and ObsoleteSdkInt 1; Partner PluralsCandidate 10 and ObsoleteSdkInt 1. Phase 3 is BLOCKED by Partner App Check. Current Console/Play/API/IAM state needs authorized readback; the local gcloud session has no active account. Next owner action is authorized read-only access or sanitized Console and IAM audit readbacks, then separate approval of an exact remediation. Keep the 9 December 2026 dependency re-audit.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — Phase 3 functional audit checkpoint
+
+- Added [Phase 3 acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md), tracing client, callable, data, authorization, transactions, evidence, and status for gates A–M. No Phase 3 acceptance or Phase 4 start is claimed.
+- Current working-tree Android assembly/test/lint gate, Functions TypeScript/domain tests (2/2), and Admin/Public TypeScript/Vite/prerender passed. Public Playwright 20 cases were blocked before assertions by missing Chromium 1255 and a DNS failure during install.
+- Recorded owner-confirmed Partner App Check function separately from unverified sanitized live attestation/callable evidence. No live authentication, operational write, APK installation, deployment, IAM or Rules change occurred. Current Firebase CLI principal is unavailable. Preserve all owner and Partner UI edits and the 9 December dependency re-audit.
+
 ## 2026-12-05 — Owner accepts comprehensive refactoring
 
 - Marked Batches 1–8 **COMPLETED BY OWNER ACCEPTANCE** at `main` / `3c0cfec`, including Partner UID-scoping correction `c17bccf`, Google Services migration, dead-code/debug App Check cleanup, and Admin bundle optimization.
