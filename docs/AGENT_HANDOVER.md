@@ -12,7 +12,7 @@ The requested Partner live APK built and passed v2 signature verification. It is
 
 The existing authorized Super Admin session loaded the Operations oversight directory, which showed no operators. The owner chose to create the synthetic operator through the normal Partner onboarding and Admin verification flow, but no account or operational records were created. The run did not verify any signed-in Partner callable, routes, fares, trips, bookings, seats, reservations, manifests, driver scope, audit rows or cancellation lifecycle. No screenshots were captured. The run created no Firebase documents, Storage objects or other synthetic records.
 
-Overall status: **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. Continue only after an already-authorized identity can read the required Auth/App Check/Rules settings and the native device workflow can be safely driven or observed. Keep the existing 9 December 2026 Firebase dependency re-audit.
+Overall status: **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. No operational record or Storage object was created through a test flow. Because the existing Partner app was launched without an inspectable restored session, any background identity/profile activity remains unverified. Continue only after an already-authorized identity can read the required Auth/App Check/Rules settings and the native device workflow can be safely driven or observed. Keep the existing 9 December 2026 Firebase dependency re-audit.
 
 ## Phase 3 final acceptance closeout — 5 December 2026
 

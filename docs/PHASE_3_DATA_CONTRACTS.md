@@ -99,7 +99,7 @@ The actual checkout at validation start was 938c741e9361f97688370c3971f5a2794eb7
 
 The Partner live APK built and passed APK signature verification with emulator mode and the debug App Check provider disabled. The Android app was already installed on the connected SM-A366B / Android 17 and was updated without clearing its data. It launched, but the native UI hierarchy could not be captured; no sign-in or operational flow was verified. The existing authenticated Super Admin session loaded the Operations oversight page, which displayed no operators. Desktop and mobile widths of the empty page rendered; no sanitized screenshots were captured.
 
-No operator, vehicle, driver, route, trip, booking, audit record or Storage object was created in this run. The approved Sablayan–Santa Cruz–Mamburao fares, zero manual-booking fee, seat calculations and turnaround constraint remain acceptance expectations, not observed live results. No test route, active booking or reservation was created or cancelled. The current live test-data inventory beyond the empty Admin operator directory was not enumerated.
+No operator, vehicle, driver, route, trip, booking, audit record or Storage object was intentionally created through a test flow in this run. The installed app was launched, but its restored account and any background identity/profile activity could not be inspected. The approved Sablayan–Santa Cruz–Mamburao fares, zero manual-booking fee, seat calculations and turnaround constraint remain acceptance expectations, not observed live results. No test route, active booking or reservation was created or cancelled. The current live test-data inventory beyond the empty Admin operator directory was not enumerated.
 
 ## Contracts for subsequent batches
 
