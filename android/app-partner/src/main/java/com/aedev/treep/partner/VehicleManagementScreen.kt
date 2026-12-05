@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,7 +55,7 @@ internal fun VehicleManagementScreen(operatorId: String, viewModel: IdentityView
     var plate by rememberSaveable(operatorId) { mutableStateOf("") }
     var label by rememberSaveable(operatorId) { mutableStateOf("") }
     var capacity by rememberSaveable(operatorId) { mutableStateOf("") }
-    var revision by rememberSaveable(operatorId) { mutableStateOf(0L) }
+    var revision by rememberSaveable(operatorId) { mutableLongStateOf(0L) }
     var active by rememberSaveable(operatorId) { mutableStateOf(true) }
 
     suspend fun load(after: String? = null) {

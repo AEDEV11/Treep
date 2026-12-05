@@ -17,6 +17,7 @@ data class PartnerAccessFailure(
 )
 
 data class PartnerAccessUiState(
+    val ownerUid: String? = null,
     val access: PartnerAccess? = null,
     val isLoading: Boolean = false,
     val failure: PartnerAccessFailure? = null,
@@ -30,18 +31,32 @@ class PartnerAccessViewModel @Inject constructor(
     private val _state = MutableStateFlow(PartnerAccessUiState())
     val state: StateFlow<PartnerAccessUiState> = _state
 
-    suspend fun refresh() {
+    fun clear() {
+        loadGeneration.incrementAndGet()
+        if (_state.value != PartnerAccessUiState()) {
+            _state.value = PartnerAccessUiState()
+        }
+    }
+
+    suspend fun refresh(uid: String) {
         val generation = loadGeneration.incrementAndGet()
-        _state.value = _state.value.copy(isLoading = true, failure = null)
+        _state.value = if (_state.value.ownerUid == uid) {
+            _state.value.copy(isLoading = true, failure = null)
+        } else {
+            PartnerAccessUiState(ownerUid = uid, isLoading = true)
+        }
         try {
             val access = repository.loadAccess()
             if (generation == loadGeneration.get()) {
-                _state.value = _state.value.copy(access = access)
+                _state.value = _state.value.copy(ownerUid = uid, access = access)
             }
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
             if (generation == loadGeneration.get()) {
-                _state.value = _state.value.copy(failure = PartnerAccessFailure(failure, PartnerAccessFailureKind.LOAD))
+                _state.value = _state.value.copy(
+                    ownerUid = uid,
+                    failure = PartnerAccessFailure(failure, PartnerAccessFailureKind.LOAD),
+                )
             }
         } finally {
             if (generation == loadGeneration.get()) {
@@ -50,14 +65,24 @@ class PartnerAccessViewModel @Inject constructor(
         }
     }
 
-    suspend fun createDraft(type: PartnerType): Boolean {
-        _state.value = _state.value.copy(failure = null)
+    suspend fun createDraft(uid: String, type: PartnerType): Boolean {
+        val generation = loadGeneration.get()
+        _state.value = if (_state.value.ownerUid == uid) {
+            _state.value.copy(failure = null)
+        } else {
+            PartnerAccessUiState(ownerUid = uid)
+        }
         return try {
             repository.createVerificationDraft(type)
-            true
+            generation == loadGeneration.get()
         } catch (failure: Throwable) {
             if (failure is CancellationException) throw failure
-            _state.value = _state.value.copy(failure = PartnerAccessFailure(failure, PartnerAccessFailureKind.CREATE_DRAFT))
+            if (generation == loadGeneration.get()) {
+                _state.value = _state.value.copy(
+                    ownerUid = uid,
+                    failure = PartnerAccessFailure(failure, PartnerAccessFailureKind.CREATE_DRAFT),
+                )
+            }
             false
         }
     }

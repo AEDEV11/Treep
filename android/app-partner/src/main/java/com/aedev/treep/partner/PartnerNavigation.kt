@@ -63,6 +63,13 @@ internal object PartnerRoutes {
     const val MANIFEST = "partner-manifest"
 }
 
+private val PARTNER_VERIFICATION_STATUSES = setOf(
+    IdentityStatus.VERIFICATION_REQUIRED,
+    IdentityStatus.VERIFICATION_PENDING,
+    IdentityStatus.VERIFICATION_APPROVED,
+    IdentityStatus.VERIFICATION_REJECTED,
+)
+
 @Composable
 internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -70,14 +77,19 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     val backStack by navController.currentBackStackEntryAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var linkPhone by remember { mutableStateOf(false) }
+    val currentUid = session.user?.uid
+    var linkPhone by remember(currentUid) { mutableStateOf(false) }
     val partnerAccessViewModel: PartnerAccessViewModel = hiltViewModel()
     val partnerState by partnerAccessViewModel.state.collectAsStateWithLifecycle()
-    val access = partnerState.access
+    val isCurrentOwner = currentUid != null && partnerState.ownerUid == currentUid
+    val access = partnerState.access?.takeIf { isCurrentOwner }
     val request = access?.application
     val uploadedDocuments = access?.uploadedDocuments.orEmpty()
-    val partnerLoading = partnerState.isLoading
-    val partnerLoadError = partnerState.failure?.let { failure ->
+    val awaitingOwnerLoad = currentUid != null &&
+        session.status in PARTNER_VERIFICATION_STATUSES &&
+        !isCurrentOwner
+    val partnerLoading = awaitingOwnerLoad || (isCurrentOwner && partnerState.isLoading)
+    val partnerLoadError = partnerState.failure?.takeIf { isCurrentOwner }?.let { failure ->
         val fallback = when (failure.kind) {
             PartnerAccessFailureKind.LOAD -> IdentityR.string.identity_error_partner_details
             PartnerAccessFailureKind.CREATE_DRAFT -> IdentityR.string.identity_error_onboarding_start
@@ -89,13 +101,14 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     val membershipRole = approvedMembership?.role
     val vehicleOperatorId = access?.vehicleOperatorId
     val membershipOperatorId = access?.membershipOperatorId
-    var photoProgress by remember { mutableIntStateOf(-1) }
-    var photoError by remember { mutableStateOf<String?>(null) }
+    var photoProgress by remember(currentUid) { mutableIntStateOf(-1) }
+    var photoError by remember(currentUid) { mutableStateOf<String?>(null) }
 
     fun startVerificationDraft(type: PartnerType) {
+        val uid = currentUid ?: return
         scope.launch {
-            if (partnerAccessViewModel.createDraft(type)) {
-                partnerAccessViewModel.refresh()
+            if (partnerAccessViewModel.createDraft(uid, type)) {
+                partnerAccessViewModel.refresh(uid)
                 navController.navigate(PartnerRoutes.ONBOARDING)
             }
         }
@@ -118,7 +131,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         }
     }
 
-    LaunchedEffect(session.status) {
+    LaunchedEffect(session.status, currentUid) {
         if (session.status != IdentityStatus.INITIALIZING &&
             session.status != IdentityStatus.AUTHENTICATED &&
             backStack?.destination?.route != PartnerRoutes.ENTRY
@@ -128,14 +141,13 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 launchSingleTop = true
             }
         }
-        if (session.status in setOf(
-                IdentityStatus.VERIFICATION_REQUIRED,
-                IdentityStatus.VERIFICATION_PENDING,
-                IdentityStatus.VERIFICATION_APPROVED,
-                IdentityStatus.VERIFICATION_REJECTED,
-            )
+        if (currentUid == null ||
+            session.status == IdentityStatus.UNAUTHENTICATED ||
+            session.status == IdentityStatus.ACCOUNT_SUSPENDED
         ) {
-            partnerAccessViewModel.refresh()
+            partnerAccessViewModel.clear()
+        } else if (session.status in PARTNER_VERIFICATION_STATUSES) {
+            partnerAccessViewModel.refresh(currentUid)
         }
     }
 
@@ -220,8 +232,8 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                         )
                         partnerLoading -> IdentityLoadingScreen(isPartner = true)
                         partnerLoadError != null -> IdentityErrorScreen(
-                            message = partnerLoadError!!,
-                            onRetry = { scope.launch { partnerAccessViewModel.refresh() } },
+                            message = partnerLoadError,
+                            onRetry = { currentUid?.let { uid -> scope.launch { partnerAccessViewModel.refresh(uid) } } },
                             onSignOut = viewModel::signOut,
                             isPartner = true,
                         )
@@ -357,7 +369,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 onBack = { navController.popBackStack() },
             ) {
                 viewModel.refresh()
-                scope.launch { partnerAccessViewModel.refresh() }
+                currentUid?.let { uid -> scope.launch { partnerAccessViewModel.refresh(uid) } }
                 navController.navigate(PartnerRoutes.ENTRY) { launchSingleTop = true }
             }
         }
@@ -366,7 +378,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
             if (operatorId == null) {
                 IdentityErrorScreen(
                     message = stringResource(IdentityR.string.identity_error_operator_details),
-                    onRetry = { scope.launch { partnerAccessViewModel.refresh() } },
+                    onRetry = { currentUid?.let { uid -> scope.launch { partnerAccessViewModel.refresh(uid) } } },
                     isPartner = true,
                 )
             } else {
