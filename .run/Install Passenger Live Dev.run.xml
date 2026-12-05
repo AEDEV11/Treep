@@ -3,7 +3,6 @@
     <ExternalSystemSettings>
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
-      <option name="scriptParameters" value="-PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=false" />
       <option name="taskNames">
         <list>
           <option value=":android:app-passenger:installDevDebug" />
