@@ -2,10 +2,13 @@
 
 ## 2026-12-05 — Owner-assisted Partner acceptance continuation (BLOCKED)
 
+- Investigation base: Git HEAD `9c5be3918ba5add49f0bab265389c69141af209b` on `main` (36 commits ahead of `origin/main`).
 - Owner confirmed successful authentication using the approved synthetic identity. The Partner app denied the next protected action; the owner signed out and returned to Welcome to Treep. Retry and a second sign-in were not attempted.
-- Read the live Firebase Console App Check → Apps page. The Partner development app was Registered with Fraud Defense listed as its provider; the local APK selects Play Integrity. Recorded this as a probable mismatch, not a proven root cause. No settings were changed.
-- The failing call is unknown because startup runs `ensureUserProfile` and then `getPolicyDocuments`, and both errors map to the same generic message. Possible user/public profile side effects are unverified. Operator onboarding and all operational acceptance remain untested.
-- Phase 3 remains blocked and is not ready for owner acceptance. Earlier CLI HTTP 403 reads were not retried. Existing owner work was preserved; no configuration change, push, or operational workflow occurred. Possible identity-profile side effects remain unverified.
+- Confirmed App Check rejection for `ensureUserProfile`: Cloud Logs Explorer recorded Auth `VALID`, App Check `INVALID`, the App Check token decode error `app-check/invalid-argument`, and Android HTTP 401 responses. The handler was rejected before its profile transaction; `getPolicyDocuments` was not reached on that failed path.
+- Reconciled the exact Partner app: Firebase lists Fraud Defense/reCAPTCHA Enterprise with a configured key and one-hour TTL while the live native client uses Play Integrity. The Play Integrity API is disabled; Play Console linkage is unverified. The ADB-sideloaded signer matches the SHA shown in the PI form, but PI is not registered. Advanced values appear in the form but are not confirmed saved. No Firebase settings were changed.
+- Added startup-stage diagnostics with sanitized callable/category logging and English/Filipino profile and policy messages in local commit `6852af7`. No build or tests were run. Identity-scoped records could not be read under the only available principal; pre-existing or earlier-session writes remain unknown.
+- Proposed exact dev-only PI registration and sideload settings, pending separate explicit owner approval. No sign-in/Retry was initiated during this investigation. Operator onboarding and operational acceptance remain untested; Phase 3 is blocked. Preserve the 9 December 2026 dependency re-audit and all owner changes.
+- Separate read-only note: Logs Explorer showed multiple `SetIamPolicy` entries between about 15:37 and 15:52 HKT. The investigation made no IAM changes; the owner is unsure whether they initiated them and will review. Intent and effects are unverified.
 
 ## 2026-12-05 — Phase 3 live acceptance attempt (BLOCKED)
 
