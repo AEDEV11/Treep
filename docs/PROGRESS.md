@@ -2,7 +2,7 @@
 
 ## Authorized code refactoring — 5 December 2026
 
-Task checkpoint recovered at `main` / `45f4548`. Batch 3 shared Android identity boundaries are implemented: domain-owned repository/provider ports, Firebase-neutral epoch-millisecond timestamps, injected service availability/error classification, and FirebaseAuth injection in the data adapter. Validation passed: identity JVM tests **17/17**, Android test source compilation, `core:identity:lintDebug` (**0 errors, 0 warnings**), and `git diff --check`. Batches 4–8 remain in progress; Phase 3 remains blocked by the separate Partner App Check issue. The modified Partner Gradle file and untracked passenger-key diagnostic remain preserved.
+Task checkpoint recovered at `main` / `45f4548`. Batch 3 shared Android identity boundaries are implemented: domain-owned repository/provider ports, Firebase-neutral epoch-millisecond timestamps, injected service availability/error classification, and FirebaseAuth injection in the data adapter. Commit `c781d51` records Batch 3. Batch 4 split Passenger hosting, navigation/auth orchestration, workspace, and profile/access UI; `assembleDevDebug`, `assembleDevDebugAndroidTest`, and `lintDevDebug` passed. Batches 5–8 remain in progress; Phase 3 remains blocked by the separate Partner App Check issue. The modified Partner Gradle file and untracked passenger-key diagnostic remain preserved.
 
 ## Owner-assisted Partner live continuation — 5 December 2026
 

@@ -2,7 +2,7 @@
 
 ## Android client boundaries — 5 December 2026
 
-Shared Android identity orchestration depends on repository and provider contracts owned by `core:identity`'s domain package. Firebase Authentication, Firestore, Functions, Storage, and Credential Manager access stays in the auth/data adapters and Hilt composition module. Identity models expose Firebase-neutral epoch-millisecond timestamps; Firestore timestamps are converted at the data boundary. The session manager receives service availability and error classification through injected ports. This is a client implementation boundary; callable names, payloads, authorization, and server ownership are unchanged.
+Shared Android identity orchestration depends on repository and provider contracts owned by `core:identity`'s domain package. Firebase Authentication, Firestore, Functions, Storage, and Credential Manager access stays in the auth/data adapters and Hilt composition module. Identity models expose Firebase-neutral epoch-millisecond timestamps; Firestore timestamps are converted at the data boundary. The session manager receives service availability and error classification through injected ports. Passenger's activity now hosts the app, while navigation/auth orchestration, workspace screens, and profile/access presentations have separate owners. These are client implementation boundaries; callable names, payloads, authorization, and server ownership are unchanged.
 
 ## Context and trust boundaries
 

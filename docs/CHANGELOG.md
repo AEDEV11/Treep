@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Passenger Android refactor (Batch 4)
+
+- Reduced Passenger `MainActivity` to application hosting and edge-to-edge setup. Split navigation/auth orchestration, workspace tabs, and profile/access presentations into focused files.
+- Preserved existing routes, identity ViewModel workflows, guest browsing, session restoration, photo upload state, settings, and tab restoration. No passenger trip discovery or booking behavior was added.
+- Passenger dev APK and Android test APK assembly passed; `lintDevDebug` passed. No device, live Firebase, or emulator flow was run.
+
 ## 2026-12-05 — Shared Android architecture refactor (Batch 3)
 
 - Moved identity auth/profile repository and Google identity provider ports into the identity domain boundary; injected error classification and Firebase service availability into session orchestration.

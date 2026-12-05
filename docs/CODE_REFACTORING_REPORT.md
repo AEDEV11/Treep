@@ -1,6 +1,6 @@
 # Code refactoring report
 
-Status: **Batches 2 and 3 complete; Batches 4–8 in progress**. Phase 3 acceptance remains paused. The batches so far have not changed Firebase registrations, security settings, or backend contracts.
+Status: **Batches 2–4 complete; Batches 5–8 in progress**. Phase 3 acceptance remains paused. The batches so far have not changed Firebase registrations, security settings, or backend contracts.
 
 ## Checkpoint and preservation
 
@@ -54,3 +54,9 @@ The identity domain now owns the `IdentityAuthRepository`, `IdentityProfileRepos
 The shared `core/common`, `core/firebase`, `core/designsystem`, and `core/navigation` modules were reviewed; no speculative changes were needed in those boundaries for this batch. No callable names, payloads, server contracts, App Check configuration, authentication behavior, or business rules changed. English and Filipino Compose strings now use configuration-aware resources and plural resources for resend timing and uploaded-document counts.
 
 Validation: `:core:identity:testDebugUnitTest` passed (17 passed, 0 skipped, 0 failed); `:core:identity:compileDebugAndroidTestKotlin` passed; `:core:identity:lintDebug` passed with 0 errors and 0 warnings after correcting 8 resource-configuration errors and 2 plural warnings found on the first run; `git diff --check` passed. No Firebase emulator, live sign-in, APK install, or backend operation was run.
+
+## Batch 4 — Passenger Android
+
+`MainActivity` now only performs Android hosting, edge-to-edge setup, and theme composition. The navigation/authentication host is in `PassengerNavigation.kt`; the home, bookings, and alerts workspace is in `PassengerWorkspace.kt`; profile and private-access presentations are in `PassengerProfileScreens.kt`. Existing identity workflows continue through the shared `IdentityViewModel`, and the same route names, session restoration, guest browsing, photo upload progress/error handling, settings navigation, and tab-state restoration are preserved. No trip discovery or booking behavior was added.
+
+Validation: `:android:app-passenger:assembleDevDebug`, `:android:app-passenger:assembleDevDebugAndroidTest`, and `:android:app-passenger:lintDevDebug` all passed. Verified artifacts: `android/app-passenger/build/outputs/apk/dev/debug/app-passenger-dev-debug.apk` (22,956,034 bytes) and `android/app-passenger/build/outputs/apk/androidTest/dev/debug/app-passenger-dev-debug-androidTest.apk` (1,139,269 bytes). The IDE Gradle runner did not return lint warning counts. No device install, live sign-in, emulator test, or Firebase mutation was run.

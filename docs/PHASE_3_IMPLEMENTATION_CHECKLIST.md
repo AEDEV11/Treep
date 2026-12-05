@@ -2,7 +2,7 @@
 
 ## Code refactoring status — 5 December 2026
 
-Batches 2 and 3 are complete, with Batches 4–8 continuing as a separate behavior-preserving refactoring task. These code changes are not Phase 3 acceptance evidence. Phase 3 remains blocked by the Partner App Check issue and the outstanding signed-in Partner workflow acceptance below. No acceptance item is marked complete by the refactor.
+Batches 2, 3, and 4 are complete, with Batches 5–8 continuing as a separate behavior-preserving refactoring task. These code changes are not Phase 3 acceptance evidence. Phase 3 remains blocked by the Partner App Check issue and the outstanding signed-in Partner workflow acceptance below. No acceptance item is marked complete by the refactor.
 
 ## Owner-assisted live continuation — 5 December 2026
 
