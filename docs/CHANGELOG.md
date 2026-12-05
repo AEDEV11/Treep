@@ -1,11 +1,13 @@
 # Changelog
 
-## 2026-12-05 — Batch 8 audit and Admin startup loading
+## 2026-12-05 — Final refactoring cleanup and validation
 
-- Lazily loaded the Admin app and Firebase runtime from the entrypoint, reducing the largest emitted chunk from the historical 778.66 kB entry to 387.49 kB; the Vite 500 kB warning is gone. No vendor chunk override was introduced.
-- Re-ran Android dev app/test APK assembly, app lint, and shared JVM tests: all build/lint tasks passed; Firebase 4/4, identity 17/17, and design-system 3/3 unit tests passed. Passenger/Partner have no JVM test sources.
-- Admin and Public TypeScript/Vite builds passed; Public prerendered four routes and a 404 page. Public browser tests remain unverified because Chromium is unavailable.
-- Full Batch 8 remains incomplete: two unreferenced App Check factory source files and the debug dependency are retained under the IDE file-deletion constraint. No App Check settings changed. Code commit: `acd0465`.
+- Removed the unused Android App Check debug/release factory sources, debug dependency, and version-catalog alias as one cleanup. Removed obsolete Firebase project/debug-provider arguments from current Android install run configurations; Play Integrity initialization and Firebase Console settings are unchanged.
+- Added explicit backup/transfer exclusions to match the existing `allowBackup=false` policy in both apps. Adaptive icon resources remain under `mipmap-anydpi-v26`; moving them caused AAPT resource-link failures and was reverted.
+- Fresh web TypeScript/Vite builds passed. Admin's largest emitted chunk is 387.49 kB without a Vite size advisory; Public prerender emitted four routes and a 404 page. Firebase/identity/design-system JVM tests passed 4/4, 17/17, and 3/3.
+- Public Playwright ran all 20 repository cases against a local production preview; all stopped before browser execution because required Chromium revision 1255 is absent. The supported install failed with `EAI_AGAIN` for `cdn.playwright.dev`.
+- Fresh lint reports contain zero errors: Passenger has 2 warnings (GradleDependency 1, ObsoleteSdkInt 1); Partner has 11 warnings (PluralsCandidate 10, ObsoleteSdkInt 1) and 1 hint (AutoboxingStateCreation). Both APKs and Android test APKs assembled; both app lint and unit-test Gradle tasks completed. APK signatures and package-specific Firebase resources were statically verified; paths, hashes, sizes and fingerprints are recorded in `CODE_REFACTORING_REPORT.md`.
+- Phase 3 remains blocked by the separate Partner App Check rejection. No live auth, emulator acceptance, Firebase write, deployment, device install, or push occurred. The 9 December 2026 Firebase dependency re-audit remains scheduled.
 
 ## 2026-12-05 — Public website refactor (Batch 7)
 
