@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Independent post-refactor verification
+
+- Reviewed the full refactoring range (`68a6ac9..ec7c1d0`) across Android, Admin web, Public web, and untouched Firebase backend/Rules. Confirmed backend contracts, schemas, Storage paths, Security Rules, and Play Integrity initialization order remain preserved.
+- Fixed one Batch 5 regression (`c17bccf`) where Activity-scoped `PartnerAccessViewModel` retained operational access state across sign-out or UID changes; added `PartnerAccessViewModelTest` and resolved Partner's `AutoboxingStateCreation` lint hint in `VehicleManagementScreen.kt`.
+- Verified pure committed `HEAD` (`c17bccf`) in isolated Git worktrees: Functions TypeScript + domain tests passed (2/2), Admin/Public production builds and prerender passed, `--configure-on-demand` `:core:*` builds/JVM tests and `:core:identity:lintDebug` passed (0 issues), and the 20-test Public Playwright browser suite passed **20/20** on Chromium 1255 against an isolated static preview.
+- Rebuilt Partner `devDebug` APK (`0cf89c5b5b04346d84bc654f2c115f67ee250a3cbff30f599ff3b69d5f8d8334`), verified v2 signing and packaged Firebase resources in memory, and confirmed fresh Partner lint at 0 errors, 11 warnings, 0 hints (Passenger unchanged at 0 errors, 2 warnings, 0 hints). Preserved all owner working-tree files, the 9 December 2026 dependency re-audit, and the separate Partner App Check Phase 3 blocker.
+
 ## 2026-12-05 — Final refactoring cleanup and validation
 
 - Removed the unused Android App Check debug/release factory sources, debug dependency, and version-catalog alias as one cleanup. Removed obsolete Firebase project/debug-provider arguments from current Android install run configurations; Play Integrity initialization and Firebase Console settings are unchanged.
