@@ -1,5 +1,6 @@
 package com.aedev.treep.core.identity.session
 
+import android.util.Log
 import com.aedev.treep.core.identity.auth.IdentityAuthRepository
 import com.aedev.treep.core.identity.auth.IdentityErrorMapper
 import com.aedev.treep.core.firebase.FirebaseEnvironment
@@ -9,6 +10,7 @@ import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.aedev.treep.core.identity.model.IdentityStatus
+import com.aedev.treep.core.identity.model.IdentityStartupOperation
 import com.aedev.treep.core.identity.model.SignedInUser
 import com.aedev.treep.core.identity.model.UserProfile
 import com.aedev.treep.core.identity.model.VerificationStatus
@@ -75,9 +77,12 @@ class IdentitySessionManager @Inject constructor(
         }
 
         mutableSession.value = IdentitySession(IdentityStatus.AUTHENTICATED, user = user)
+        var startupOperation: IdentityStartupOperation? = IdentityStartupOperation.PROFILE_INITIALIZATION
         try {
             profileRepository.ensureProfile(user)
+            startupOperation = IdentityStartupOperation.POLICY_DOCUMENTS
             val policies = profileRepository.getPolicyDocuments()
+            startupOperation = null
             val verificationFlow = if (appMode == IdentityAppMode.PARTNER) {
                 profileRepository.observeLatestVerification(user.uid)
             } else {
@@ -88,12 +93,25 @@ class IdentitySessionManager @Inject constructor(
             }.collect { mutableSession.value = it }
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
+            val failedOperation = startupOperation
+            val identityError = failedOperation?.let { IdentityErrorMapper.mapStartupFailure(error, it) }
+                ?: IdentityErrorMapper.map(error)
+            if (failedOperation != null) {
+                Log.w(
+                    TAG,
+                    "startup failure callable=${failedOperation.callableName} classification=${identityError.code.name}",
+                )
+            }
             mutableSession.value = IdentitySession(
                 status = IdentityStatus.RECOVERABLE_ERROR,
                 user = user,
-                error = IdentityErrorMapper.map(error),
+                error = identityError,
             )
         }
+    }
+
+    private companion object {
+        const val TAG = "TreepIdentity"
     }
 }
 

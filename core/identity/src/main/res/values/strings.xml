@@ -65,7 +65,14 @@
     <string name="identity_error_account_linking_conflict">This sign-in method belongs to another Treep account. Sign in with that method first, then link it from your profile.</string>
     <string name="identity_error_rate_limited">Too many attempts. Wait a little before trying again.</string>
     <string name="identity_error_network">A network error interrupted the request. Check your connection and retry.</string>
-    <string name="identity_error_permission_denied">This account is not allowed to perform that action.</string>
+    <string name="identity_error_permission_denied">Your account does not have permission for this action.</string>
+    <string name="identity_error_auth_or_app_check">We could not verify your sign-in or this app’s security. Contact support before trying again.</string>
+    <string name="identity_error_app_check">We could not verify this app’s security. Contact support.</string>
+    <string name="identity_error_backend">A service error interrupted the request. Try again later.</string>
+    <string name="identity_error_policy_configuration">The required terms and privacy information are not configured. Contact support.</string>
+    <string name="identity_error_profile_incomplete">Complete profile setup before loading your required information.</string>
+    <string name="identity_startup_profile_error">We could not set up your account profile. %1$s</string>
+    <string name="identity_startup_policy_error">We could not load the required terms and privacy information. %1$s</string>
     <string name="identity_error_recent_login">Sign in again before submitting this sensitive request.</string>
     <string name="identity_error_configuration">This sign-in method is not configured for this environment.</string>
     <string name="identity_error_unknown">We could not complete this action. Please try again.</string>

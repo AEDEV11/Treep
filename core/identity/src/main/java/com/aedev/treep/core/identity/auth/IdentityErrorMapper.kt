@@ -4,6 +4,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
+import com.aedev.treep.core.identity.model.IdentityStartupOperation
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuthException
@@ -69,10 +70,50 @@ object IdentityErrorMapper {
             IdentityErrorCode.RATE_LIMITED -> "Too many attempts. Wait a little before trying again."
             IdentityErrorCode.NETWORK -> "A network error interrupted the request. Check your connection and retry."
             IdentityErrorCode.PERMISSION_DENIED -> "This account is not allowed to perform that action."
+            IdentityErrorCode.AUTHENTICATION_OR_APP_CHECK -> "Sign-in or app security verification could not be completed."
+            IdentityErrorCode.APP_CHECK -> "App security verification could not be completed."
+            IdentityErrorCode.BACKEND -> "The service could not complete this request."
+            IdentityErrorCode.POLICY_CONFIGURATION -> "Required terms and privacy information are not configured."
+            IdentityErrorCode.PROFILE_INCOMPLETE -> "Complete profile setup before loading required information."
             IdentityErrorCode.RECENT_LOGIN_REQUIRED -> "Sign in again before submitting this sensitive request."
             IdentityErrorCode.CONFIGURATION -> "This sign-in method is not configured for this environment."
             IdentityErrorCode.UNKNOWN -> "Sign-in could not be completed. Please try again."
         }
         return IdentityError(code, message, retryable)
+    }
+
+    fun mapStartupFailure(error: Throwable, operation: IdentityStartupOperation): IdentityError {
+        val functionsError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFunctionsException>()
+            .firstOrNull()
+        val base = map(error)
+        val code = when (functionsError?.code) {
+            FirebaseFunctionsException.Code.UNAUTHENTICATED -> {
+                if (functionsError.message.orEmpty().contains("appcheck", ignoreCase = true) ||
+                    functionsError.message.orEmpty().contains("app check", ignoreCase = true)
+                ) IdentityErrorCode.APP_CHECK else IdentityErrorCode.AUTHENTICATION_OR_APP_CHECK
+            }
+            FirebaseFunctionsException.Code.PERMISSION_DENIED -> IdentityErrorCode.PERMISSION_DENIED
+            FirebaseFunctionsException.Code.UNAVAILABLE,
+            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> IdentityErrorCode.NETWORK
+            FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> IdentityErrorCode.RATE_LIMITED
+            FirebaseFunctionsException.Code.INTERNAL -> IdentityErrorCode.BACKEND
+            FirebaseFunctionsException.Code.FAILED_PRECONDITION -> {
+                val message = functionsError.message.orEmpty()
+                when {
+                    base.code == IdentityErrorCode.RECENT_LOGIN_REQUIRED -> base.code
+                    operation == IdentityStartupOperation.POLICY_DOCUMENTS &&
+                        message.contains("Complete profile initialization first.", ignoreCase = true) ->
+                        IdentityErrorCode.PROFILE_INCOMPLETE
+                    operation == IdentityStartupOperation.POLICY_DOCUMENTS &&
+                        (message.contains("Terms and privacy notices are not configured", ignoreCase = true) ||
+                            message.contains("Current legal notices are not approved", ignoreCase = true)) ->
+                        IdentityErrorCode.POLICY_CONFIGURATION
+                    else -> base.code
+                }
+            }
+            else -> base.code
+        }
+        return base.copy(code = code, startupOperation = operation)
     }
 }

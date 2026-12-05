@@ -1795,7 +1795,14 @@ fun AccountDeletionSuccess(message: String = stringResource(R.string.identity_de
 
 @Composable
 fun identityErrorMessage(error: IdentityError?): String {
-    return stringResource(identityErrorStringRes(error?.code ?: IdentityErrorCode.UNKNOWN))
+    val detail = stringResource(identityErrorStringRes(error?.code ?: IdentityErrorCode.UNKNOWN))
+    return when (error?.startupOperation) {
+        com.aedev.treep.core.identity.model.IdentityStartupOperation.PROFILE_INITIALIZATION ->
+            stringResource(R.string.identity_startup_profile_error, detail)
+        com.aedev.treep.core.identity.model.IdentityStartupOperation.POLICY_DOCUMENTS ->
+            stringResource(R.string.identity_startup_policy_error, detail)
+        null -> detail
+    }
 }
 
 fun identityUserMessage(
@@ -1818,6 +1825,11 @@ internal fun identityErrorStringRes(code: IdentityErrorCode): Int = when (code) 
     IdentityErrorCode.RATE_LIMITED -> R.string.identity_error_rate_limited
     IdentityErrorCode.NETWORK -> R.string.identity_error_network
     IdentityErrorCode.PERMISSION_DENIED -> R.string.identity_error_permission_denied
+    IdentityErrorCode.AUTHENTICATION_OR_APP_CHECK -> R.string.identity_error_auth_or_app_check
+    IdentityErrorCode.APP_CHECK -> R.string.identity_error_app_check
+    IdentityErrorCode.BACKEND -> R.string.identity_error_backend
+    IdentityErrorCode.POLICY_CONFIGURATION -> R.string.identity_error_policy_configuration
+    IdentityErrorCode.PROFILE_INCOMPLETE -> R.string.identity_error_profile_incomplete
     IdentityErrorCode.RECENT_LOGIN_REQUIRED -> R.string.identity_error_recent_login
     IdentityErrorCode.CONFIGURATION -> R.string.identity_error_configuration
     IdentityErrorCode.UNKNOWN -> R.string.identity_error_unknown

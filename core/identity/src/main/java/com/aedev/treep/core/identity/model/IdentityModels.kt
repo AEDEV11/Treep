@@ -161,13 +161,24 @@ enum class IdentityErrorCode {
     RATE_LIMITED,
     NETWORK,
     PERMISSION_DENIED,
+    AUTHENTICATION_OR_APP_CHECK,
+    APP_CHECK,
+    BACKEND,
+    POLICY_CONFIGURATION,
+    PROFILE_INCOMPLETE,
     RECENT_LOGIN_REQUIRED,
     CONFIGURATION,
     UNKNOWN,
+}
+
+enum class IdentityStartupOperation(val callableName: String) {
+    PROFILE_INITIALIZATION("ensureUserProfile"),
+    POLICY_DOCUMENTS("getPolicyDocuments"),
 }
 
 data class IdentityError(
     val code: IdentityErrorCode,
     val message: String,
     val retryable: Boolean,
+    val startupOperation: IdentityStartupOperation? = null,
 )

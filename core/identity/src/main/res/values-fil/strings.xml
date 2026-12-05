@@ -65,7 +65,14 @@
     <string name="identity_error_account_linking_conflict">Naka-link ang paraang ito sa ibang Treep account. Mag-sign in muna gamit ang paraang iyon, saka ito i-link sa iyong profile.</string>
     <string name="identity_error_rate_limited">Masyadong maraming pagsubok. Maghintay muna bago subukan muli.</string>
     <string name="identity_error_network">Naantala ng problema sa network ang kahilingan. Suriin ang koneksyon at subukan muli.</string>
-    <string name="identity_error_permission_denied">Hindi pinapayagan ang account na ito para sa pagkilos na iyon.</string>
+    <string name="identity_error_permission_denied">Walang pahintulot ang account na ito para sa pagkilos na ito.</string>
+    <string name="identity_error_auth_or_app_check">Hindi namin ma-verify ang iyong pag-sign in o seguridad ng app na ito. Makipag-ugnayan muna sa suporta bago subukan muli.</string>
+    <string name="identity_error_app_check">Hindi namin ma-verify ang seguridad ng app na ito. Makipag-ugnayan sa suporta.</string>
+    <string name="identity_error_backend">Naantala ng problema sa serbisyo ang kahilingan. Subukan muli mamaya.</string>
+    <string name="identity_error_policy_configuration">Hindi naka-configure ang kinakailangang impormasyon tungkol sa mga tuntunin at privacy. Makipag-ugnayan sa suporta.</string>
+    <string name="identity_error_profile_incomplete">Kumpletuhin muna ang profile bago i-load ang kinakailangang impormasyon.</string>
+    <string name="identity_startup_profile_error">Hindi namin na-set up ang profile ng account mo. %1$s</string>
+    <string name="identity_startup_policy_error">Hindi namin na-load ang kinakailangang impormasyon tungkol sa mga tuntunin at privacy. %1$s</string>
     <string name="identity_error_recent_login">Mag-sign in muli bago isumite ang sensitibong kahilingang ito.</string>
     <string name="identity_error_configuration">Hindi naka-configure ang paraan ng pag-sign in para sa environment na ito.</string>
     <string name="identity_error_unknown">Hindi nakumpleto ang pagkilos. Subukan muli.</string>
