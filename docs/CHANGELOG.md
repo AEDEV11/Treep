@@ -1,10 +1,19 @@
 # Changelog
 
-## Phase 3 — Final validation checkpoint
+## 2026-12-05 — Phase 3 final acceptance closeout
+
+- Validated implementation checkpoint committed locally as `d8242c0`; this commit records the follow-up documentation and closeout status.
+- Added the owner-approved 11-locality Occidental Mindoro artifact, stable locality IDs and the 30-minute turnaround. Added a dry-run-first, emulator-only guarded applier and verified repeat application against `demo-treep`.
+- Corrected narrow Admin oversight sizing and validated the post-fix compiled browser suite. Captured fresh sanitized desktop and mobile screenshots.
+- Updated Passenger and Partner connected tests to distinguish dev-emulator welcome behavior from missing production configuration. All 27 connected tests passed.
+- Added saved turnaround buffer assertions and ordered the aggregate emulator tasks to avoid parallel port contention. Seven Phase 3 suites, seven Identity/Rules regressions and two Functions domain tests passed.
+- Phase 3 remains pending a connected signed-in Partner UI-to-callable walkthrough with owner-approved pilot route and fare scope. The locality catalog does not imply direct route coverage. No live Firebase configuration or deployment was changed.
+
+## Historical Phase 3 — Pre-closeout validation checkpoint
 
 - Corrected mobile Admin oversight labels to use the relevant table column and added a browser assertion for the audit record label.
 - Recorded build, test and device evidence in the [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
-- Documented the required [pilot configuration inputs](PHASE_3_DATA_CONTRACTS.md#pilot-configuration-review). Phase 3 acceptance remains pending.
+- Documented the required [pilot configuration inputs](PHASE_3_DATA_CONTRACTS.md#approved-pilot-configuration). Phase 3 acceptance remains pending.
 
 ## Phase 3 — Super Admin operations oversight
 

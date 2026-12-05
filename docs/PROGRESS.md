@@ -1,6 +1,14 @@
 # Project progress
 
-## Phase 3 final validation
+## Current status — Phase 3 final closeout — 5 December 2026
+
+Validated implementation code checkpoint: `d8242c0`; the final closeout documentation is recorded in a separate local commit.
+
+Phase 2.1 remains completed by owner acceptance. Phase 3 implementation, Admin browser validation, connected Android test suites and local emulator regressions are complete. The approved 11-locality Occidental Mindoro catalog and 30-minute turnaround are validated in `demo-treep`. Phase 3 is **not yet ready for owner acceptance**: the Partner callable suites pass on synthetic fixtures, but the connected Partner tests do not run a signed-in operational UI-to-callable journey. That walkthrough needs owner-approved route/fare scope. No route or fare was inferred from the locality list. See the [closeout checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
+
+The earlier Phase 3 sections below are historical checkpoints. Their pre-closeout open test states and pilot-input notes are superseded by the dated closeout and checklist. Production readiness remains separate, including the scheduled Firebase dependency re-audit on 9 December 2026.
+
+## Historical Phase 3 final validation checkpoint
 
 Phase 3 implementation is locally complete. The [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md) records the current validation results and open acceptance gates. Phase 2.1 remains completed by owner acceptance.
 

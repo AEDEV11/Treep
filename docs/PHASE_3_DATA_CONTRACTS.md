@@ -27,7 +27,7 @@ An approved owner lists its own operator's records and may create or end an assi
 
 ## Route templates and fares
 
-`serviceLocalities/{localityId}` is the server-owned canonical service-locality catalog. Its `name` and `status` fields name the locality and control whether it can be selected for an active route. The emulator suite creates synthetic entries. Pilot catalog data is an owner input.
+`serviceLocalities/{localityId}` is the server-owned canonical service-locality catalog. Its `name` and `status` fields name the locality and control whether it can be selected for an active route. The emulator suite creates synthetic entries. The approved pilot locality catalog is recorded below.
 
 `operators/{operatorId}/routes/{routeId}` contains a route name, ordered stops, origin and destination snapshots, explicit supported fare pairs, status, revision and server timestamps. The first and last stops are the origin and destination. A stop contains a locality ID, canonical name snapshot and operator-entered label. The request bound is 30 stops. Each fare has zero-based `from` and `to` indexes in travel order and integer PHP `centavos`. A missing pair is unsupported. The server neither infers fares nor derives service area from a stop label. Published trips must snapshot the selected route and fares.
 
@@ -61,11 +61,13 @@ The owner-only dashboard returns registered vehicles, eligible active drivers, a
 
 The existing Super Admin role can page through the operator directory and a selected operator's vehicles, driver records, routes, trips and newest audit events. Callable projections omit private verification documents, passenger records, contact information, audit reasons and operational editing actions. The server validates the current role and claims on each request. Audit results are scoped by operator ID and sorted by server event time.
 
-## Pilot configuration review
+## Approved pilot configuration
 
-Acceptance requires an approved target environment, stable locality IDs with canonical `name` and `status`, the confirmed scope of any pilot routes, and an explicit integer `turnaroundMinutes` from 0 through 10,080. Review route stops against active catalog entries and verify fare pairs against the ordered stops before publication. The synthetic emulator catalog and turnaround fixtures are for regression testing only.
+The owner-approved locality catalog and turnaround are recorded in [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json). It defines exactly 11 active `serviceLocalities/{localityId}` records for Occidental Mindoro, using stable `occidental-mindoro-{slug}` identifiers and canonical names. `platformSettings/tripOperations.turnaroundMinutes` is set to `30`.
 
-Decision D-039 approves the requirement for an explicit buffer. The approved pilot catalog, route scope, duration and target remain unrecorded. Pilot configuration validation and the environment-specific artifact remain pending.
+The artifact records `treep-c0e36` as its intended target and `demo-treep` as its validation project. [`scripts/pilot/apply-approved-config.mjs`](../scripts/pilot/apply-approved-config.mjs) defaults to a dry run. Apply mode requires the explicit `demo-treep` project and `127.0.0.1:8080` Firestore Emulator, rejects credential-bearing environment variables, and pins the Admin SDK to the emulator. The exact 11-record catalog and turnaround were written and read back twice in the local emulator to verify repeatability. No live Firebase project was contacted or changed.
+
+This catalog defines eligible locations only. No direct commercial route, fare, travel time, ferry schedule, or operator coverage is approved by the locality list. Pilot route and fare scope remains an owner decision; do not publish an assumed connection between these localities.
 
 ## Contracts for subsequent batches
 

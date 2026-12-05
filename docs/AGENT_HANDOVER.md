@@ -2,15 +2,29 @@
 
 Updated: 2026-12-05
 
-## Current checkpoint — 5 December 2026
+## Phase 3 final acceptance closeout — 5 December 2026
+
+The validated implementation checkpoint is `d8242c0`; this documentation closeout follows it in a separate local commit.
+
+Phase 2.1 remains **COMPLETED BY OWNER ACCEPTANCE**. Phase 3 implementation and available local validation are complete, but the Partner operational walkthrough remains open. Its callable suites pass with synthetic fixtures; the connected Partner suite covers auth/navigation and redesign UI but does not drive a signed-in operational journey through the app into its callables. No commercial route scope has been approved, so the pilot-specific connected walkthrough cannot be completed. **Phase 3 is not yet ready for owner acceptance.** The approved Occidental Mindoro catalog defines eligible locations only. Do not assume direct routes or invent fares, travel times, ferry schedules or operator coverage.
+
+The Super Admin post-fix browser suite passed. Connected Identity, Passenger and Partner suites passed 11/11, 6/6 and 10/10. Seven Phase 3 callable suites, seven Identity/Rules regressions and two Functions domain tests passed against `demo-treep`. The 11-locality, 30-minute pilot artifact was applied and read back twice in the Firestore Emulator. The aggregate emulator run now schedules regressions after the Phase 3 tasks to avoid port contention.
+
+Fresh Admin screenshots and current dev app/test APK paths are in the [closeout checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). ADB could not retrieve Partner test screenshots from the managed work-profile cache, although the connected test suite passed. No live Firebase data or deployment target was contacted. The scheduled 9 December 2026 Firebase dependency re-audit and other production-readiness obligations remain separate.
+
+The pilot artifact is [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json); its guarded, emulator-only applier is [`scripts/pilot/apply-approved-config.mjs`](../scripts/pilot/apply-approved-config.mjs). To close the remaining walkthrough gate, the owner must provide an ordered route and approved fares. Then run a connected Partner UI-to-callable workflow with synthetic data. No locality catalog or turnaround input is needed again.
+
+The checkpoint and Phase 3 entries below are historical. The checklist and this dated section govern current status.
+
+## Historical checkpoint — before Phase 3 final closeout
 
 Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Preserve the existing phone OTP, Google, reCAPTCHA, Play Integrity and App Check implementation. Reopen authentication only for an evidenced regression.
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
-## Phase 3 final validation
+## Historical Phase 3 validation before final closeout
 
-Phase 3 is awaiting completion of its acceptance gates. Use the [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md) for the current revision, observed results, APK paths and blockers. The feature checkpoints below are historical. Phase 2.1 remains completed by owner acceptance.
+The pre-closeout status and evidence below are superseded. Use the current [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md) for validation results, APK paths and the remaining route-scope gate.
 
 ## Phase 3 Super Admin operations checkpoint
 
