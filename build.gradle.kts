@@ -193,5 +193,13 @@ tasks.register<Exec>("testFirebaseRegressions") {
     environment.remove("FIREBASE_TOKEN")
     environment.remove("GOOGLE_APPLICATION_CREDENTIALS")
     commandLine("npm", "run", "test:emulators")
-    mustRunAfter("testFirebaseOperations")
+    mustRunAfter(
+        firebaseVehicleTests,
+        "testFirebaseRoutes",
+        "testFirebaseTrips",
+        "testFirebaseManualBookings",
+        "testFirebaseManifests",
+        "testFirebasePartnerDashboard",
+        "testFirebaseAdminOperations",
+    )
 }

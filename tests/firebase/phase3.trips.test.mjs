@@ -103,6 +103,8 @@ test("trip draft, explicit turnaround, publication contention and cancellation",
   const losingId = winner === primary ? secondId : firstId;
   assert.deepEqual(await publish(winner, winningId), { id: winningId, revision: 2, status: "PUBLISHED" });
   const published = await winner.root.collection("trips").doc(winningId).get();
+  assert.equal(published.get("turnaroundMinutes"), 30);
+  assert.equal(published.get("reservedUntil"), arrivalAt + 30 * minute);
   assert.equal(published.get("availableSeats"), 8);
   assert.equal(published.get("manualConfirmedSeats"), 0);
   assert.deepEqual(published.get("routeSnapshot").fares, [{ from: 0, to: 1, centavos: 12500 }]);

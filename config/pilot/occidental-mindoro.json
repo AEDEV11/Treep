@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "targetProjectId": "treep-c0e36",
+  "validationProjectId": "demo-treep",
+  "province": "Occidental Mindoro",
+  "serviceLocalities": [
+    { "id": "occidental-mindoro-abra-de-ilog", "name": "Abra de Ilog", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-calintaan", "name": "Calintaan", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-looc", "name": "Looc", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-lubang", "name": "Lubang", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-magsaysay", "name": "Magsaysay", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-mamburao", "name": "Mamburao", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-paluan", "name": "Paluan", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-rizal", "name": "Rizal", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-sablayan", "name": "Sablayan", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-san-jose", "name": "San Jose", "status": "ACTIVE" },
+    { "id": "occidental-mindoro-santa-cruz", "name": "Santa Cruz", "status": "ACTIVE" }
+  ],
+  "platformSettings": {
+    "tripOperations": {
+      "turnaroundMinutes": 30
+    }
+  }
+}
