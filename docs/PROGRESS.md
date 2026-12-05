@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 manual bookings and capacity
+
+Manual reservations now use the authoritative whole-trip seat counters and the publication fare snapshot. The Partner screen records, edits and cancels these bookings with English and Filipino copy. Every manual booking has zero platform fee. The dedicated emulator suite and all three Partner debug APK variants passed.
+
 ## Phase 3 trip scheduling
 
 The owner approved registered vehicle capacity and explicit turnaround configuration. Partner trip scheduling implements revision-checked draft editing, publication, and cancellation before departure. The server snapshots the route and fare matrix and reserves overlapping driver and vehicle calendars transactionally. The emulator trip suite and all three Partner debug APK variants passed. The next batch consumes the initialized trip counters through manual bookings.

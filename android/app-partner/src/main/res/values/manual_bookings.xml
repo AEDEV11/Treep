@@ -1,0 +1,22 @@
+<resources>
+    <string name="manual_title">Manual bookings</string>
+    <string name="manual_cancel_booking">Cancel booking</string>
+    <string name="manual_cancel_confirm">Cancel the booking for %1$s and release its seats?</string>
+    <string name="manual_error">Could not complete the booking. Check availability, the fare pair and the passenger details.</string>
+    <string name="manual_saved">Booking saved.</string>
+    <string name="manual_availability">%1$d of %2$d seats available</string>
+    <string name="manual_add">Add manual booking</string>
+    <string name="manual_empty">No manual bookings yet.</string>
+    <string name="manual_seats">Seats: %1$s</string>
+    <string name="manual_fare">Fare: PHP %1$s</string>
+    <string name="manual_cancelled">Cancelled</string>
+    <string name="manual_confirmed">Confirmed</string>
+    <string name="manual_edit">Edit booking</string>
+    <string name="manual_name">Passenger name</string>
+    <string name="manual_contact">Contact number (optional)</string>
+    <string name="manual_pickup">Pickup address or landmark</string>
+    <string name="manual_dropoff">Drop-off address or landmark</string>
+    <string name="manual_choose_fare">Choose fare pair</string>
+    <string name="manual_fare_pair">%1$s to %2$s · PHP %3$s per seat</string>
+    <string name="manual_save">Save booking</string>
+</resources>

@@ -58,4 +58,8 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 | `publishOperatorTrip` | Approved owner | `operatorId`, `tripId`, `expectedRevision`. Requires explicit turnaround configuration and reserves schedule resources transactionally. |
 | `cancelOperatorTrip` | Approved owner | `operatorId`, `tripId`, `expectedRevision`, `reason`. Cancels eligible trips and releases the schedule reservation. |
 
+| `listOperatorManualBookings` | Approved owner | `operatorId`, `tripId`, optional `after`. Returns private booking rows, availability, and the published route fare matrix. |
+| `saveOperatorManualBooking` | Approved owner | `operatorId`, `tripId`, `bookingId`, `expectedRevision`, `passengerName`, optional `contact`, `pickup`, `dropoff`, `from`, `to`, `seats`. Returns committed ID, revision and status. |
+| `cancelOperatorManualBooking` | Approved owner | `operatorId`, `tripId`, `bookingId`, `expectedRevision`. Releases seats once and retains the cancelled record. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

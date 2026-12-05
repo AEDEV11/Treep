@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Manual bookings and trip inventory
+
+- Added the localized Partner manual booking flow for recording, editing and cancelling outside reservations.
+- Serialized whole-trip inventory adjustments with each booking change. Added idempotency, duplicate passenger checks, server-calculated fares and zero platform fees.
+
 ## Phase 3 — Trip scheduling
 
 - Added a localized Partner trip workspace for draft creation, draft editing, publication and cancellation.

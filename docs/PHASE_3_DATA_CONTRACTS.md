@@ -41,6 +41,14 @@ Publication rechecks the operator, participant records, route revision and activ
 
 Only drafts can be edited in the scheduling UI. Replaying a successful draft, publish or cancellation request uses its revision and input to return the prior result. Publishing refuses stale route data and invalid resource or seat state. Cancelling a scheduled trip before departure releases both reservations. Cancellation with seat allocations is reserved for the booking workflow. Pending trips block assignment ending or vehicle seat-limit decreases.
 
+## Whole-trip capacity and manual bookings
+
+`operators/{operatorId}/trips/{tripId}/manualBookings/{bookingId}` holds the manual party's lead name, optional contact number, pickup/drop-off instructions, seat count, selected fare pair, integer-centavo fare snapshot, status, and revision. The platform fee is zero and payment status is `NOT_APPLICABLE`. Pickup/drop-off fare pairs come from the published trip snapshot. To change a confirmed booking's fare pair, cancel it and record a new booking.
+
+The trip document serializes all seat mutations. It keeps capacity equal to available, held, confirmed online and manual confirmed seats combined. Booking writes and cancellation update the linked manual record, both affected seat counters, the passenger key, and the audit event in the same transaction. The client reuses its booking ID on create retries and supplies its latest revision on edits and cancellations. The same normalized lead name and supplied contact cannot own two active manual bookings on a trip. This key uses only already-entered data and is private.
+
+Approved owners can list historical bookings and record, update or cancel confirmed manual bookings before departure on published or booking-closed trips. The list exposes only one authorized trip. Direct client reads and writes are denied. Trip cancellation currently requires the operator to cancel any active manual bookings first, so each seat release remains auditable.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

@@ -1,0 +1,22 @@
+<resources>
+    <string name="manual_title">Mga manual na booking</string>
+    <string name="manual_cancel_booking">Kanselahin ang booking</string>
+    <string name="manual_cancel_confirm">Kanselahin ang booking ni %1$s at ibalik ang mga upuan?</string>
+    <string name="manual_error">Hindi makumpleto ang booking. Suriin ang mga upuan, pamasahe at detalye ng pasahero.</string>
+    <string name="manual_saved">Na-save ang booking.</string>
+    <string name="manual_availability">%1$d sa %2$d upuan ang magagamit</string>
+    <string name="manual_add">Magdagdag ng manual na booking</string>
+    <string name="manual_empty">Wala pang manual na booking.</string>
+    <string name="manual_seats">Mga upuan: %1$s</string>
+    <string name="manual_fare">Pamasahe: PHP %1$s</string>
+    <string name="manual_cancelled">Nakansela</string>
+    <string name="manual_confirmed">Kumpirmado</string>
+    <string name="manual_edit">I-edit ang booking</string>
+    <string name="manual_name">Pangalan ng pasahero</string>
+    <string name="manual_contact">Numero ng kontak (opsyonal)</string>
+    <string name="manual_pickup">Address o palatandaan sa pagsundo</string>
+    <string name="manual_dropoff">Address o palatandaan sa pagbaba</string>
+    <string name="manual_choose_fare">Pumili ng pamasahe</string>
+    <string name="manual_fare_pair">%1$s hanggang %2$s · PHP %3$s bawat upuan</string>
+    <string name="manual_save">I-save ang booking</string>
+</resources>

@@ -13,6 +13,7 @@ import {
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { createAssignmentCallables } from "./assignments.js";
+import { createManualBookingCallables } from "./manualBookings.js";
 import { createRouteCallables } from "./routes.js";
 import { createTripCallables } from "./trips.js";
 import { createVehicleCallables } from "./vehicles.js";
@@ -1464,6 +1465,9 @@ export const { listRouteLocalities, listOperatorRoutes, saveOperatorRoute } = cr
 export const { listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip } = createTripCallables({
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess,
 });
+
+export const { listOperatorManualBookings, saveOperatorManualBooking, cancelOperatorManualBooking } =
+  createManualBookingCallables({ db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess });
 
 export const { listOperatorVehicles, saveOperatorVehicle } = createVehicleCallables({
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit,

@@ -30,6 +30,8 @@ Phase 3 route templates live under `operators/{operatorId}/routes`. They referen
 
 Phase 3 trips live under `operators/{operatorId}/trips`. They snapshot the route and fare configuration at publication. `tripCalendars` partitions capacity-independent schedule reservations by resource and UTC day. An assignment's `scheduledTrips` subcollection stores its live reservation references. `platformSettings/tripOperations` holds the required turnaround minutes. These documents use server-authoritative reads and writes. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
 
+Trip subcollections `manualBookings` and `manualPassengerKeys` are server-owned. Name, contact, pickup and drop-off details remain within the booking record, while audit events contain the IDs and transition only. The trip row owns the authoritative seat counters.
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

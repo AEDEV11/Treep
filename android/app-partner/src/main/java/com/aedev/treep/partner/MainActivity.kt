@@ -105,6 +105,7 @@ private object PartnerRoutes {
     const val ASSIGNMENTS = "partner-assignments"
     const val ROUTES = "partner-routes"
     const val TRIPS = "partner-trips"
+    const val MANUAL_BOOKINGS = "partner-manual-bookings"
 }
 
 private object PartnerTabs {
@@ -225,6 +226,16 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable("${PartnerRoutes.MANUAL_BOOKINGS}/{tripId}") { entry ->
+            val id = vehicleOperatorId
+            val tripId = entry.arguments?.getString("tripId")
+            if (id != null && tripId != null && !session.user?.phoneNumber.isNullOrBlank()) {
+                ManualBookingScreen(id, tripId, viewModel) { navController.popBackStack() }
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable(PartnerRoutes.TRIPS) {
             val id = vehicleOperatorId
             if (id != null && !session.user?.phoneNumber.isNullOrBlank() &&
@@ -235,7 +246,11 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                     IdentityStatus.VERIFICATION_REJECTED,
                 )
             ) {
-                TripManagementScreen(id, viewModel) { navController.popBackStack() }
+                TripManagementScreen(
+                    id, viewModel, onBookings = { tripId ->
+                        navController.navigate("${PartnerRoutes.MANUAL_BOOKINGS}/$tripId")
+                    },
+                ) { navController.popBackStack() }
             } else {
                 IdentityLoadingScreen(isPartner = true)
                 LaunchedEffect(Unit) { navController.popBackStack() }

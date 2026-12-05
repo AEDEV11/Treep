@@ -75,7 +75,12 @@ private data class TripDraft(
 private data class TripOption(val id: String, val label: String, val revision: Long = 0, val fareLabels: List<String> = emptyList())
 
 @Composable
-internal fun TripManagementScreen(operatorId: String, viewModel: IdentityViewModel, onBack: () -> Unit) {
+internal fun TripManagementScreen(
+    operatorId: String,
+    viewModel: IdentityViewModel,
+    onBookings: (String) -> Unit,
+    onBack: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     var trips by remember(operatorId) { mutableStateOf<List<TripRow>?>(null) }
     var routes by remember(operatorId) { mutableStateOf(emptyList<TripOption>()) }
@@ -238,6 +243,9 @@ internal fun TripManagementScreen(operatorId: String, viewModel: IdentityViewMod
                                     loadTrips()
                                 }
                             })
+                        }
+                        if (trip.status == "PUBLISHED" || trip.status == "BOOKING_CLOSED" || trip.status == "CANCELLED") {
+                            TreepOutlinedButton(text = stringResource(R.string.manual_title), enabled = !busy, onClick = { onBookings(trip.id) })
                         }
                         if (trip.status == "DRAFT" || trip.status == "PUBLISHED" || trip.status == "BOOKING_CLOSED") {
                             TreepOutlinedButton(text = stringResource(R.string.trip_cancel), enabled = !busy, onClick = {

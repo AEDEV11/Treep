@@ -8,6 +8,12 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 manual bookings and inventory checkpoint
+
+The Partner trip screen opens manual bookings for one operator trip. An approved owner can save or cancel a party and edit its contact, pickup/drop-off and number of seats. The published trip fare pair determines the centavo amount and the platform fee is zero. The booking and seat counters share one transaction. Trip cancellation continues to require cancelling currently allocated bookings first.
+
+`testFirebaseManualBookings` and Partner dev, staging and prod debug builds passed through Android Studio. The test verified competing requests, capacity restoration, duplicate and stale request handling, scoped permissions, and zero fee. Its report is `build/reports/firebase/manual-bookings.xml`. Next implement the trip manifest callable and Partner view for the owner and the currently assigned, active driver, with only the trip's necessary passenger fields.
+
 ## Phase 3 trip scheduling checkpoint
 
 The owner approved the registered vehicle capacity as the limit and required explicit turnaround configuration. The Partner workspace implements draft editing, publication and cancellation. Publication requires an active route revision and assignment, protects driver and plate calendars across operators, and initializes whole-trip counters. Only local synthetic test configuration was added during test execution. No live configuration was changed.
