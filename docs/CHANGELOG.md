@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Phase 3 post-deployment verification
+
+- Read back all 47 deployed Gen 2 Functions: `asia-southeast1`, `nodejs22`, 256 MiB, 60-second timeout and max two instances. The local-only expiry callable is absent as expected. Fourteen composite indexes are `READY`.
+- Verified the Partner live build uses project `treep-c0e36`, package `com.aedev.treep.partner.dev`, emulators off and debug App Check off (Play Integrity selected). Runtime token issuance remains unverified.
+- Firestore live readback found no locality documents and no `platformSettings/tripOperations` document. Recorded a separate 12-document upsert/readback plan; no live configuration or operational data was written pending owner approval.
+- Rules-release and Hosting-release metadata reads returned HTTP 403 and were not retried. The prior deployment completed successfully, and both Hosting endpoints return HTTP 200.
+- The local signed-in operational walk-through remains incomplete. The owner directed that remaining acceptance continue against live Firebase only; local emulators were stopped. No live OTP was shared or used by the agent.
+
 ## 2026-12-05 — Authorized live Phase 3 deployment and acceptance attempt
 
 - Deployed updated Cloud Functions, Firestore Rules and indexes, Storage Rules, and both Hosting targets to `treep-c0e36`; the Firebase deploy completed successfully. Post-deploy inventory lists 47 deployable functions; the local-only expiry export is emulator-specific. Both Hosting sites returned HTTP 200.

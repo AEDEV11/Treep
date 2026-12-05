@@ -67,7 +67,7 @@ The owner-approved locality catalog and turnaround are recorded in [`config/pilo
 
 The artifact records `treep-c0e36` as its intended target and `demo-treep` as its validation project. [`scripts/pilot/apply-approved-config.mjs`](../scripts/pilot/apply-approved-config.mjs) defaults to a dry run. Apply mode requires the explicit `demo-treep` project and `127.0.0.1:8080` Firestore Emulator, rejects credential-bearing environment variables, and pins the Admin SDK to the emulator. The exact 11-record catalog and turnaround were written and read back twice in the local emulator to verify repeatability; this validation did not contact or change live Firebase.
 
-This catalog defines eligible locations only. No direct commercial route, fare, travel time, ferry schedule, or operator coverage is approved by the locality list. Pilot route and fare scope remains an owner decision; do not publish an assumed connection between these localities.
+This catalog defines eligible locations only. No commercial route, fare, travel time, ferry schedule, or operator coverage is approved by the locality list. The owner separately approved only the synthetic acceptance route and fares documented below; do not treat them as commercial service or infer another connection between these localities.
 
 ## Owner-approved synthetic acceptance route and fares
 
@@ -80,6 +80,22 @@ The expected booking assertions are three seats Sablayan → Mamburao for PHP 75
 Following the owner's live deployment instruction, Cloud Functions, Firestore Rules and indexes, Storage Rules, and both Hosting targets were deployed to `treep-c0e36`. The deployment completed successfully. The live function inventory contains 47 deployable functions; the extra local export is emulator-only. Both Hosting sites returned HTTP 200. The live Partner development APK also assembled successfully with Play Integrity App Check enabled.
 
 No operational data was written and no live sign-in was attempted. The authorized Identity Platform config read for the exact fictional test entry returned HTTP 403; do not retry under the same principal. The actual live UI-to-callable journey, fare snapshots, counters, schedule reservations, audit rows, manifest privacy, and assigned-driver restrictions remain unverified.
+
+## Live readback and pending configuration write plan — 5 December 2026
+
+Read-only access to `treep-c0e36` returned zero documents from `serviceLocalities` and HTTP 404 for `platformSettings/tripOperations`. This confirms the emulator configuration application did not populate live Firestore. The owner must separately approve any live configuration write.
+
+Proposed idempotent write plan for the `(default)` Firestore database:
+
+1. Merge-upsert the exact 11 `serviceLocalities/{id}` documents in [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json), writing only each approved `name` and `status: "ACTIVE"`.
+2. Merge-upsert `platformSettings/tripOperations` with `turnaroundMinutes: 30`.
+3. Read back the 11 exact locality IDs/names/statuses and the turnaround field.
+
+Expected Firestore usage is 12 document writes and 12 document reads, with no deletes, Storage operations, Functions calls, or operational records. No live write has been made. The existing applier remains restricted to `demo-treep` and must not be repointed to live.
+
+Live metadata API reads for Firebase Rules releases and Hosting releases returned HTTP 403. The deployment itself completed successfully; public HEAD checks returned HTTP 200 for both Hosting sites. The Cloud Functions inventory readback showed 47 Gen 2 functions, all in `asia-southeast1`, on `nodejs22`, with 256 MiB memory, a 60-second timeout, and max two instances. Fourteen live composite indexes are `READY`.
+
+The rebuilt Partner dev APK has the correct live project/package settings, emulator mode off, and debug App Check off, so it selects Play Integrity. Token issuance and protected callable access have not been exercised on the device.
 
 ## Contracts for subsequent batches
 
