@@ -1,5 +1,9 @@
 # Phase 3 operational data contracts
 
+## Current live configuration readback — 6 December 2026
+
+An authorized read-only Firestore REST read found 11 `serviceLocalities` documents, all `ACTIVE`, with exactly the approved Occidental Mindoro municipality names. `platformSettings/tripOperations.turnaroundMinutes` read as `30`. No configuration or operational record was changed in this continuation.
+
 ## Android client refactoring boundary — 5 December 2026
 
 Batches 3 and 5 moved identity and Partner client state behind repository/presentation boundaries; Firestore timestamps map to epoch milliseconds at the data adapter, and Partner verification/membership response fields map into app-owned models. Batch 6 moved Admin callable and private Storage access behind a web repository adapter without changing callable names, request/response shapes, validation rules, permission checks, or server-owned operational contracts. Batch 7 changed only static Public page composition and metadata ownership and added no data or Firebase boundary. Batch 8 split Admin startup loading and removed only the unused client-side Firebase debug App Check implementation/dependency. These internal refactors do not alter this document's backend contracts, callable behavior, or live App Check settings.

@@ -1,5 +1,11 @@
 # Phase 3 acceptance matrix
 
+## Live continuation — 6 December 2026
+
+The authorized Firebase CLI account can read `treep-c0e36`. Fresh read-only results: four Android registrations, including the Passenger and Partner dev package/app-ID pairs; both dev registrations include the local APK signing SHA-256 `82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899`. The Partner Play Integrity configuration has a 3600-second TTL, permits an unrecognized app version, and requires `MEETS_DEVICE_INTEGRITY`. This is configuration evidence, not proof that a protected callable accepted a token. All 47 deployed Functions are in `asia-southeast1`; 14/14 composite indexes are READY. The 11 approved Occidental Mindoro localities are active and `platformSettings/tripOperations.turnaroundMinutes` is 30. Public and Admin live Hosting versions are `b15ab4d996117410` and `e3792a8d6a06d3a0`. Firestore and Storage Rules release reads returned 403; neither release is verified, and the same read must not be retried under this unchanged principal.
+
+One sanitized `ensureuserprofile` Cloud Run request-log scan found 100 entries, including 12 HTTP 2xx and 19 HTTP 4xx requests. Those request entries did not establish a valid Auth plus App Check result or callable response. The connected physical device has both dev packages installed. Their signer matches the local APK signer, but their APK hashes differ from the current local candidates. No APK was installed, no authentication or operational write was initiated, and no gate A–M has passed. Current-working-tree Public browser results are 19 passed and one configured skip; the screenshot capture test modified tracked review images and must not be rerun while owner image changes are present.
+
 Updated: 6 December 2026. Target: live development project `treep-c0e36`, Functions region `asia-southeast1`. This matrix separates source implementation from observed live behavior. Owner reports that Partner App Check now works; current token verification and callable logs are not independently available in this workspace. The local Firebase CLI identity check reports no authorized account. No live authentication, write, or emulator-backed operational acceptance was run for this audit.
 
 | ID / expected behavior | Client and service | Callable / data contract | Permission, Rules, transaction and state | Automated evidence and actual validation | Defect / action | Status |
@@ -23,13 +29,13 @@ Updated: 6 December 2026. Target: live development project `treep-c0e36`, Functi
 - 6 December: Functions TypeScript build and pure domain tests **2/2 PASS**.
 - 6 December working-tree Android aggregate gate **PASS**: Passenger and Partner `assembleDevDebug`, both `assembleDevDebugAndroidTest`, shared Firebase/identity/design-system `testDebugUnitTest`, and both app `lintDevDebug`. Identity reported 17 passing tests and design system 3; this run did not report a Firebase test count. This validates the current working tree, including uncommitted Partner UI changes, not pure `HEAD` or an installed APK.
 - 6 December Admin and Public TypeScript/Vite builds **PASS**; Public prerender emitted four routes plus `404.html`.
-- 6 December Public Playwright suite **BLOCKED before assertions**: all 20 cases could not launch because Chromium revision 1255 was absent. Browser installation failed with DNS `EAI_AGAIN` for `cdn.playwright.dev`. Historical independent 20/20 at the accepted refactoring checkpoint does not validate this working tree.
-- Historical 5 December: 47 active Gen 2 Functions, 14/14 ready indexes, 11 localities and 30-minute turnaround were read back. These are dated observations, not fresh readback.
+- 6 December earlier Public Playwright attempt **BLOCKED before assertions** because Chromium revision 1255 was absent. The current continuation ran assertions with **19 passed and one configured skip**. The screenshot case modified tracked review images.
+- Fresh 6 December: 47 deployed Functions, 14/14 READY composite indexes, 11 active approved localities, 30-minute turnaround, Partner Play Integrity settings, and Public/Admin live Hosting version IDs were read back. Rules release IDs remain denied (403).
 - Owner-confirmed Partner App Check functionality is accepted as owner evidence only. The required sanitized valid-token/cloud callable evidence remains open.
 - Existing Phase 3 emulator suites are implementation regression evidence only and were not rerun for live operational acceptance.
-- Direct Rules and Hosting release metadata previously returned 403; do not retry under the same unchanged principal.
+- Direct Rules release metadata returned 403 under the current principal; do not retry under the same unchanged principal. Both Hosting live version IDs were read successfully.
 - Synthetic operational data disposition: no new live operational records created by this audit. Existing live inventory and historical record disposition remain unverified.
 
 ## Next gate
 
-An authorized principal must provide current read-only project/app/App Check/Function/index/Rules/Hosting metadata and sanitized callable verification logs. Before any live write, confirm the exact synthetic identity and record set, isolation from real passenger discovery, expected cost, and cleanup plan. Phase 3 remains **BLOCKED**; Phase 4 cannot begin.
+The current principal can read project/app/App Check/Function/index/Hosting and pilot configuration metadata, but not Rules releases. Protected callable verification still needs sanitized valid Auth and App Check evidence. Before any live write, confirm the exact synthetic identity and record set, isolation from real passenger discovery, expected cost, and cleanup plan. Select the intended installed or local APK candidate before connected testing. Phase 3 remains **BLOCKED**; Phase 4 cannot begin.

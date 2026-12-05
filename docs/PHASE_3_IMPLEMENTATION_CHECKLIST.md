@@ -1,5 +1,9 @@
 # Phase 3 implementation checklist
 
+## Live continuation — 6 December 2026
+
+An authorized read-only session is available. Fresh Android registration, Partner Play Integrity settings, 47-Function inventory, 14 READY indexes, 11 active localities, 30-minute turnaround, and both live Hosting version IDs are recorded in the acceptance matrix. Firestore and Storage Rules release metadata remains denied (403) under this principal. Protected callable success, exact APK candidate approval, synthetic identities/records, passenger isolation, and operational write scope remain open. Public browser tests ran 19 passed and one configured skip. The suite's screenshot case wrote tracked review images, so the image changes require owner reconciliation. Phase 3 remains BLOCKED; Phase 4 has not started.
+
 ## Current acceptance gate — 6 December 2026
 
 The owner reports Partner App Check is now working. The 5 December provider-mismatch description below is historical and must not trigger another configuration change without fresh evidence. See [Phase 3 acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md) for gates A–M. Local current working-tree Android assembly/test/lint, Functions TypeScript/domain 2/2, and Admin/Public builds/prerender passed. Public Playwright did not execute assertions because Chromium 1255 is absent and installation failed DNS resolution. Fresh sanitized callable verification, deployed artifact/configuration readback, connected UID and APK-update checks, and approved isolated synthetic operational workflows are still open. No operational write or deployment was performed. Phase 3 remains BLOCKED; Phase 4 has not begun. Next owner action: provide an authorized read-only Firebase session or sanitized current App Check/callable/deployment evidence, and confirm the exact synthetic accounts, records, isolation from real passenger discovery, expected cost, and cleanup before any live write.

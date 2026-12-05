@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — Phase 3 live read-only continuation
+
+- Recorded fresh Android registration and signing, Partner Play Integrity settings, 47 deployed Functions, 14 READY indexes, 11 active pilot localities, 30-minute turnaround, and Public/Admin Hosting versions. Rules release reads returned 403; live callable acceptance remains unproven.
+- Ran the current Public Playwright suite: 19 passed, one configured skip. Its screenshot capture case modified tracked review images, which require owner reconciliation and are excluded from this documentation checkpoint.
+- Confirmed installed dev APKs have compatible signers but different hashes from local candidates. No app install, authentication, operational write, deployment or Phase 4 implementation occurred. Phase 3 remains blocked.
+
 ## 2026-12-06 — Phase 3 functional audit checkpoint
 
 - Added [Phase 3 acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md), tracing client, callable, data, authorization, transactions, evidence, and status for gates A–M. No Phase 3 acceptance or Phase 4 start is claimed.
