@@ -4,9 +4,9 @@
 
 - Read back all 47 deployed Gen 2 Functions: `asia-southeast1`, `nodejs22`, 256 MiB, 60-second timeout and max two instances. The local-only expiry callable is absent as expected. Fourteen composite indexes are `READY`.
 - Verified the Partner live build uses project `treep-c0e36`, package `com.aedev.treep.partner.dev`, emulators off and debug App Check off (Play Integrity selected). Runtime token issuance remains unverified.
-- Firestore live readback found no locality documents and no `platformSettings/tripOperations` document. Recorded a separate 12-document upsert/readback plan; no live configuration or operational data was written pending owner approval.
+- Initial Firestore live readback found no locality documents and no `platformSettings/tripOperations` document. After separate owner approval, wrote the 11 approved locality documents and `turnaroundMinutes: 30`; all 12 documents matched on readback (12 writes, 12 reads). No live operational records were written.
 - Rules-release and Hosting-release metadata reads returned HTTP 403 and were not retried. The prior deployment completed successfully, and both Hosting endpoints return HTTP 200.
-- The local signed-in operational walk-through remains incomplete. The owner directed that remaining acceptance continue against live Firebase only; local emulators were stopped. No live OTP was shared or used by the agent.
+- The local signed-in operational walk-through remains incomplete. The owner directed that remaining acceptance continue against live Firebase only; local emulators were stopped. The live signed-in Partner dashboard and runtime App Check remain unverified; the owner will enter the approved code privately. No live OTP was shared with the agent.
 
 ## 2026-12-05 — Authorized live Phase 3 deployment and acceptance attempt
 

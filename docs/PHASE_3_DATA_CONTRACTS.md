@@ -79,19 +79,13 @@ The expected booking assertions are three seats Sablayan → Mamburao for PHP 75
 
 Following the owner's live deployment instruction, Cloud Functions, Firestore Rules and indexes, Storage Rules, and both Hosting targets were deployed to `treep-c0e36`. The deployment completed successfully. The live function inventory contains 47 deployable functions; the extra local export is emulator-only. Both Hosting sites returned HTTP 200. The live Partner development APK also assembled successfully with Play Integrity App Check enabled.
 
-No operational data was written and no live sign-in was attempted. The authorized Identity Platform config read for the exact fictional test entry returned HTTP 403; do not retry under the same principal. The actual live UI-to-callable journey, fare snapshots, counters, schedule reservations, audit rows, manifest privacy, and assigned-driver restrictions remain unverified.
+No operational data was written. The authorized Identity Platform config read for the exact fictional test entry returned HTTP 403; do not retry under the same principal. The owner confirms the synthetic Auth entry is approved and will enter its current code privately. A signed-in live Partner dashboard has not yet been confirmed. The live UI-to-callable journey, fare snapshots, counters, schedule reservations, audit rows, manifest privacy, and assigned-driver restrictions remain unverified.
 
-## Live readback and pending configuration write plan — 5 December 2026
+## Live configuration readback — 5 December 2026
 
-Read-only access to `treep-c0e36` returned zero documents from `serviceLocalities` and HTTP 404 for `platformSettings/tripOperations`. This confirms the emulator configuration application did not populate live Firestore. The owner must separately approve any live configuration write.
+Initial read-only access to `treep-c0e36` returned zero documents from `serviceLocalities` and HTTP 404 for `platformSettings/tripOperations`. After the owner separately approved a configuration-only write, 11 `serviceLocalities/{id}` documents from [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json) were merge-upserted with only their approved `name` and `status: "ACTIVE"`; `platformSettings/tripOperations` was merge-upserted with `turnaroundMinutes: 30`. All expected locality IDs/names/statuses and the turnaround field matched on readback: 12 writes and 12 reads. No deletes, Storage operations, Functions calls, or operational records were involved. The existing applier remains restricted to `demo-treep` and was not repointed to live.
 
-Proposed idempotent write plan for the `(default)` Firestore database:
-
-1. Merge-upsert the exact 11 `serviceLocalities/{id}` documents in [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json), writing only each approved `name` and `status: "ACTIVE"`.
-2. Merge-upsert `platformSettings/tripOperations` with `turnaroundMinutes: 30`.
-3. Read back the 11 exact locality IDs/names/statuses and the turnaround field.
-
-Expected Firestore usage is 12 document writes and 12 document reads, with no deletes, Storage operations, Functions calls, or operational records. No live write has been made. The existing applier remains restricted to `demo-treep` and must not be repointed to live.
+Any operational record creation requires a separate exact owner approval after the signed-in account and operator status are checked read-only. No live operational records, role grants, verification approvals, or permission changes have been made.
 
 Live metadata API reads for Firebase Rules releases and Hosting releases returned HTTP 403. The deployment itself completed successfully; public HEAD checks returned HTTP 200 for both Hosting sites. The Cloud Functions inventory readback showed 47 Gen 2 functions, all in `asia-southeast1`, on `nodejs22`, with 256 MiB memory, a 60-second timeout, and max two instances. Fourteen live composite indexes are `READY`.
 
