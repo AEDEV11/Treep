@@ -2,7 +2,7 @@
 
 ## Android client refactoring boundary — 5 December 2026
 
-Batch 3 moved identity repository/provider contracts into the Android identity domain and maps Firestore timestamps to epoch milliseconds at the data adapter. No callable name, request/response shape, validation rule, permission check, or server-owned operational contract changed. These internal Android model changes do not alter this document's backend contracts.
+Batches 3 and 5 moved identity and Partner client state behind repository/presentation boundaries; Firestore timestamps map to epoch milliseconds at the data adapter, and Partner verification/membership response fields map into app-owned models. No callable name, request/response shape, validation rule, permission check, or server-owned operational contract changed. These internal Android model changes do not alter this document's backend contracts.
 
 Treep uses native Partner and Passenger apps and the existing Super Admin web app. The local Firebase suite runs under `demo-treep` with Standard Native Firestore. The existing development inventory is recorded in [Firebase setup](FIREBASE_SETUP.md). Operations use callable Functions with the existing App Check policy. Firestore denies direct client access to operation documents. The Admin SDK bypasses those rules, so callable transactions must verify the actor and scope before reading or writing operational rows.
 

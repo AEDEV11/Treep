@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Partner Android refactor (Batch 5)
+
+- Reduced Partner `MainActivity.kt` to Android app hosting. Split navigation, operational destinations, workspace, and onboarding presentation into focused files.
+- Added a typed access repository for existing verification and membership call responses plus a focused `PartnerAccessViewModel` with immutable `StateFlow` UI state and stale-load protection.
+- Preserved existing callable names/contracts and server-owned rules. Dev APK/test APK assembly, the unit-test task (0 JVM tests present), and `lintDevDebug` passed. Local commit: `3cf88df`.
+
 ## 2026-12-05 — Passenger Android refactor (Batch 4)
 
 - Reduced Passenger `MainActivity` to application hosting and edge-to-edge setup. Split navigation/auth orchestration, workspace tabs, and profile/access presentations into focused files.

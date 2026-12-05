@@ -1,11 +1,12 @@
 # Code refactoring report
 
-Status: **Batches 2–4 complete; Batches 5–8 in progress**. Phase 3 acceptance remains paused. The batches so far have not changed Firebase registrations, security settings, or backend contracts.
+Status: **Batches 2–5 complete; Batches 6–8 in progress**. Phase 3 acceptance remains paused. Refactoring has not changed Firebase registrations, security settings, or backend contracts.
 
 ## Checkpoint and preservation
 
 - Task checkpoint: branch `main`, HEAD `45f4548` (`refactor(android): simplify Firebase configuration with Google Services`). Actual worktree state was recovered before Batch 3.
-- Existing owner changes: modified `android/app-partner/build.gradle.kts` and untracked `scripts/live-development/check-passenger-key.mjs`. Both are outside this batch and must remain untouched.
+- Existing owner changes: modified `android/app-partner/build.gradle.kts` and untracked `scripts/live-development/check-passenger-key.mjs`. Both remain untouched and unstaged.
+- Separate unstaged identity UI edits remain outside Batch 5 in `core/identity/src/main/java/com/aedev/treep/core/identity/ui/IdentityScreens.kt` and `PartnerOnboardingScreen.kt`; preserve them for the Batch 8 audit.
 - The Partner App Check blocker remains: `ensureUserProfile` was rejected before handler execution with Auth VALID and App Check INVALID. Client Play Integrity selection and server enforcement remain unchanged. No live sign-in or Firebase mutation was attempted.
 
 ## Baseline architecture
@@ -13,7 +14,7 @@ Status: **Batches 2–4 complete; Batches 5–8 in progress**. Phase 3 acceptanc
 - Android applications: `android/app-passenger` and `android/app-partner`, with `core/common`, `core/designsystem`, `core/firebase`, `core/identity`, and `core/navigation` shared modules.
 - Web workspaces: `apps/admin-web`, `apps/public-web`, `packages/branding`, and `packages/firebase-web`. Public does not depend on the Firebase web package.
 - Android development flavors retain `.dev` application ID suffixes. Google Services 4.6.0 generates Firebase resources from each app's ignored `src/dev/google-services.json`; staging and production remain unconfigured. The Firebase bootstrapper installs Play Integrity App Check on the generated default app. See `FIREBASE_SETUP.md` for the verified Batch 2 migration.
-- The Admin `App.tsx` combines authentication/session handling, callable invocation, queue and detail loading, document preview, and page orchestration. Passenger and Partner `MainActivity.kt` are large orchestration files. These are candidates for focused, behavior-preserving ownership moves after the configuration batch.
+- The Admin `App.tsx` combines authentication/session handling, callable invocation, queue and detail loading, document preview, and page orchestration. Passenger and Partner hosting, navigation, and workspace responsibilities have been separated into focused files; Admin and Public work remain.
 
 ## Historical measured baseline
 
@@ -60,3 +61,9 @@ Validation: `:core:identity:testDebugUnitTest` passed (17 passed, 0 skipped, 0 f
 `MainActivity` now only performs Android hosting, edge-to-edge setup, and theme composition. The navigation/authentication host is in `PassengerNavigation.kt`; the home, bookings, and alerts workspace is in `PassengerWorkspace.kt`; profile and private-access presentations are in `PassengerProfileScreens.kt`. Existing identity workflows continue through the shared `IdentityViewModel`, and the same route names, session restoration, guest browsing, photo upload progress/error handling, settings navigation, and tab-state restoration are preserved. No trip discovery or booking behavior was added.
 
 Validation: `:android:app-passenger:assembleDevDebug`, `:android:app-passenger:assembleDevDebugAndroidTest`, and `:android:app-passenger:lintDevDebug` all passed. Verified artifacts: `android/app-passenger/build/outputs/apk/dev/debug/app-passenger-dev-debug.apk` (22,956,034 bytes) and `android/app-passenger/build/outputs/apk/androidTest/dev/debug/app-passenger-dev-debug-androidTest.apk` (1,139,269 bytes). The IDE Gradle runner did not return lint warning counts. No device install, live sign-in, emulator test, or Firebase mutation was run.
+
+## Batch 5 — Partner Android
+
+`MainActivity.kt` now hosts the app and applies edge-to-edge/theme setup. `PartnerNavigation.kt` owns session-gated navigation state; `PartnerOperationalDestinations.kt` owns the existing operator feature routes; `PartnerWorkspace.kt` and `PartnerOnboardingFlow.kt` own dashboard/profile and typed onboarding presentation. `PartnerAccessRepository` maps the existing verification and membership callable responses into immutable app models, while `PartnerAccessViewModel` owns refresh/draft state and stale-load protection. Existing vehicle, driver, assignment, route, trip, manual booking, and manifest screens retain their feature-specific callables and UI. No callable name, payload, permission, server business rule, or product behavior changed.
+
+Validation: `:android:app-partner:compileDevDebugKotlin`, `:android:app-partner:assembleDevDebug`, `:android:app-partner:assembleDevDebugAndroidTest`, `:android:app-partner:testDevDebugUnitTest`, `:android:app-partner:lintDevDebug`, and `git diff --check` passed. The unit-test task had no JVM test sources/results (0 unit tests); Android instrumentation sources compiled into the test APK but were not run. Verified artifacts: `android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk` (24,246,701 bytes) and `android/app-partner/build/outputs/apk/androidTest/dev/debug/app-partner-dev-debug-androidTest.apk` (1,138,724 bytes). The IDE Gradle runner did not expose lint warning counts. No device installation, live sign-in, emulator acceptance, or Firebase mutation was run. Local implementation commit: `3cf88df`.

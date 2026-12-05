@@ -2,7 +2,7 @@
 
 ## Refactoring checkpoint — 5 December 2026
 
-Batch 3 moved identity contracts and Firebase-neutral identity models behind client-side boundaries. This did not change authentication intent, App Check setup/enforcement, callable contracts, server authorization, or Firebase configuration. The Partner App Check startup rejection remains a separate blocker; Phase 3 is not accepted.
+Batches 3 and 5 moved identity and Partner access state behind client-side domain/data/presentation boundaries. Partner verification and membership reads still use the existing authenticated callable path, and server authorization remains authoritative. No authentication intent, App Check setup/enforcement, callable contract, server permission, or Firebase configuration changed. The Partner App Check startup rejection remains a separate blocker; Phase 3 is not accepted.
 
 ## Android phone app verification and Enterprise readiness
 
