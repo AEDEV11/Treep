@@ -15,6 +15,7 @@ import com.aedev.treep.core.identity.model.SignedInUser
 import com.aedev.treep.core.identity.model.UserProfile
 import com.aedev.treep.core.identity.model.VerificationStatus
 import com.aedev.treep.core.identity.model.VerificationSummary
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -36,22 +37,11 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
-interface IdentityProfileRepository {
-    suspend fun ensureProfile(user: SignedInUser)
-    suspend fun getPolicyDocuments(): PolicyDocuments
-    fun observeProfile(uid: String): Flow<UserProfile?>
-    fun observeLatestVerification(uid: String): Flow<VerificationSummary?>
-    suspend fun updateProfile(displayName: String, preferredLanguage: String)
-    suspend fun acceptPolicies(termsVersion: String, privacyVersion: String)
-    suspend fun updateNotificationPreferences(preferences: NotificationPreferences)
-    suspend fun requestAccountDeletion()
-    suspend fun uploadProfilePhoto(uri: Uri, onProgress: (Int) -> Unit)
-    suspend fun uploadVerificationDocument(uri: Uri, requestId: String, category: String, onProgress: (Int) -> Unit)
-    suspend fun invoke(functionName: String, payload: Map<String, Any?> = emptyMap()): Map<String, Any?>
-}
+typealias IdentityProfileRepository = com.aedev.treep.core.identity.domain.repository.IdentityProfileRepository
 
 @Singleton
 class FirebaseIdentityProfileRepository @Inject constructor(
+    private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
     private val functions: FirebaseFunctions,
     private val storage: FirebaseStorage,
@@ -102,7 +92,7 @@ class FirebaseIdentityProfileRepository @Inject constructor(
                                 partnerType = parseVerificationPartnerType(document.getString("partnerType")),
                                 decisionReason = document.getString("decisionReason"),
                                 additionalInformation = document.getString("additionalInformation"),
-                                updatedAt = document.getTimestamp("updatedAt"),
+                                updatedAt = document.getTimestamp("updatedAt")?.toDate()?.time,
                             )
                         }
                         trySend(latest)
@@ -143,7 +133,7 @@ class FirebaseIdentityProfileRepository @Inject constructor(
             throw IdentityOperationException(IdentityErrorMapper.map(IllegalArgumentException("Use a JPEG or PNG image.")))
         }
         val fileId = UUID.randomUUID().toString()
-        val storagePath = "profilePhotos/${currentUid()}/$fileId"
+        val storagePath = "profilePhotos/${currentUid(auth)}/$fileId"
         val input = context.contentResolver.openInputStream(uri)
             ?: throw IdentityOperationException(IdentityErrorMapper.map(IllegalArgumentException("The selected image could not be opened.")))
         input.use {
@@ -165,7 +155,7 @@ class FirebaseIdentityProfileRepository @Inject constructor(
         }
         val documentId = UUID.randomUUID().toString()
         val fileId = UUID.randomUUID().toString()
-        val storagePath = "verification/${currentUid()}/$requestId/$documentId/$fileId"
+        val storagePath = "verification/${currentUid(auth)}/$requestId/$documentId/$fileId"
         val input = context.contentResolver.openInputStream(uri)
             ?: throw IdentityOperationException(IdentityErrorMapper.map(IllegalArgumentException("The selected document could not be opened.")))
         input.use {
@@ -197,8 +187,8 @@ class FirebaseIdentityProfileRepository @Inject constructor(
     }
 }
 
-private fun FirebaseIdentityProfileRepository.currentUid(): String =
-    com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+private fun currentUid(auth: FirebaseAuth): String =
+    auth.currentUser?.uid
         ?: throw IdentityOperationException(IdentityErrorMapper.map(IllegalStateException("Sign in before uploading a file.")))
 
 private fun com.google.firebase.firestore.DocumentSnapshot.toUserProfile(): UserProfile {
@@ -223,9 +213,9 @@ private fun com.google.firebase.firestore.DocumentSnapshot.toUserProfile(): User
             partnerUpdates = notificationMap["partnerUpdates"] as? Boolean ?: true,
             productNews = notificationMap["productNews"] as? Boolean ?: false,
         ),
-        createdAt = getTimestamp("createdAt"),
-        updatedAt = getTimestamp("updatedAt"),
-        lastLoginAt = getTimestamp("lastLoginAt"),
+        createdAt = getTimestamp("createdAt")?.toDate()?.time,
+        updatedAt = getTimestamp("updatedAt")?.toDate()?.time,
+        lastLoginAt = getTimestamp("lastLoginAt")?.toDate()?.time,
     )
 }
 

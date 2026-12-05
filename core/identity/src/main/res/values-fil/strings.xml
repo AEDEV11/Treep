@@ -21,7 +21,10 @@
     <string name="identity_otp_label">6 na digit na code</string>
     <string name="identity_verify_code">I-verify at magpatuloy</string>
     <string name="identity_resend_code">Ipadala muli ang code</string>
-    <string name="identity_resend_wait">Maaari kang humiling muli ng code pagkalipas ng %1$d segundo.</string>
+    <plurals name="identity_resend_wait">
+        <item quantity="one">Maaari kang humiling muli ng code pagkalipas ng %1$d segundo.</item>
+        <item quantity="other">Maaari kang humiling muli ng code pagkalipas ng %1$d segundo.</item>
+    </plurals>
     <string name="identity_profile_title">Kumpletuhin ang iyong profile</string>
     <string name="identity_display_name">Pangalan na ipapakita sa Treep</string>
     <string name="identity_language">Mas gustong wika</string>
@@ -235,7 +238,10 @@
     <string name="identity_requirements_version">Bersyon ng checklist · %1$s</string>
     <string name="identity_requirements_version_unavailable">Hindi available ang bersyon ng checklist</string>
     <string name="identity_documents_not_configured">Hindi available ang mga kinakailangang dokumento. Hindi mo pa maisusumite ang aplikasyon.</string>
-    <string name="identity_documents_progress">%1$d sa %2$d kinakailangang dokumento ang na-upload</string>
+    <plurals name="identity_documents_progress">
+        <item quantity="one">%1$d sa %2$d kinakailangang dokumento ang na-upload</item>
+        <item quantity="other">%1$d sa %2$d kinakailangang dokumento ang na-upload</item>
+    </plurals>
     <string name="identity_review_applicant_section">Buod ng aplikante</string>
     <string name="identity_review_operator_section">Buod ng operator</string>
     <string name="identity_review_documents_section">Mga na-upload na dokumento</string>

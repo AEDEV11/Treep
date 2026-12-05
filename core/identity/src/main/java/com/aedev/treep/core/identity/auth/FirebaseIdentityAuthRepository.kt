@@ -10,7 +10,6 @@ import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.FirebaseUser
-import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -25,6 +24,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.milliseconds
 
 class FirebaseIdentityAuthRepository @Inject constructor(
     private val auth: FirebaseAuth,
@@ -69,7 +69,7 @@ class FirebaseIdentityAuthRepository @Inject constructor(
         }
 
         val initiatingUserId = if (linkToCurrentUser || reauthenticate) auth.currentUser?.uid else null
-        val result = withTimeoutOrNull(120_000L) {
+        val result = withTimeoutOrNull(120_000L.milliseconds) {
             suspendCancellableCoroutine<PhoneRequestResult> { continuation ->
                 val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                     override fun onVerificationCompleted(credential: PhoneAuthCredential) {
@@ -108,7 +108,7 @@ class FirebaseIdentityAuthRepository @Inject constructor(
             is PhoneRequestResult.Code -> {
                 resendVerificationId?.let(resendTokens::remove)
                 resendTokens[result.verificationId] = result.token
-                PhoneVerificationStart.CodeSent(result.verificationId)
+                com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart.CodeSent(result.verificationId)
             }
             is PhoneRequestResult.Credential -> {
                 currentCoroutineContext().ensureActive()
@@ -121,7 +121,7 @@ class FirebaseIdentityAuthRepository @Inject constructor(
                 }
                 applyPhoneCredential(result.credential, linkToCurrentUser, reauthenticate, currentUser)
                 resendVerificationId?.let(resendTokens::remove)
-                PhoneVerificationStart.AutomaticallyVerified
+                com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart.AutomaticallyVerified
             }
         }
     }

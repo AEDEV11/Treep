@@ -1,5 +1,9 @@
 # Security architecture — Phase 2
 
+## Refactoring checkpoint — 5 December 2026
+
+Batch 3 moved identity contracts and Firebase-neutral identity models behind client-side boundaries. This did not change authentication intent, App Check setup/enforcement, callable contracts, server authorization, or Firebase configuration. The Partner App Check startup rejection remains a separate blocker; Phase 3 is not accepted.
+
 ## Android phone app verification and Enterprise readiness
 
 Firebase Auth uses Play Integrity with the app registration's SHA-256 and falls back automatically to Firebase-hosted reCAPTCHA when needed. The fallback requires the app's SHA-1, an Activity, and an API key usable by `treep-c0e36.firebaseapp.com`. Verify that domain is authorized and the SDK's merged browser callback activity handles the return. Verify both actual APK certificates against the matching Firebase Android app registrations. The SDK owns the challenge and return, while Compose owns the loading, retry, and cancellation state. Activity recreation cancels the local attempt and asks the user to request a new code. OTP text is held only in memory. The resend cooldown complements Firebase server throttling. [Firebase Android phone verification](https://firebase.google.com/docs/auth/android/phone-auth)

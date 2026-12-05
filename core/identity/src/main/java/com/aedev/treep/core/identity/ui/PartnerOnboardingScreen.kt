@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +91,7 @@ fun PartnerOnboardingScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val extended = TreepExtendedTheme.colors
     var stage by remember(requestId) { mutableIntStateOf(0) }
@@ -130,7 +133,7 @@ fun PartnerOnboardingScreen(
                 try {
                     viewModel.uploadVerificationDocument(uri, requestId, category) { progress = it }
                     if (category !in uploadedCategories) uploadedCategories.add(category)
-                    message = context.getString(
+                    message = resources.getString(
                         R.string.identity_document_uploaded,
                         categoryLabel(context, category),
                     )
@@ -442,8 +445,9 @@ fun PartnerOnboardingScreen(
                     TreepSectionHeader(
                         eyebrow = stringResource(R.string.identity_eyebrow_onboarding),
                         title = stringResource(R.string.identity_documents_title),
-                        subtitle = stringResource(
-                            R.string.identity_documents_progress,
+                        subtitle = pluralStringResource(
+                            R.plurals.identity_documents_progress,
+                            uploadedCategories.size,
                             uploadedCategories.size,
                             requiredDocuments.size,
                         ),
@@ -657,6 +661,7 @@ fun AssignedDriverInvitationScreen(
     onAccepted: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var token by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -745,6 +750,7 @@ fun InviteAssignedDriverScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val extended = TreepExtendedTheme.colors
     var contact by remember { mutableStateOf("") }
@@ -837,8 +843,8 @@ fun InviteAssignedDriverScreen(
                         leadingIcon = TreepIcons.Copy,
                         onClick = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.identity_invite_clipboard_label), generatedToken))
-                            message = context.getString(R.string.identity_invite_copied)
+                            clipboard.setPrimaryClip(ClipData.newPlainText(resources.getString(R.string.identity_invite_clipboard_label), generatedToken))
+                            message = resources.getString(R.string.identity_invite_copied)
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -865,7 +871,7 @@ fun InviteAssignedDriverScreen(
                                     ),
                                 )
                                 token = result["token"] as? String
-                                message = context.getString(R.string.identity_invite_success)
+                                message = resources.getString(R.string.identity_invite_success)
                             } catch (failure: Throwable) {
                                 error = identityUserMessage(context, failure)
                             } finally {

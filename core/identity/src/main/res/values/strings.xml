@@ -21,7 +21,10 @@
     <string name="identity_otp_label">6-digit code</string>
     <string name="identity_verify_code">Verify and continue</string>
     <string name="identity_resend_code">Resend code</string>
-    <string name="identity_resend_wait">You can request another code in %1$d seconds.</string>
+    <plurals name="identity_resend_wait">
+        <item quantity="one">You can request another code in %1$d second.</item>
+        <item quantity="other">You can request another code in %1$d seconds.</item>
+    </plurals>
     <string name="identity_profile_title">Complete your profile</string>
     <string name="identity_display_name">Name to show in Treep</string>
     <string name="identity_language">Preferred language</string>
@@ -235,7 +238,10 @@
     <string name="identity_requirements_version">Checklist version · %1$s</string>
     <string name="identity_requirements_version_unavailable">Checklist version unavailable</string>
     <string name="identity_documents_not_configured">Document requirements are unavailable. You cannot submit this application yet.</string>
-    <string name="identity_documents_progress">%1$d of %2$d required documents uploaded</string>
+    <plurals name="identity_documents_progress">
+        <item quantity="one">%1$d of %2$d required documents uploaded</item>
+        <item quantity="other">%1$d of %2$d required documents uploaded</item>
+    </plurals>
     <string name="identity_review_applicant_section">Applicant summary</string>
     <string name="identity_review_operator_section">Operator summary</string>
     <string name="identity_review_documents_section">Submitted documents</string>

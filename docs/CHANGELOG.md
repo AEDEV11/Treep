@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Shared Android architecture refactor (Batch 3)
+
+- Moved identity auth/profile repository and Google identity provider ports into the identity domain boundary; injected error classification and Firebase service availability into session orchestration.
+- Removed Firebase `Timestamp` from identity models and convert timestamps at the Firestore adapter. Injected `FirebaseAuth` instead of looking it up globally in the profile repository.
+- Kept Firebase registrations, App Check settings, callable contracts, and server behavior unchanged. Identity tests passed 17/17, Android test source compilation passed, and identity lint passed with 0 errors and 0 warnings.
+- Batches 4–8 remain authorized and in progress. Phase 3 remains blocked by the separate Partner App Check issue.
+
 ## 2026-12-05 — Owner-assisted Partner acceptance continuation (BLOCKED)
 
 - Investigation base: Git HEAD `9c5be3918ba5add49f0bab265389c69141af209b` on `main` (36 commits ahead of `origin/main`).

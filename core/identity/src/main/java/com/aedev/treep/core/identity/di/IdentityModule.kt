@@ -1,10 +1,14 @@
 package com.aedev.treep.core.identity.di
 
-import com.aedev.treep.core.identity.auth.IdentityAuthRepository
+import com.aedev.treep.core.identity.domain.IdentityErrorClassifier
+import com.aedev.treep.core.identity.auth.IdentityErrorMapper
+import com.aedev.treep.core.identity.domain.repository.GoogleIdentityProvider
+import com.aedev.treep.core.identity.domain.repository.IdentityAuthRepository
+import com.aedev.treep.core.identity.domain.repository.IdentityProfileRepository
 import com.aedev.treep.core.identity.auth.UnavailableIdentityAuthRepository
 import com.aedev.treep.core.identity.data.FirebaseIdentityProfileRepository
-import com.aedev.treep.core.identity.data.IdentityProfileRepository
 import com.aedev.treep.core.identity.data.UnavailableIdentityProfileRepository
+import com.aedev.treep.core.identity.auth.GoogleCredentialManager
 import com.aedev.treep.core.firebase.FirebaseEnvironment
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -23,6 +27,19 @@ import javax.inject.Singleton
 object IdentityBindingsModule {
     @Provides
     @Singleton
+    fun bindIdentityErrorClassifier(): IdentityErrorClassifier = IdentityErrorMapper
+
+    @Provides
+    @Singleton
+    @Named("treep.identity.configured")
+    fun bindIdentityServiceAvailability(environment: FirebaseEnvironment): Boolean = environment.isConfigured
+
+    @Provides
+    @Singleton
+    fun bindGoogleIdentityProvider(manager: GoogleCredentialManager): GoogleIdentityProvider = manager
+
+    @Provides
+    @Singleton
     fun bindAuthRepository(environment: FirebaseEnvironment, auth: Provider<FirebaseAuth>): IdentityAuthRepository =
         if (environment.isConfigured) com.aedev.treep.core.identity.auth.FirebaseIdentityAuthRepository(auth.get())
         else UnavailableIdentityAuthRepository()
@@ -31,12 +48,13 @@ object IdentityBindingsModule {
     @Singleton
     fun bindProfileRepository(
         environment: FirebaseEnvironment,
+        auth: Provider<FirebaseAuth>,
         firestore: Provider<FirebaseFirestore>,
         functions: Provider<FirebaseFunctions>,
         storage: Provider<FirebaseStorage>,
         @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
-    ): IdentityProfileRepository = if (environment.isConfigured) {
-        FirebaseIdentityProfileRepository(firestore.get(), functions.get(), storage.get(), context)
+    ): com.aedev.treep.core.identity.domain.repository.IdentityProfileRepository = if (environment.isConfigured) {
+        FirebaseIdentityProfileRepository(auth.get(), firestore.get(), functions.get(), storage.get(), context)
     } else {
         UnavailableIdentityProfileRepository()
     }

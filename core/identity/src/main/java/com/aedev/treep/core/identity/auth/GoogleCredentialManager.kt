@@ -9,6 +9,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.aedev.treep.core.identity.domain.repository.GoogleIdentityProvider
 import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.aedev.treep.core.identity.model.SignedInUser
@@ -22,14 +23,14 @@ import javax.inject.Singleton
 class GoogleCredentialManager @Inject constructor(
     @ApplicationContext context: Context,
     private val authRepository: IdentityAuthRepository,
-) {
+) : GoogleIdentityProvider {
     private val credentialManager = CredentialManager.create(context)
 
-    suspend fun authenticate(activity: Activity, webClientId: String): SignedInUser {
+    override suspend fun authenticate(activity: Activity, webClientId: String): SignedInUser {
         return authRepository.signInWithGoogleIdToken(googleIdToken(activity, webClientId))
     }
 
-    suspend fun reauthenticate(activity: Activity, webClientId: String): SignedInUser {
+    override suspend fun reauthenticate(activity: Activity, webClientId: String): SignedInUser {
         return authRepository.reauthenticateWithGoogleIdToken(googleIdToken(activity, webClientId))
     }
 
@@ -63,7 +64,7 @@ class GoogleCredentialManager @Inject constructor(
         }
     }
 
-    suspend fun clearCredentialState() {
+    override suspend fun clearCredentialState() {
         try {
             credentialManager.clearCredentialState(ClearCredentialStateRequest())
         } catch (_: GetCredentialException) {

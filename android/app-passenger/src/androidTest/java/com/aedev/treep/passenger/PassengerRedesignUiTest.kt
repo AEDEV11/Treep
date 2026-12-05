@@ -22,11 +22,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.aedev.treep.core.common.TreepEnvironment
 import com.aedev.treep.core.designsystem.TreepTheme
-import com.aedev.treep.core.firebase.FirebaseEnvironment
 import com.aedev.treep.core.identity.auth.GoogleCredentialManager
-import com.aedev.treep.core.identity.auth.PhoneVerificationStart
+import com.aedev.treep.core.identity.auth.IdentityErrorMapper
+import com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart
 import com.aedev.treep.core.identity.auth.UnavailableIdentityAuthRepository
 import com.aedev.treep.core.identity.data.UnavailableIdentityProfileRepository
 import com.aedev.treep.core.identity.domain.IdentityUseCases
@@ -368,8 +367,7 @@ class PassengerRedesignUiTest {
     private fun createPreviewViewModel(context: Context): IdentityViewModel {
         val authRepo = UnavailableIdentityAuthRepository()
         val profileRepo = UnavailableIdentityProfileRepository()
-        val env = FirebaseEnvironment(TreepEnvironment.PRODUCTION, "", "", "", "", false, "")
-        val sessionManager = IdentitySessionManager(env, authRepo, profileRepo, IdentityAppMode.PASSENGER)
+        val sessionManager = IdentitySessionManager(false, IdentityErrorMapper, authRepo, profileRepo, IdentityAppMode.PASSENGER)
         val useCases = IdentityUseCases(authRepo, GoogleCredentialManager(context, authRepo), profileRepo)
         return IdentityViewModel(sessionManager, useCases)
     }

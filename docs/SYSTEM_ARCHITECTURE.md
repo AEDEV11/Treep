@@ -1,5 +1,9 @@
 # System architecture
 
+## Android client boundaries — 5 December 2026
+
+Shared Android identity orchestration depends on repository and provider contracts owned by `core:identity`'s domain package. Firebase Authentication, Firestore, Functions, Storage, and Credential Manager access stays in the auth/data adapters and Hilt composition module. Identity models expose Firebase-neutral epoch-millisecond timestamps; Firestore timestamps are converted at the data boundary. The session manager receives service availability and error classification through injected ports. This is a client implementation boundary; callable names, payloads, authorization, and server ownership are unchanged.
+
 ## Context and trust boundaries
 
 Passenger Android, Partner Android, Admin web, and Public web are separate clients. They use Firebase Authentication and App Check. Client SDK reads are limited to explicitly public search data and the caller’s authorized private records. Every authoritative mutation goes through an authenticated Cloud Function that validates roles/membership, input, state, and idempotency before using the Admin SDK.

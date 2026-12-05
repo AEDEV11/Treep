@@ -2,24 +2,24 @@ package com.aedev.treep.core.identity.domain
 
 import android.app.Activity
 import android.net.Uri
-import com.aedev.treep.core.identity.auth.GoogleCredentialManager
-import com.aedev.treep.core.identity.auth.IdentityAuthRepository
-import com.aedev.treep.core.identity.auth.PhoneVerificationStart
-import com.aedev.treep.core.identity.data.IdentityProfileRepository
+import com.aedev.treep.core.identity.domain.repository.GoogleIdentityProvider
+import com.aedev.treep.core.identity.domain.repository.IdentityAuthRepository
+import com.aedev.treep.core.identity.domain.repository.IdentityProfileRepository
+import com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart
 import com.aedev.treep.core.identity.model.NotificationPreferences
 import com.aedev.treep.core.identity.model.SignedInUser
 import javax.inject.Inject
 
 class IdentityUseCases @Inject constructor(
     private val authRepository: IdentityAuthRepository,
-    private val googleCredentialManager: GoogleCredentialManager,
+    private val googleIdentityProvider: GoogleIdentityProvider,
     private val profileRepository: IdentityProfileRepository,
 ) {
     suspend fun signInWithGoogle(activity: Activity, webClientId: String): SignedInUser =
-        googleCredentialManager.authenticate(activity, webClientId)
+        googleIdentityProvider.authenticate(activity, webClientId)
 
     suspend fun reauthenticateWithGoogle(activity: Activity, webClientId: String): SignedInUser =
-        googleCredentialManager.reauthenticate(activity, webClientId)
+        googleIdentityProvider.reauthenticate(activity, webClientId)
 
     suspend fun requestPhoneCode(
         activity: Activity,
@@ -44,7 +44,7 @@ class IdentityUseCases @Inject constructor(
 
     suspend fun signOut() {
         try {
-            googleCredentialManager.clearCredentialState()
+            googleIdentityProvider.clearCredentialState()
         } finally {
             authRepository.signOut()
         }

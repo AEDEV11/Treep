@@ -52,7 +52,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +95,7 @@ import com.aedev.treep.core.designsystem.TreepVerificationStatusCard
 import com.aedev.treep.core.designsystem.withTabularNumerals
 import com.aedev.treep.core.identity.R
 import com.aedev.treep.core.identity.auth.IdentityOperationException
-import com.aedev.treep.core.identity.auth.PhoneVerificationStart
+import com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart
 import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.aedev.treep.core.identity.model.IdentitySession
@@ -478,6 +480,7 @@ fun PhoneAuthenticationScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val activity = remember(context) { context.findActivity() }
     val scope = rememberCoroutineScope()
     var phone by remember(initialPhoneNumber) { mutableStateOf(initialPhoneNumber) }
@@ -493,7 +496,7 @@ fun PhoneAuthenticationScreen(
 
     LaunchedEffect(Unit) {
         if (needsNewCode && verificationId == null && !loading) {
-            error = context.getString(R.string.identity_error_verification_expired)
+            error = resources.getString(R.string.identity_error_verification_expired)
             needsNewCode = false
         }
     }
@@ -514,7 +517,7 @@ fun PhoneAuthenticationScreen(
             otp = ""
         }
         error = if (requestingCode && code == IdentityErrorCode.UNKNOWN) {
-            context.getString(R.string.identity_error_phone_verification)
+            resources.getString(R.string.identity_error_phone_verification)
         } else {
             identityUserMessage(context, failure, R.string.identity_error_phone_verification)
         }
@@ -524,7 +527,7 @@ fun PhoneAuthenticationScreen(
         if (loading || SystemClock.elapsedRealtime() < resendAt) return
         val normalized = PhilippinePhoneNumber.normalize(phone)
         if (normalized == null) {
-            error = context.getString(R.string.identity_error_invalid_phone)
+            error = resources.getString(R.string.identity_error_invalid_phone)
             return
         }
         loading = true
@@ -648,7 +651,7 @@ fun PhoneAuthenticationScreen(
             }
 
             if (verificationId == null && remainingSeconds > 0) {
-                Text(stringResource(R.string.identity_resend_wait, remainingSeconds))
+                Text(pluralStringResource(R.plurals.identity_resend_wait, remainingSeconds, remainingSeconds))
             }
 
             if (requestingCode) {
@@ -662,7 +665,7 @@ fun PhoneAuthenticationScreen(
                     onClick = {
                         requestJob?.cancel()
                         needsNewCode = verificationId != null
-                        error = context.getString(R.string.identity_error_user_cancelled)
+                        error = resources.getString(R.string.identity_error_user_cancelled)
                     },
                 )
             }
@@ -703,7 +706,7 @@ fun PhoneAuthenticationScreen(
                     ) {
                         if (remainingSeconds > 0) {
                             Text(
-                                text = stringResource(R.string.identity_resend_wait, remainingSeconds),
+                                text = pluralStringResource(R.plurals.identity_resend_wait, remainingSeconds, remainingSeconds),
                                 style = MaterialTheme.typography.bodySmall.withTabularNumerals(),
                                 color = TreepExtendedTheme.colors.muted,
                             )

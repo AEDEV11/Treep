@@ -1,10 +1,10 @@
 # Code refactoring report
 
-Status: **Batch 2 complete for refactoring scope under explicit owner acceptance; Batches 3–8 pending**. Phase 3 acceptance remains paused. No Firebase registration, security setting, or backend contract was changed in this batch.
+Status: **Batches 2 and 3 complete; Batches 4–8 in progress**. Phase 3 acceptance remains paused. The batches so far have not changed Firebase registrations, security settings, or backend contracts.
 
 ## Checkpoint and preservation
 
-- Starting branch and HEAD: `main` at `68a6ac9` (39 commits ahead of `origin/main`).
+- Task checkpoint: branch `main`, HEAD `45f4548` (`refactor(android): simplify Firebase configuration with Google Services`). Actual worktree state was recovered before Batch 3.
 - Existing owner changes: modified `android/app-partner/build.gradle.kts` and untracked `scripts/live-development/check-passenger-key.mjs`. Both are outside this batch and must remain untouched.
 - The Partner App Check blocker remains: `ensureUserProfile` was rejected before handler execution with Auth VALID and App Check INVALID. Client Play Integrity selection and server enforcement remain unchanged. No live sign-in or Firebase mutation was attempted.
 
@@ -12,10 +12,12 @@ Status: **Batch 2 complete for refactoring scope under explicit owner acceptance
 
 - Android applications: `android/app-passenger` and `android/app-partner`, with `core/common`, `core/designsystem`, `core/firebase`, `core/identity`, and `core/navigation` shared modules.
 - Web workspaces: `apps/admin-web`, `apps/public-web`, `packages/branding`, and `packages/firebase-web`. Public does not depend on the Firebase web package.
-- Android development flavors retain `.dev` application ID suffixes. Staging and production flavors are unprovisioned. Current Gradle scripts manually parse each app's local `src/dev/google-services.json` and copy Firebase values into BuildConfig. `FirebaseBootstrapper` constructs `FirebaseOptions` manually. Local dev JSON files exist for both applications and are ignored by Git.
+- Android development flavors retain `.dev` application ID suffixes. Google Services 4.6.0 generates Firebase resources from each app's ignored `src/dev/google-services.json`; staging and production remain unconfigured. The Firebase bootstrapper installs Play Integrity App Check on the generated default app. See `FIREBASE_SETUP.md` for the verified Batch 2 migration.
 - The Admin `App.tsx` combines authentication/session handling, callable invocation, queue and detail loading, document preview, and page orchestration. Passenger and Partner `MainActivity.kt` are large orchestration files. These are candidates for focused, behavior-preserving ownership moves after the configuration batch.
 
-## Measured baseline
+## Historical measured baseline
+
+The following evidence predates Batch 2 and is retained for comparison; current gate results appear under each completed batch.
 
 - `npm run build:web` with process-local `OPENSSL_CONF=/dev/null`: passed. Admin TypeScript and Vite passed; Vite reported one chunk-size advisory for the 774.94 kB main JS chunk. Public TypeScript, Vite, and production prerender passed; four routes and a 404 page were rendered. Vite also printed a plugin timing diagnostic for Public, not a compile failure.
 - Android Studio Gradle runner: `:core:firebase:testDebugUnitTest :core:identity:testDebugUnitTest :android:app-passenger:assembleDevDebug :android:app-partner:assembleDevDebug -PtreepFirebaseDevMode=live -PtreepFirebaseDevDebugAppCheck=false` finished successfully. The runner reported identity tests: 17 passed, 0 skipped, 0 failed. It did not return per-task warning counts or artifact paths.
@@ -44,3 +46,11 @@ Android Studio's VFS did not expose the ignored generated values XML, and the ex
 These APKs came from the previously successful Android Studio `assembleDevDebug` tasks; no rebuild followed the source inspection. The APK hashes above are artifact hashes, not signing certificate fingerprints. A complete JetBrains Runtime 21 at `~/.gradle/jdks/jetbrains_s_r_o_-21-amd64-linux.2` ran Android SDK build-tools 36.0.0 `apksigner verify --verbose --print-certs` successfully on both exact APK files. Each cryptographic verification exited 0 with one signer; v1=false, v2=true, v3=false, v4=false. Both certificates have SHA-1 `585b6483fcedceacb41512a16ac6ae88fd4da62e` and SHA-256 `82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899`. Recomputed APK hashes during signing verification exactly matched the resource-checked artifact hashes above.
 
 [The historical handover](AGENT_HANDOVER.md) records those same fingerprints for both earlier dev APKs. The retained Passenger staging APK independently matches the historical handover's artifact SHA-256 `73c796b30ee228375faafefed31745dff6e5fc4c72a43b89546f3327aa791ed3`; the earlier Partner dev APK has not been located for independent signing inspection. Therefore the Partner compatibility result is a **documented fingerprint match**, not independent previous-APK verification or proof of installation success. The owner explicitly accepted the documented historical signing certificate match as sufficient for the Batch 2 refactoring checkpoint. Independent previous-APK or installed-app signer inspection was not performed. Actual APK update compatibility is **NOT TESTED** and physical-device installation verification is deferred to the separately authorized live acceptance stage. No connected test, installation, sign-in, or live mutation was run.
+
+## Batch 3 — shared Android architecture
+
+The identity domain now owns the `IdentityAuthRepository`, `IdentityProfileRepository`, and `GoogleIdentityProvider` ports. `IdentityUseCases` depends on those ports rather than concrete authentication helpers or a data-package repository contract. `IdentitySessionManager` receives configured-service state and an `IdentityErrorClassifier` through Hilt instead of importing Firebase environment and Firebase-specific error mapping. Firebase auth, callable, Firestore, Storage and Credential Manager implementations remain in infrastructure/auth/data; `FirebaseAuth` is injected into the profile adapter instead of looked up globally. Domain identity timestamps are epoch-millisecond values; Firestore `Timestamp` conversion stays in the data adapter. Existing auth-package type aliases retain source compatibility.
+
+The shared `core/common`, `core/firebase`, `core/designsystem`, and `core/navigation` modules were reviewed; no speculative changes were needed in those boundaries for this batch. No callable names, payloads, server contracts, App Check configuration, authentication behavior, or business rules changed. English and Filipino Compose strings now use configuration-aware resources and plural resources for resend timing and uploaded-document counts.
+
+Validation: `:core:identity:testDebugUnitTest` passed (17 passed, 0 skipped, 0 failed); `:core:identity:compileDebugAndroidTestKotlin` passed; `:core:identity:lintDebug` passed with 0 errors and 0 warnings after correcting 8 resource-configuration errors and 2 plural warnings found on the first run; `git diff --check` passed. No Firebase emulator, live sign-in, APK install, or backend operation was run.

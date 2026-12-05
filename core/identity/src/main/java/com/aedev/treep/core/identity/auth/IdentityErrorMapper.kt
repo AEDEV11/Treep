@@ -2,6 +2,7 @@ package com.aedev.treep.core.identity.auth
 
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
+import com.aedev.treep.core.identity.domain.IdentityErrorClassifier
 import com.aedev.treep.core.identity.model.IdentityError
 import com.aedev.treep.core.identity.model.IdentityErrorCode
 import com.aedev.treep.core.identity.model.IdentityStartupOperation
@@ -13,14 +14,14 @@ import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.functions.FirebaseFunctionsException
 
-object IdentityErrorMapper {
+object IdentityErrorMapper : IdentityErrorClassifier {
     internal fun verificationExpired() = IdentityError(
         IdentityErrorCode.VERIFICATION_EXPIRED,
         "This verification session expired. Request a new code.",
         retryable = false,
     )
 
-    fun map(error: Throwable): IdentityError {
+    override fun map(error: Throwable): IdentityError {
         val code = when {
             error is GetCredentialCancellationException -> IdentityErrorCode.USER_CANCELLED
             error is NoCredentialException -> IdentityErrorCode.MISSING_CREDENTIAL
@@ -82,7 +83,7 @@ object IdentityErrorMapper {
         return IdentityError(code, message, retryable)
     }
 
-    fun mapStartupFailure(error: Throwable, operation: IdentityStartupOperation): IdentityError {
+    override fun mapStartupFailure(error: Throwable, operation: IdentityStartupOperation): IdentityError {
         val functionsError = generateSequence(error) { it.cause }
             .filterIsInstance<FirebaseFunctionsException>()
             .firstOrNull()

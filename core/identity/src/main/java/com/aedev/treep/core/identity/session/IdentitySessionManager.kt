@@ -1,10 +1,9 @@
 package com.aedev.treep.core.identity.session
 
 import android.util.Log
-import com.aedev.treep.core.identity.auth.IdentityAuthRepository
-import com.aedev.treep.core.identity.auth.IdentityErrorMapper
-import com.aedev.treep.core.firebase.FirebaseEnvironment
-import com.aedev.treep.core.identity.data.IdentityProfileRepository
+import com.aedev.treep.core.identity.domain.IdentityErrorClassifier
+import com.aedev.treep.core.identity.domain.repository.IdentityAuthRepository
+import com.aedev.treep.core.identity.domain.repository.IdentityProfileRepository
 import com.aedev.treep.core.identity.model.AccountStatus
 import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.model.IdentityError
@@ -35,7 +34,8 @@ enum class IdentityAppMode { PASSENGER, PARTNER }
 
 @Singleton
 class IdentitySessionManager @Inject constructor(
-    private val firebaseEnvironment: FirebaseEnvironment,
+    @Named("treep.identity.configured") private val servicesConfigured: Boolean,
+    private val errorClassifier: IdentityErrorClassifier,
     private val authRepository: IdentityAuthRepository,
     private val profileRepository: IdentityProfileRepository,
     @Named("treep.identity.mode") private val appMode: IdentityAppMode,
@@ -46,7 +46,7 @@ class IdentitySessionManager @Inject constructor(
     val session = mutableSession.asStateFlow()
 
     init {
-        if (!firebaseEnvironment.isConfigured) {
+        if (!servicesConfigured) {
             mutableSession.value = IdentitySession(
                 status = IdentityStatus.RECOVERABLE_ERROR,
                 error = IdentityError(
@@ -94,8 +94,8 @@ class IdentitySessionManager @Inject constructor(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             val failedOperation = startupOperation
-            val identityError = failedOperation?.let { IdentityErrorMapper.mapStartupFailure(error, it) }
-                ?: IdentityErrorMapper.map(error)
+            val identityError = failedOperation?.let { errorClassifier.mapStartupFailure(error, it) }
+                ?: errorClassifier.map(error)
             if (failedOperation != null) {
                 Log.w(
                     TAG,

@@ -1,7 +1,5 @@
 package com.aedev.treep.core.identity.model
 
-import com.google.firebase.Timestamp
-
 enum class AccountStatus { ACTIVE, SUSPENDED, DELETION_REQUESTED }
 
 enum class PartnerType { INDEPENDENT_DRIVER, FLEET_OPERATOR, ASSIGNED_DRIVER }
@@ -80,9 +78,10 @@ data class UserProfile(
     val platformRole: PlatformRole?,
     val platformRoleVersion: Long,
     val notificationPreferences: NotificationPreferences,
-    val createdAt: Timestamp?,
-    val updatedAt: Timestamp?,
-    val lastLoginAt: Timestamp?,
+    /** Firestore event time represented as epoch milliseconds without a Firebase SDK type. */
+    val createdAt: Long?,
+    val updatedAt: Long?,
+    val lastLoginAt: Long?,
 ) {
     companion object {
         fun previewSample(
@@ -120,7 +119,7 @@ data class VerificationSummary(
     val partnerType: PartnerType,
     val decisionReason: String? = null,
     val additionalInformation: String? = null,
-    val updatedAt: Timestamp? = null,
+    val updatedAt: Long? = null,
 )
 
 data class PolicyDocuments(

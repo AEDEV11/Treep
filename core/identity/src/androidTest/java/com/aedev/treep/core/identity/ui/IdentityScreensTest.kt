@@ -17,11 +17,10 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
-import com.aedev.treep.core.common.TreepEnvironment
 import com.aedev.treep.core.designsystem.TreepTheme
-import com.aedev.treep.core.firebase.FirebaseEnvironment
 import com.aedev.treep.core.identity.auth.GoogleCredentialManager
-import com.aedev.treep.core.identity.auth.PhoneVerificationStart
+import com.aedev.treep.core.identity.auth.IdentityErrorMapper
+import com.aedev.treep.core.identity.domain.repository.PhoneVerificationStart
 import com.aedev.treep.core.identity.auth.UnavailableIdentityAuthRepository
 import com.aedev.treep.core.identity.data.UnavailableIdentityProfileRepository
 import com.aedev.treep.core.identity.domain.IdentityUseCases
@@ -350,16 +349,7 @@ class IdentityScreensTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val authRepo = UnavailableIdentityAuthRepository()
         val profileRepo = UnavailableIdentityProfileRepository()
-        val env = FirebaseEnvironment(
-            environment = TreepEnvironment.PRODUCTION,
-            projectId = "",
-            apiKey = "",
-            applicationId = "",
-            storageBucket = "",
-            useEmulators = false,
-            emulatorHost = "",
-        )
-        val sessionManager = IdentitySessionManager(env, authRepo, profileRepo, IdentityAppMode.PASSENGER)
+        val sessionManager = IdentitySessionManager(false, IdentityErrorMapper, authRepo, profileRepo, IdentityAppMode.PASSENGER)
         val useCases = IdentityUseCases(authRepo, GoogleCredentialManager(context, authRepo), profileRepo)
         return IdentityViewModel(sessionManager, useCases)
     }

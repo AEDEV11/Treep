@@ -1,5 +1,9 @@
 # Phase 3 implementation checklist
 
+## Code refactoring status — 5 December 2026
+
+Batches 2 and 3 are complete, with Batches 4–8 continuing as a separate behavior-preserving refactoring task. These code changes are not Phase 3 acceptance evidence. Phase 3 remains blocked by the Partner App Check issue and the outstanding signed-in Partner workflow acceptance below. No acceptance item is marked complete by the refactor.
+
 ## Owner-assisted live continuation — 5 December 2026
 
 This continuation began from `609fa0bcb9f23e3cfbdc2e4a10834474da442b6e`; the owner's modified `android/app-partner/build.gradle.kts` and untracked `scripts/live-development/check-passenger-key.mjs` remain preserved. The owner manually signed in to the installed Partner live-development app using the approved synthetic Firebase test identity and entered any verification code privately. No code was observed or recorded.

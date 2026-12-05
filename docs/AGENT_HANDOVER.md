@@ -2,6 +2,10 @@
 
 Updated: 2026-12-05
 
+## Refactoring continuation checkpoint — 5 December 2026
+
+The authorized refactoring task started from `main` at `45f4548` (`refactor(android): simplify Firebase configuration with Google Services`), not the older revisions in the historical acceptance notes below. Batch 3 shared Android architecture work is implemented and validated: identity JVM tests 17/17, Android test source compilation passed, and `core:identity:lintDebug` passed with 0 errors and 0 warnings. Identity domain contracts no longer depend on data-package contracts or Firebase timestamp types; the session manager receives service availability and error classification through Hilt. Firebase/backend settings remain unchanged. Batches 4–8 remain authorized and unfinished. Preserve the owner’s modified `android/app-partner/build.gradle.kts`, untracked `scripts/live-development/check-passenger-key.mjs`, and the 9 December 2026 dependency re-audit. Actual APK update compatibility remains deferred to physical-device acceptance.
+
 ## Current owner-assisted continuation — 5 December 2026
 
 The latest continuation starts from `609fa0bcb9f23e3cfbdc2e4a10834474da442b6e`. The owner completed Partner authentication using the approved synthetic identity. The app showed a protected-action denial, then the owner signed out to the Welcome screen. Do not retry or start another sign-in until the denial is diagnosed.
