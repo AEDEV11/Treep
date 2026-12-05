@@ -91,6 +91,16 @@ Live metadata API reads for Firebase Rules releases and Hosting releases returne
 
 The rebuilt Partner dev APK has the correct live project/package settings, emulator mode off, and debug App Check off, so it selects Play Integrity. Token issuance and protected callable access have not been exercised on the device.
 
+## Live acceptance evidence — 5 December 2026
+
+Fresh direct reads from treep-c0e36 confirmed every approved locality record and the 30-minute platformSettings/tripOperations value. This run made no configuration writes. All 14 live composite indexes were READY, and the live Functions inventory contained 47 active Gen 2 functions. Both Hosting URLs returned HTTP 200.
+
+The actual checkout at validation start was 938c741e9361f97688370c3971f5a2794eb76645. The live Identity Platform config, Firebase Android app listing, Partner Play Integrity config, Admin reCAPTCHA Enterprise config and Firebase Rules release reads returned HTTP 403 for the available principal. No same-read retry or permission change occurred. Separate unauthenticated probes were denied by the admin callable (HTTP 401), Firestore user read (HTTP 403) and Storage read (HTTP 403); these behavioral probes do not verify the exact deployed Rules release.
+
+The Partner live APK built and passed APK signature verification with emulator mode and the debug App Check provider disabled. The Android app was already installed on the connected SM-A366B / Android 17 and was updated without clearing its data. It launched, but the native UI hierarchy could not be captured; no sign-in or operational flow was verified. The existing authenticated Super Admin session loaded the Operations oversight page, which displayed no operators. Desktop and mobile widths of the empty page rendered; no sanitized screenshots were captured.
+
+No operator, vehicle, driver, route, trip, booking, audit record or Storage object was created in this run. The approved Sablayan–Santa Cruz–Mamburao fares, zero manual-booking fee, seat calculations and turnaround constraint remain acceptance expectations, not observed live results. No test route, active booking or reservation was created or cancelled. The current live test-data inventory beyond the empty Admin operator directory was not enumerated.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

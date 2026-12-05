@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 — Phase 3 live acceptance attempt (BLOCKED)
+
+- Validated the actual checkout at 938c741e9361f97688370c3971f5a2794eb76645, not the previously reported HEAD. Preserved existing owner changes.
+- Confirmed 47 active Gen 2 Functions, 14/14 ready composite indexes, all 11 approved active localities, the 30-minute turnaround, and HTTP 200 from both Hosting URLs. No Firebase writes or deployment occurred in this run.
+- Built and signature-verified the live Partner dev APK. Updated the already-installed app without clearing data and launched it on Samsung SM-A366B / Android 17; native UI capture failed.
+- Auth config, Android app registration, App Check provider config, Rules release and Hosting-site metadata returned HTTP 403. Unauthenticated admin callable, Firestore user read and Storage read probes were denied.
+- The authorized Super Admin session showed an empty operator directory at desktop and mobile widths. No operational records or screenshots were created. Live Partner authentication and every signed-in operational workflow remain untested.
+- Phase 3 is not ready for owner acceptance. Retain the 9 December 2026 Firebase dependency re-audit. No IAM, billing, App Check setting, Rules, deployment or Git push change occurred.
+
 ## 2026-12-05 — Phase 3 post-deployment verification
 
 - Read back all 47 deployed Gen 2 Functions: `asia-southeast1`, `nodejs22`, 256 MiB, 60-second timeout and max two instances. The local-only expiry callable is absent as expected. Fourteen composite indexes are `READY`.

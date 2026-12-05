@@ -1,5 +1,13 @@
 # Project progress
 
+## Latest live acceptance attempt — 5 December 2026
+
+Validation started at actual HEAD 938c741e9361f97688370c3971f5a2794eb76645, which differed from the reported 8d394490c16326d04f19b1672cbcc54d8dd3987a. Existing owner changes were preserved. Live reads confirmed 47 active Gen 2 Functions, 14/14 READY composite indexes, all 11 approved active pilot localities, and a 30-minute turnaround. Both Hosting URLs returned HTTP 200.
+
+Identity Platform config, Firebase Android app registration, Partner Play Integrity config, Admin reCAPTCHA Enterprise config and Rules release reads returned HTTP 403 for the only available CLI principal. Unauthenticated admin-callable, Firestore user-read and Storage-read probes returned HTTP 401/403 denials. The Partner live APK built and its signature verified; the existing dev installation was updated and launched without clearing app data, but native UI capture failed. The authenticated Super Admin Operations oversight page displayed no operators and rendered at desktop and mobile widths.
+
+No live sign-in, synthetic operator, route, trip, booking, upload or other operational write occurred. No sanitized screenshot was captured. The 12-seat booking calculations and schedule restrictions remain untested expectations. Phase 3 is **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. The scheduled Firebase dependency re-audit on 9 December 2026 remains in place.
+
 ## Current status — Phase 3 final closeout — 5 December 2026
 
 Validated implementation checkpoint: `d8242c0`; live deployment and current closeout notes follow that code checkpoint.

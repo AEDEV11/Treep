@@ -2,6 +2,18 @@
 
 Updated: 2026-12-05
 
+## Latest live acceptance handoff — 5 December 2026
+
+The actual repository revision at validation start was 938c741e9361f97688370c3971f5a2794eb76645, not the reported 8d394490c16326d04f19b1672cbcc54d8dd3987a. Preserve the existing local Gradle comment change and untracked scripts/live-development/check-passenger-key.mjs. No implementation or Firebase configuration changes were made in this acceptance attempt.
+
+The explicit live reads confirmed 47 active Gen 2 Functions, 14/14 ready composite indexes, all 11 approved active locality records and the 30-minute turnaround. Both Hosting URLs returned HTTP 200. Auth config, Firebase Android app registration, Android and web App Check provider config, Rules release metadata and Hosting site metadata returned HTTP 403 for the only available CLI principal. Do not repeat those same reads under that principal and do not change IAM.
+
+The requested Partner live APK built and passed v2 signature verification. It is configured for treep-c0e36, package com.aedev.treep.partner.dev, emulators off, debug App Check off, and Play Integrity selected. The package was already installed in Android user 0 on Samsung SM-A366B / Android 17; the APK was updated in place without clearing app data and launched. UI hierarchy capture failed, so the existing session and account could not be identified. No phone authentication was started and no OTP was requested or read.
+
+The existing authorized Super Admin session loaded the Operations oversight directory, which showed no operators. The owner chose to create the synthetic operator through the normal Partner onboarding and Admin verification flow, but no account or operational records were created. The run did not verify any signed-in Partner callable, routes, fares, trips, bookings, seats, reservations, manifests, driver scope, audit rows or cancellation lifecycle. No screenshots were captured. The run created no Firebase documents, Storage objects or other synthetic records.
+
+Overall status: **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. Continue only after an already-authorized identity can read the required Auth/App Check/Rules settings and the native device workflow can be safely driven or observed. Keep the existing 9 December 2026 Firebase dependency re-audit.
+
 ## Phase 3 final acceptance closeout — 5 December 2026
 
 The validated implementation checkpoint is `d8242c0`. The owner authorized live deployment and testing for Phase 3; deployment completed from this checkout. No Git push or Android publishing occurred.
