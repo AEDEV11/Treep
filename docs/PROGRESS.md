@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 trip scheduling
+
+The owner approved registered vehicle capacity and explicit turnaround configuration. Partner trip scheduling implements revision-checked draft editing, publication, and cancellation before departure. The server snapshots the route and fare matrix and reserves overlapping driver and vehicle calendars transactionally. The emulator trip suite and all three Partner debug APK variants passed. The next batch consumes the initialized trip counters through manual bookings.
+
 ## Phase 3 route templates and fares
 
 The Partner workspace can create and edit its own ordered service stops, supported fare pairs and active state. The focused `testFirebaseRoutes` emulator suite passed with synthetic locality catalog rows. The Partner dev APK and instrumentation APK compiled. Pilot catalog data remains an owner input.

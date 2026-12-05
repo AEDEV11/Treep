@@ -151,6 +151,9 @@ export function createAssignmentCallables({
       if (driver.get("activeAssignmentId") !== id || vehicle.get("activeAssignmentId") !== id) {
         throw new HttpsError("failed-precondition", "Assignment links are inconsistent.");
       }
+      const futureTrips = await transaction.get(assignment.collection("scheduledTrips")
+        .where("reservedUntil", ">", Date.now()).limit(1));
+      if (!futureTrips.empty) throw new HttpsError("failed-precondition", "This assignment has a scheduled trip.");
       transaction.update(refs.member, { activeAssignmentId: FieldValue.delete() });
       transaction.update(refs.vehicle, { activeAssignmentId: FieldValue.delete() });
       transaction.update(assignment, {

@@ -1,0 +1,26 @@
+<resources>
+    <string name="trips_title">Mga biyahe</string>
+    <string name="trip_create">Gumawa ng draft na biyahe</string>
+    <string name="trips_empty">Wala pang nakaiskedyul na biyahe.</string>
+    <string name="trip_saved">Na-save ang biyahe.</string>
+    <string name="trip_error">Hindi makumpleto ang kahilingan. Suriin o i-refresh ang mga detalye at subukan muli.</string>
+    <string name="trip_cancel">Kanselahin ang biyahe</string>
+    <string name="trip_cancel_reason">Dahilan ng pagkansela</string>
+    <string name="trip_departure_summary">Aalis sa %1$s, oras sa Pilipinas</string>
+    <string name="trip_draft">Draft</string>
+    <string name="trip_published">Nai-publish</string>
+    <string name="trip_booking_closed">Sarado na ang pag-book</string>
+    <string name="trip_cancelled">Nakansela</string>
+    <string name="trip_edit">I-edit ang draft</string>
+    <string name="trip_publish">I-publish ang biyahe</string>
+    <string name="trip_choose_route">Pumili ng ruta at pamasahe</string>
+    <string name="trip_more_routes">Mag-load pa ng mga ruta</string>
+    <string name="trip_choose_assignment">Pumili ng itinalagang drayber at sasakyan</string>
+    <string name="trip_more_assignments">Mag-load pa ng mga pagtatalaga</string>
+    <string name="trip_no_resources">Kailangan ng aktibong ruta at aktibong pagtatalaga.</string>
+    <string name="trip_time_format">Gamitin ang oras sa Pilipinas sa format na YYYY-MM-DD HH:mm (24 oras).</string>
+    <string name="trip_departure">Pag-alis</string>
+    <string name="trip_arrival">Tinatayang pagdating</string>
+    <string name="trip_cutoff">Huling oras ng pag-book</string>
+    <string name="trip_save">I-save ang draft</string>
+</resources>

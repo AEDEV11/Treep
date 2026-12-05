@@ -7,7 +7,7 @@ Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulat
 - [x] Driver directory, operational status and fleet membership safeguards implemented. Driver operations passed emulator validation.
 - [x] Driver–vehicle assignment lifecycle implemented. Concurrency, idempotency, history and role isolation passed emulator validation.
 - [x] Route templates and centavo fares implemented and validated with synthetic canonical localities. Pilot locality catalog remains an owner input.
-- [ ] Trip creation, scheduling and publishing
+- [x] Trip creation, scheduling, publication and cancellation implemented. Driver and vehicle calendar conflicts, registered capacity and turnaround configuration passed emulator validation.
 - [ ] Transactional seat capacity management
 - [ ] Manual passenger bookings without platform booking fees
 - [ ] Passenger manifests

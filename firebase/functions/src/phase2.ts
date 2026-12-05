@@ -14,6 +14,7 @@ import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions";
 import { createAssignmentCallables } from "./assignments.js";
 import { createRouteCallables } from "./routes.js";
+import { createTripCallables } from "./trips.js";
 import { createVehicleCallables } from "./vehicles.js";
 import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/https";
 import {
@@ -1457,6 +1458,10 @@ export const { listOperatorDriverAssignments, createOperatorDriverAssignment, en
   createAssignmentCallables({ db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess });
 
 export const { listRouteLocalities, listOperatorRoutes, saveOperatorRoute } = createRouteCallables({
+  db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess,
+});
+
+export const { listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip } = createTripCallables({
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess,
 });
 

@@ -1,6 +1,6 @@
 # Identity, verification, booking, payment, and trip state machines
 
-The identity and verification machines below are implemented for Phase 2. Booking, payment and trip machines retained at the end of this document are forward design only; those product workflows have not been implemented. Status fields are separate. Server-controlled transitions use server timestamps and append-only event/audit history. Unknown or stale transitions are rejected.
+The identity and verification machines below are implemented for Phase 2. The Phase 3 trip scheduling module implements draft editing, publication and cancellation before departure for trips without seat allocations. The remaining trip transitions and the booking and payment workflows below describe future work. Status fields are separate. Server-controlled transitions use server timestamps and append-only event/audit history. Unknown or stale transitions are rejected.
 
 ## Authentication and account session — implemented
 

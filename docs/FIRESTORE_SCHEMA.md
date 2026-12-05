@@ -28,6 +28,8 @@ Phase 3 assignment documents live under `operators/{operatorId}/driverAssignment
 
 Phase 3 route templates live under `operators/{operatorId}/routes`. They reference canonical `serviceLocalities` records and contain ordered stops and integer-centavo fares for explicitly supported pairs. Both are denied to direct clients. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
 
+Phase 3 trips live under `operators/{operatorId}/trips`. They snapshot the route and fare configuration at publication. `tripCalendars` partitions capacity-independent schedule reservations by resource and UTC day. An assignment's `scheduledTrips` subcollection stores its live reservation references. `platformSettings/tripOperations` holds the required turnaround minutes. These documents use server-authoritative reads and writes. See [the operational data contracts](PHASE_3_DATA_CONTRACTS.md).
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

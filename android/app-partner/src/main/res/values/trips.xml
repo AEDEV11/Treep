@@ -1,0 +1,26 @@
+<resources>
+    <string name="trips_title">Trips</string>
+    <string name="trip_create">Create trip draft</string>
+    <string name="trips_empty">No scheduled trips yet.</string>
+    <string name="trip_saved">Trip saved.</string>
+    <string name="trip_error">Could not complete the trip request. Check the details or refresh and try again.</string>
+    <string name="trip_cancel">Cancel trip</string>
+    <string name="trip_cancel_reason">Reason for cancellation</string>
+    <string name="trip_departure_summary">Departs %1$s Philippine time</string>
+    <string name="trip_draft">Draft</string>
+    <string name="trip_published">Published</string>
+    <string name="trip_booking_closed">Booking closed</string>
+    <string name="trip_cancelled">Cancelled</string>
+    <string name="trip_edit">Edit draft</string>
+    <string name="trip_publish">Publish trip</string>
+    <string name="trip_choose_route">Choose route and fares</string>
+    <string name="trip_more_routes">Load more routes</string>
+    <string name="trip_choose_assignment">Choose driver and vehicle assignment</string>
+    <string name="trip_more_assignments">Load more assignments</string>
+    <string name="trip_no_resources">An active route and an active assignment are required.</string>
+    <string name="trip_time_format">Use Philippine time in YYYY-MM-DD HH:mm (24-hour) format.</string>
+    <string name="trip_departure">Departure</string>
+    <string name="trip_arrival">Estimated arrival</string>
+    <string name="trip_cutoff">Booking cutoff</string>
+    <string name="trip_save">Save draft</string>
+</resources>

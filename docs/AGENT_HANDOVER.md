@@ -8,6 +8,12 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 trip scheduling checkpoint
+
+The owner approved the registered vehicle capacity as the limit and required explicit turnaround configuration. The Partner workspace implements draft editing, publication and cancellation. Publication requires an active route revision and assignment, protects driver and plate calendars across operators, and initializes whole-trip counters. Only local synthetic test configuration was added during test execution. No live configuration was changed.
+
+`testFirebaseTrips` passed in Android Studio, including cross-operator vehicle and driver conflicts with distinct counterpart resources, turnaround enforcement across UTC day boundaries, and reservation release on cancellation. Partner dev, staging and prod debug APK builds passed. The JUnit report is `build/reports/firebase/trips.xml`. Next implement manual bookings and transactional seat deltas against the published trip document, including idempotency, booking revisions, whole-trip capacity, fare snapshots and zero platform fees. Then add the authorized manifest.
+
 ## Phase 3 route and fare checkpoint
 
 The Partner workspace exposes route templates and explicit pickup/drop-off centavo fares for ordered canonical localities. The operative geography is the server-owned `serviceLocalities` catalog. The repository documents the locality and fare requirements but contains no approved pilot locality catalog. The local test suite creates synthetic catalog entries. Functions TypeScript, both domain tests, the Partner dev APK and the Partner Android instrumentation APK compiled. The focused `testFirebaseRoutes` Gradle task passed with one passing suite assertion group. A combined parallel run timed out, so route tests use their own emulator task. The task writes a JUnit report to `build/reports/firebase/routes.xml`.

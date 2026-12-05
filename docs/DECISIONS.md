@@ -41,6 +41,9 @@
 | D-036 | Redesign the Super Admin interface around the current Public website tokens and expose only the implemented Dashboard and Verification requests workflows | Applied for local review on 2026-12-03 | Keep future modules out of navigation, keep all dashboard values backend-backed, preserve callable filtering/pagination and private document reads, and require a reason plus confirmation before sensitive review transitions. No Phase 3 work or deployment is included. |
 | D-037 | Remove manual Vite vendor groups from the redesigned Admin build and require compiled-artifact browser validation | Applied locally on 2026-12-03; deployment pending approval | The generated Firebase vendor chunks imported each other and caused a Logger initialization crash after Hosting deployment. The stable build has a larger entry chunk and Vite's 500 kB advisory; accept that size tradeoff for the focused fix. Exercise both emulator and live-development compiled output before any new Hosting release. |
 
+| D-038 | Phase 3 trip capacity uses the active vehicle's registered passenger limit | Confirmed by owner | An approved operator may select a capacity up to its registered limit. A separate vehicle approval is outside this workflow. |
+| D-039 | Trip publication requires an explicit turnaround buffer configuration | Confirmed by owner | Use a server-managed nonnegative number of whole minutes, including an explicitly configured zero. Publication has no implicit default. |
+
 ## Open decisions and gates
 
 1. Live-development project `treep-c0e36`, `asia-southeast1`, and current Blaze billing are approved and provisioned. Staging/production projects, regions and billing remain unprovisioned.

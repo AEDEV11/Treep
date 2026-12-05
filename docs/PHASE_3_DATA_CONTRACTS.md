@@ -33,6 +33,14 @@ An approved owner lists its own operator's records and may create or end an assi
 
 Approved owners manage routes through callables. A write reads current locality records, rejects duplicate or reversed pairs, and saves the new revision and audit event atomically. Inactive templates remain readable for reference. Only active catalog entries may back an active template.
 
+## Trip scheduling and publication
+
+`operators/{operatorId}/trips/{tripId}` holds the owner-scoped draft, published or cancelled trip, its revision and server timestamps. Drafts specify the active route and reviewed revision, an active driver–vehicle assignment, departure, estimated arrival, booking cutoff and passenger capacity. Time inputs use Asia/Manila in Partner and UTC epoch milliseconds at minute precision on the wire. The booked capacity is capped by the vehicle's registered passenger limit, per owner decision.
+
+Publication rechecks the operator, participant records, route revision and active locality catalog. It snapshots the ordered stops and fare matrix, initializes whole-trip seat counters, and reserves the driver UID and canonical plate across operators. The configured `platformSettings/tripOperations.turnaroundMinutes` extends the exclusive end of the reservation. No default is assumed. Day-partitioned, server-only `tripCalendars` records and assignment `scheduledTrips` markers change atomically with publication and cancellation. Trip intervals and configured turnaround are each bounded to seven days for transactional calendar storage.
+
+Only drafts can be edited in the scheduling UI. Replaying a successful draft, publish or cancellation request uses its revision and input to return the prior result. Publishing refuses stale route data and invalid resource or seat state. Cancelling a scheduled trip before departure releases both reservations. Cancellation with seat allocations is reserved for the booking workflow. Pending trips block assignment ending or vehicle seat-limit decreases.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

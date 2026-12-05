@@ -53,4 +53,9 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 | `listOperatorRoutes` | Approved owner | `operatorId`, optional `after`. Returns a page of route templates and fare pairs. |
 | `saveOperatorRoute` | Approved owner | `operatorId`, `routeId`, `name`, `stops`, `fares`, `status`, `expectedRevision`. Returns the ID and committed revision. |
 
+| `listOperatorTrips` | Approved owner | `operatorId`, optional `after`. Lists scoped trips with revision and scheduling metadata. |
+| `saveOperatorTripDraft` | Approved owner | `operatorId`, `tripId`, `expectedRevision`, `routeId`, `routeRevision`, `assignmentId`, `departureAt`, `arrivalAt`, `cutoffAt`, `capacity`. Creates or updates a draft. |
+| `publishOperatorTrip` | Approved owner | `operatorId`, `tripId`, `expectedRevision`. Requires explicit turnaround configuration and reserves schedule resources transactionally. |
+| `cancelOperatorTrip` | Approved owner | `operatorId`, `tripId`, `expectedRevision`, `reason`. Cancels eligible trips and releases the schedule reservation. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

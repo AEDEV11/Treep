@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Trip scheduling
+
+- Added a localized Partner trip workspace for draft creation, draft editing, publication and cancellation.
+- Added transaction-owned schedule reservations for driver UIDs and vehicle plates, route and fare snapshots, and registered-capacity checks. Publication requires an explicit turnaround buffer.
+
 ## Phase 3 — Route templates and fares
 
 - Added the Partner route editor for ordered canonical localities, route status, and pickup/drop-off fare pairs in integer centavos.

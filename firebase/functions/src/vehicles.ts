@@ -109,6 +109,13 @@ export function createVehicleCallables({
       if (status === "INACTIVE" && existing.get("activeAssignmentId")) {
         throw new HttpsError("failed-precondition", "End the driver assignment before deactivating this vehicle.");
       }
+      const assignmentId = existing.get("activeAssignmentId");
+      if (assignmentId && seatCapacity < existing.get("seatCapacity")) {
+        const futureTrips = await transaction.get(db.collection("operators").doc(operatorId)
+          .collection("driverAssignments").doc(assignmentId).collection("scheduledTrips")
+          .where("reservedUntil", ">", Date.now()).limit(1));
+        if (!futureTrips.empty) throw new HttpsError("failed-precondition", "Capacity cannot decrease while trips are scheduled.");
+      }
       const fields = {
         plate, label, seatCapacity, status, revision: revision + 1,
         updatedAt: FieldValue.serverTimestamp(),
