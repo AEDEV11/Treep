@@ -1,6 +1,6 @@
 # Code refactoring report
 
-Status: **Batches 2–5 complete; Batches 6–8 in progress**. Phase 3 acceptance remains paused. Refactoring has not changed Firebase registrations, security settings, or backend contracts.
+Status: **Batches 2–6 complete; Batches 7–8 in progress**. Phase 3 acceptance remains paused. Refactoring has not changed Firebase registrations, security settings, or backend contracts.
 
 ## Checkpoint and preservation
 
@@ -14,7 +14,7 @@ Status: **Batches 2–5 complete; Batches 6–8 in progress**. Phase 3 acceptanc
 - Android applications: `android/app-passenger` and `android/app-partner`, with `core/common`, `core/designsystem`, `core/firebase`, `core/identity`, and `core/navigation` shared modules.
 - Web workspaces: `apps/admin-web`, `apps/public-web`, `packages/branding`, and `packages/firebase-web`. Public does not depend on the Firebase web package.
 - Android development flavors retain `.dev` application ID suffixes. Google Services 4.6.0 generates Firebase resources from each app's ignored `src/dev/google-services.json`; staging and production remain unconfigured. The Firebase bootstrapper installs Play Integrity App Check on the generated default app. See `FIREBASE_SETUP.md` for the verified Batch 2 migration.
-- The Admin `App.tsx` combines authentication/session handling, callable invocation, queue and detail loading, document preview, and page orchestration. Passenger and Partner hosting, navigation, and workspace responsibilities have been separated into focused files; Admin and Public work remain.
+- Admin `App.tsx` now composes focused session, authorization, repository, dashboard, queue, review, and operations modules. Firebase callable and private Storage access stay in the repository adapter. Passenger and Partner hosting, navigation, and workspace responsibilities have also been separated; Public site refactoring remains.
 
 ## Historical measured baseline
 
@@ -67,3 +67,9 @@ Validation: `:android:app-passenger:assembleDevDebug`, `:android:app-passenger:a
 `MainActivity.kt` now hosts the app and applies edge-to-edge/theme setup. `PartnerNavigation.kt` owns session-gated navigation state; `PartnerOperationalDestinations.kt` owns the existing operator feature routes; `PartnerWorkspace.kt` and `PartnerOnboardingFlow.kt` own dashboard/profile and typed onboarding presentation. `PartnerAccessRepository` maps the existing verification and membership callable responses into immutable app models, while `PartnerAccessViewModel` owns refresh/draft state and stale-load protection. Existing vehicle, driver, assignment, route, trip, manual booking, and manifest screens retain their feature-specific callables and UI. No callable name, payload, permission, server business rule, or product behavior changed.
 
 Validation: `:android:app-partner:compileDevDebugKotlin`, `:android:app-partner:assembleDevDebug`, `:android:app-partner:assembleDevDebugAndroidTest`, `:android:app-partner:testDevDebugUnitTest`, `:android:app-partner:lintDevDebug`, and `git diff --check` passed. The unit-test task had no JVM test sources/results (0 unit tests); Android instrumentation sources compiled into the test APK but were not run. Verified artifacts: `android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk` (24,246,701 bytes) and `android/app-partner/build/outputs/apk/androidTest/dev/debug/app-partner-dev-debug-androidTest.apk` (1,138,724 bytes). The IDE Gradle runner did not expose lint warning counts. No device installation, live sign-in, emulator acceptance, or Firebase mutation was run. Local implementation commit: `3cf88df`.
+
+## Batch 6 — Super Admin web
+
+`App.tsx` now composes focused auth/session, authorization, dashboard, queue, review, operations, and Firebase repository modules. The repository adapter owns callable invocation and private Storage reads; feature hooks own immutable local state, request sequencing, and stale-session guards. Closing or replacing a review releases private document object URLs. Existing role gating, callable names/payloads, layouts, and CSS cascade are preserved.
+
+Validation: `OPENSSL_CONF=/dev/null npm run build` passed TypeScript and Vite (2,244 modules). `git diff --check` passed. Main JS is 778.66 kB (239.69 kB gzip) versus the measured 774.94 kB baseline (238.59 kB gzip); the existing Vite 500 kB chunk advisory remains and was not suppressed or threshold-adjusted. The package has no offline component-test script; emulator/live E2E scripts were not run. No Firebase interaction occurred. Local implementation commit: `e651377`.

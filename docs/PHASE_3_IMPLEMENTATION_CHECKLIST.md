@@ -2,7 +2,7 @@
 
 ## Code refactoring status — 5 December 2026
 
-Batches 2–5 are complete, with Batches 6–8 continuing as a separate behavior-preserving refactoring task. Batch 5 split Partner hosting, navigation, operational destinations, workspace, and onboarding presentation; verification/membership response mapping and refresh/draft UI state now use a typed repository and focused state holder. Dev APK assembly, Android test APK assembly, the unit-test task, and lint passed. These code changes are not Phase 3 acceptance evidence. Phase 3 remains blocked by the Partner App Check issue and the outstanding signed-in Partner workflow acceptance below. No acceptance item is marked complete by the refactor.
+Batches 2–6 are complete, with Batches 7–8 continuing as a separate behavior-preserving refactoring task. Batch 5 split Partner hosting, navigation, operational destinations, workspace, and onboarding presentation; verification/membership response mapping and refresh/draft UI state now use a typed repository and focused state holder. Batch 6 separated Admin session/auth, dashboard, queue, review, operations, and Firebase repository responsibilities without changing server authorization or callable contracts. The Admin TypeScript and Vite production build passed; the existing 500 kB chunk advisory remains. These code changes are not Phase 3 acceptance evidence. Phase 3 remains blocked by the Partner App Check issue and the outstanding signed-in Partner workflow acceptance below. No acceptance item is marked complete by the refactor.
 
 ## Owner-assisted live continuation — 5 December 2026
 

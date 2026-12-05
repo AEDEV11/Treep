@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Super Admin web refactor (Batch 6)
+
+- Split the Admin app's session/auth, authorization, Firebase repository, dashboard, queue, review, and operational responsibilities into focused modules and hooks.
+- Preserved protected access, callable contracts, responsive layouts, CSS cascade, stale-session guards, and private-document object URL cleanup.
+- TypeScript and Vite production build passed (2,244 modules); the existing 500 kB chunk advisory remains at 778.66 kB (774.94 kB baseline). No emulator/live E2E was run. Local commit: `e651377`.
+
 ## 2026-12-05 — Partner Android refactor (Batch 5)
 
 - Reduced Partner `MainActivity.kt` to Android app hosting. Split navigation, operational destinations, workspace, and onboarding presentation into focused files.
