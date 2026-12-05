@@ -1,9 +1,15 @@
 # Firebase setup
 
+## Current Android build configuration (Batch 2)
+
+Both Android apps apply the Google Services Gradle plugin and require their own local, ignored `src/dev/google-services.json` for development builds. Use `:android:app-passenger:assembleDevDebug` and `:android:app-partner:assembleDevDebug`; the `.dev` package suffixes select their separate Firebase Android registrations in `treep-c0e36`. The plugin generates `google_app_id`, `project_id`, `google_api_key`, `google_storage_bucket`, `gcm_defaultSenderId`, and `default_web_client_id`. Authentication passes the generated app `R.string.default_web_client_id` to the shared sign-in flow. Firebase uses the default app; Play Integrity App Check is installed during application startup before protected operations. Functions remain in `asia-southeast1`.
+
+Staging and production currently have no Google Services JSON and remain unconfigured. They cannot silently fall back to the development project. The former Android `treepFirebaseDevMode`, `treepFirebaseDevDebugAppCheck`, Firebase connection BuildConfig fields, manual JSON parsing, and manually constructed FirebaseOptions are no longer active build inputs. Do not use the historical emulator instructions below for the current Android development build. Local emulator tooling remains separate; this refactoring did not run emulator acceptance tests or change Firebase backend settings.
+
 | Environment | Project | Selection |
 |---|---|---|
-| Local emulator | `demo-treep` | Default Android dev build and Vite development mode |
-| Live development | `treep-c0e36` | Android `-PtreepFirebaseDevMode=live` and Vite `--mode live-development` |
+| Local emulator | `demo-treep` | Vite development mode and separate emulator tooling; not the current Android dev build |
+| Live development | `treep-c0e36` | Android `dev` variants with app-specific Google Services JSON; Vite `--mode live-development` |
 | Staging | Unprovisioned | Independent staging configuration |
 | Production | Unprovisioned | Independent production configuration |
 
@@ -40,7 +46,7 @@ Live Super Admin Google sign-in, active profile/role readback, protected Admin d
 
 ## Local emulator suite
 
-Use Node 22, npm and the repository Firebase CLI. Android defaults to `demo-treep` and `10.0.2.2`. Use `-PtreepFirebaseEmulatorHost=127.0.0.1` with ADB reverse for the Auth, Firestore, Functions and Storage ports on a USB device. Copy `config/firebase/web.development.env.example` to `config/firebase/.env.development.local` for Vite development mode. Functions use `asia-southeast1`.
+Use Node 22, npm and the repository Firebase CLI. The current Android development builds use their app-specific live-development Google Services configurations; the former Android emulator Gradle properties are obsolete. The emulator suite remains available for its separate non-Android tooling. Copy `config/firebase/web.development.env.example` to `config/firebase/.env.development.local` for Vite development mode. Functions use `asia-southeast1`.
 
 Emulator-only policy seed and administrator setup require a running local emulator suite:
 

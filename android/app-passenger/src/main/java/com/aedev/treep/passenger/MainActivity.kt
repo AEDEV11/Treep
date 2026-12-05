@@ -64,6 +64,7 @@ import com.aedev.treep.core.designsystem.TreepStatusTone
 import com.aedev.treep.core.designsystem.TreepTextAction
 import com.aedev.treep.core.designsystem.TreepTheme
 import com.aedev.treep.core.designsystem.TreepTopAppBar
+import com.aedev.treep.core.firebase.FirebaseClientResources
 import com.aedev.treep.core.identity.R as IdentityR
 import com.aedev.treep.core.identity.model.AccountStatus
 import com.aedev.treep.core.identity.model.IdentityStatus
@@ -211,7 +212,7 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
         composable(PassengerRoutes.SIGN_IN) {
             IdentitySignInScreen(
                 viewModel = viewModel,
-                webClientId = BuildConfig.FIREBASE_WEB_CLIENT_ID,
+                webClientId = FirebaseClientResources.webClientId(context, R.string.default_web_client_id),
                 onPhone = { linkPhone = false; navController.navigate(PassengerRoutes.PHONE) },
                 onComplete = { viewModel.refresh() },
                 onBack = { navController.popBackStack() },
@@ -256,7 +257,7 @@ private fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) 
                     onChangePhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onLinkPhone = { linkPhone = true; navController.navigate(PassengerRoutes.PHONE) },
                     onBack = { navController.popBackStack() },
-                    webClientId = BuildConfig.FIREBASE_WEB_CLIENT_ID,
+                    webClientId = FirebaseClientResources.webClientId(context, R.string.default_web_client_id),
                     photoProgress = photoProgress.takeIf { it >= 0 },
                     photoError = photoError,
                     isPartner = false,

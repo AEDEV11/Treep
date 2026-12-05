@@ -1,6 +1,8 @@
 package com.aedev.treep.core.firebase
 
+import android.content.Context
 import com.aedev.treep.core.common.TreepEnvironment
+import com.google.firebase.FirebaseApp
 
 data class FirebaseEnvironment(
     val environment: TreepEnvironment,
@@ -23,6 +25,26 @@ data class FirebaseEnvironment(
             TreepEnvironment.DEVELOPMENT -> projectId == if (useEmulators) "demo-treep" else "treep-c0e36"
             else -> projectId != "treep-c0e36" && !projectId.startsWith("demo-")
         }
+
+    companion object {
+        fun fromDefaultApp(context: Context, environment: TreepEnvironment): FirebaseEnvironment {
+            val app = FirebaseApp.getApps(context).firstOrNull { it.name == FirebaseApp.DEFAULT_APP_NAME }
+            val options = app?.options
+            if (environment == TreepEnvironment.DEVELOPMENT && options != null) {
+                require(options.projectId == "treep-c0e36") {
+                    "Development Firebase configuration must target treep-c0e36."
+                }
+            }
+            return FirebaseEnvironment(
+                environment = environment,
+                projectId = options?.projectId.orEmpty(),
+                apiKey = options?.apiKey.orEmpty(),
+                applicationId = options?.applicationId.orEmpty(),
+                storageBucket = options?.storageBucket.orEmpty(),
+                useEmulators = false,
+            )
+        }
+    }
 
     init {
         require(!useEmulators || environment == TreepEnvironment.DEVELOPMENT) {

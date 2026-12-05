@@ -20,14 +20,14 @@ class PassengerAuthNavigationTest {
     @Test
     fun missingProductionConfigurationShowsRecoverableErrorInsteadOfEmulatorFallback() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val configuredEmulator = BuildConfig.FIREBASE_USE_EMULATORS
+        val configuredDevelopment = context.packageName.endsWith(".dev")
         val expectedText = context.getString(
-            if (configuredEmulator) IdentityR.string.identity_welcome_title else IdentityR.string.identity_error_configuration,
+            if (configuredDevelopment) IdentityR.string.identity_welcome_title else IdentityR.string.identity_error_configuration,
         )
         composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithText(expectedText, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
-        if (configuredEmulator) {
+        if (configuredDevelopment) {
             composeRule.onNodeWithText(expectedText).assertIsDisplayed()
         } else {
             composeRule.onNodeWithText(context.getString(IdentityR.string.identity_retry)).assertIsDisplayed()
