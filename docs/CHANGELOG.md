@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Batch 8 audit and Admin startup loading
+
+- Lazily loaded the Admin app and Firebase runtime from the entrypoint, reducing the largest emitted chunk from the historical 778.66 kB entry to 387.49 kB; the Vite 500 kB warning is gone. No vendor chunk override was introduced.
+- Re-ran Android dev app/test APK assembly, app lint, and shared JVM tests: all build/lint tasks passed; Firebase 4/4, identity 17/17, and design-system 3/3 unit tests passed. Passenger/Partner have no JVM test sources.
+- Admin and Public TypeScript/Vite builds passed; Public prerendered four routes and a 404 page. Public browser tests remain unverified because Chromium is unavailable.
+- Full Batch 8 remains incomplete: two unreferenced App Check factory source files and the debug dependency are retained under the IDE file-deletion constraint. No App Check settings changed. Code commit: `acd0465`.
+
 ## 2026-12-05 — Public website refactor (Batch 7)
 
 - Split the home page into topic-focused sections and moved route metadata, the 404 view, and shared Navbar/Footer/BackToTop into dedicated modules.
