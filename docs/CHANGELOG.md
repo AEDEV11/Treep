@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Owner accepts comprehensive refactoring
+
+- Marked Batches 1–8 **COMPLETED BY OWNER ACCEPTANCE** at `main` / `3c0cfec`, including Partner UID-scoping correction `c17bccf`, Google Services migration, dead-code/debug App Check cleanup, and Admin bundle optimization.
+- Recorded independent Public browser 20/20, shared JVM 24/24 and Functions domain 2/2 evidence. Engineering validation remains PARTIAL; connected Partner UID tests, APK update compatibility, authenticated live workflows, staging/production Google Services and clean-CI checks, and full warning inventory remain open. Accepted lint debt: Passenger GradleDependency 1 and ObsoleteSdkInt 1; Partner PluralsCandidate 10 and ObsoleteSdkInt 1.
+- Phase 3 remains BLOCKED by the separate Partner App Check rejection. Live configuration and SetIamPolicy audit readback require an authorized principal; no Firebase, IAM, deployment, APK installation or operational write was authorized. Keep the 9 December Firebase dependency re-audit.
+
+
 ## 2026-12-05 — Independent post-refactor verification
 
 - Reviewed the full refactoring range (`68a6ac9..ec7c1d0`) across Android, Admin web, Public web, and untouched Firebase backend/Rules. Confirmed backend contracts, schemas, Storage paths, Security Rules, and Play Integrity initialization order remain preserved.

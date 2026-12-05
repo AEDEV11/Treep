@@ -1,5 +1,10 @@
 # Agent Handover
 
+## Owner acceptance and next action — 5 December 2026
+
+Comprehensive refactoring is **COMPLETED BY OWNER ACCEPTANCE** at `main` / `3c0cfec`, including `c17bccf`. Independent gates: Public browser 20/20, shared JVM 24/24, Functions domain 2/2. Engineering validation remains PARTIAL; connected Partner UID tests, APK update compatibility, authenticated live workflows, staging/production Google Services and clean-CI validation, and full warning inventory are outstanding. Accepted lint debt: Passenger GradleDependency 1 and ObsoleteSdkInt 1; Partner PluralsCandidate 10 and ObsoleteSdkInt 1. Preserve owner Gradle comments, identity UI edits, five screenshot edits, and the untracked passenger-key script. Builds previously verified with separate working-tree edits are not pure-HEAD installation candidates. Phase 3 is BLOCKED by Partner App Check; no release is authorized. Next owner action: provide read-only Console access or sanitized readbacks of exact Partner dev App Check registration, Play Console linkage/API, signing certificate registration, and the 15:37–15:52 HKT SetIamPolicy audit entries; then separately approve any exact remediation. Keep the 9 December dependency re-audit.
+
+
 Updated: 2026-12-05
 
 ## Independent post-refactor verification — 5 December 2026

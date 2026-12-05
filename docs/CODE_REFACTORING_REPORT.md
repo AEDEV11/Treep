@@ -1,5 +1,10 @@
 # Code refactoring report
 
+## Owner acceptance — 5 December 2026
+
+**COMPLETED BY OWNER ACCEPTANCE.** Accepted `main` checkpoint: `3c0cfec` (independent verification documentation), including Partner UID-scoping regression correction `c17bccf` and Batches 1–8. Independent evidence: Public browser 20/20, shared JVM 24/24, Functions domain 2/2. The owner accepts the Google Services migration, redundant Firebase BuildConfig removal, dead-code/debug App Check cleanup, and Admin bundle optimization. Engineering validation remains **PARTIAL**: connected Partner UID tests, APK update compatibility, authenticated live workflows, variant-specific staging/production Google Services and clean-CI validation, and complete compiler/Gradle warning inventory remain open. Deferred lint: Passenger one GradleDependency and one ObsoleteSdkInt; Partner ten PluralsCandidate and one ObsoleteSdkInt. The accepted checkpoint is not Phase 3 or release authorization. The separately observed Partner App Check rejection still blocks Phase 3. Keep the Firebase dependency re-audit on 9 December 2026.
+
+
 Status: **Refactoring implementation COMPLETE; engineering validation PARTIAL (offline, build, unit, lint, APK, and Public 20/20 browser gates PASSED; emulator/connected/live gates excluded); live operational acceptance BLOCKED.** Batches 1–8 and the post-refactor Partner UID state-scoping fix (`c17bccf`) are complete. The separate Partner App Check rejection still blocks Phase 3. No Firebase registration, provider setting, enforcement setting, or backend contract changed.
 
 ## Checkpoint and preservation
