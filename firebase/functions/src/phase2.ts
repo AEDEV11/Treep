@@ -1462,7 +1462,9 @@ export const { listRouteLocalities, listOperatorRoutes, saveOperatorRoute } = cr
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess,
 });
 
-export const { listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip } = createTripCallables({
+export const {
+  listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip, getOperatorTripManifest,
+} = createTripCallables({
   db, callableOptions, requiredUid, record, validateId, stringValue, consumeRateLimit, requireFleetAccess,
 });
 

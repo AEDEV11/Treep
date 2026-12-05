@@ -1,0 +1,8 @@
+<resources>
+    <string name="manifest_title">Passenger manifest</string>
+    <string name="manifest_error">Could not load the manifest. Refresh and check your assignment.</string>
+    <string name="manifest_capacity">%1$d booked · %2$d available</string>
+    <string name="manifest_empty">No passenger bookings yet.</string>
+    <string name="manifest_pickup">Pickup: %1$s</string>
+    <string name="manifest_dropoff">Drop-off: %1$s</string>
+</resources>

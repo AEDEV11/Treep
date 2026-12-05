@@ -1,0 +1,8 @@
+<resources>
+    <string name="manifest_title">Listahan ng mga pasahero</string>
+    <string name="manifest_error">Hindi ma-load ang listahan. I-refresh at suriin ang iyong pagtatalaga.</string>
+    <string name="manifest_capacity">%1$d naka-book · %2$d magagamit</string>
+    <string name="manifest_empty">Wala pang naka-book na pasahero.</string>
+    <string name="manifest_pickup">Pagsundo: %1$s</string>
+    <string name="manifest_dropoff">Pagbaba: %1$s</string>
+</resources>

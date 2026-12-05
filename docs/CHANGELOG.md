@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Passenger manifests
+
+- Added a Partner trip manifest with capacity and minimal passenger details.
+- Scoped the assigned driver's trip and manifest reads to their current active assignment. Omitted contact and financial data from manifests.
+
 ## Phase 3 — Manual bookings and trip inventory
 
 - Added the localized Partner manual booking flow for recording, editing and cancelling outside reservations.

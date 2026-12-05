@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 passenger manifests
+
+Partner operators and currently assigned drivers can open scoped trip manifests. The server returns the trip summary, capacity and the necessary passenger pickup/drop-off fields. Passenger contacts and fares are omitted. The dedicated manifest emulator suite and Partner dev APK build passed.
+
 ## Phase 3 manual bookings and capacity
 
 Manual reservations now use the authoritative whole-trip seat counters and the publication fare snapshot. The Partner screen records, edits and cancels these bookings with English and Filipino copy. Every manual booking has zero platform fee. The dedicated emulator suite and all three Partner debug APK variants passed.

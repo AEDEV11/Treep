@@ -62,4 +62,8 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 | `saveOperatorManualBooking` | Approved owner | `operatorId`, `tripId`, `bookingId`, `expectedRevision`, `passengerName`, optional `contact`, `pickup`, `dropoff`, `from`, `to`, `seats`. Returns committed ID, revision and status. |
 | `cancelOperatorManualBooking` | Approved owner | `operatorId`, `tripId`, `bookingId`, `expectedRevision`. Releases seats once and retains the cancelled record. |
 
+| `getOperatorTripManifest` | Approved owner or active assigned driver for the current assignment | `operatorId`, `tripId`, optional `after`. Returns the trip summary and a bounded list of operational passenger fields. |
+
+`listOperatorTrips` also supports an active assigned driver with `assigned_trips:view`. The driver's list is restricted to their own current assignment and operational trip states.
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

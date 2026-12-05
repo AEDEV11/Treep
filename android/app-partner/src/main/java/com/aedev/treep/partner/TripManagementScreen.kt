@@ -53,7 +53,7 @@ private fun parseTripTime(value: String): Long? = try {
     null
 }
 
-private fun displayTripTime(value: Long) = tripTimeFormat.format(Instant.ofEpochMilli(value).atZone(manila))
+internal fun displayTripTime(value: Long) = tripTimeFormat.format(Instant.ofEpochMilli(value).atZone(manila))
 
 private data class TripRow(
     val id: String, val routeId: String, val routeName: String, val routeRevision: Long,
@@ -78,6 +78,8 @@ private data class TripOption(val id: String, val label: String, val revision: L
 internal fun TripManagementScreen(
     operatorId: String,
     viewModel: IdentityViewModel,
+    canManage: Boolean,
+    onManifest: (String) -> Unit,
     onBookings: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -209,7 +211,7 @@ internal fun TripManagementScreen(
             val form = draft
             if (form == null) {
                 item {
-                    TreepButton(text = stringResource(R.string.trip_create), enabled = !busy, onClick = { openDraft(TripDraft()) })
+                    if (canManage) TreepButton(text = stringResource(R.string.trip_create), enabled = !busy, onClick = { openDraft(TripDraft()) })
                     TreepOutlinedButton(text = stringResource(R.string.vehicle_refresh), enabled = !busy,
                         onClick = { runRequest { loadTrips() } })
                 }
@@ -226,7 +228,7 @@ internal fun TripManagementScreen(
                             "BOOKING_CLOSED" -> R.string.trip_booking_closed
                             else -> R.string.trip_cancelled
                         }))
-                        if (trip.status == "DRAFT") {
+                        if (canManage && trip.status == "DRAFT") {
                             TreepOutlinedButton(text = stringResource(R.string.trip_edit), enabled = !busy, onClick = {
                                 openDraft(TripDraft(
                                     trip.id, trip.revision, trip.routeId, trip.routeRevision, trip.assignmentId,
@@ -244,10 +246,13 @@ internal fun TripManagementScreen(
                                 }
                             })
                         }
-                        if (trip.status == "PUBLISHED" || trip.status == "BOOKING_CLOSED" || trip.status == "CANCELLED") {
+                        if (trip.status != "DRAFT") {
+                            TreepOutlinedButton(text = stringResource(R.string.manifest_title), enabled = !busy, onClick = { onManifest(trip.id) })
+                        }
+                        if (canManage && trip.status in setOf("PUBLISHED", "BOOKING_CLOSED", "CANCELLED")) {
                             TreepOutlinedButton(text = stringResource(R.string.manual_title), enabled = !busy, onClick = { onBookings(trip.id) })
                         }
-                        if (trip.status == "DRAFT" || trip.status == "PUBLISHED" || trip.status == "BOOKING_CLOSED") {
+                        if (canManage && trip.status in setOf("DRAFT", "PUBLISHED", "BOOKING_CLOSED")) {
                             TreepOutlinedButton(text = stringResource(R.string.trip_cancel), enabled = !busy, onClick = {
                                 reason = ""
                                 cancelling = trip

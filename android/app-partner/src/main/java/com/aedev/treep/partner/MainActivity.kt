@@ -106,6 +106,7 @@ private object PartnerRoutes {
     const val ROUTES = "partner-routes"
     const val TRIPS = "partner-trips"
     const val MANUAL_BOOKINGS = "partner-manual-bookings"
+    const val MANIFEST = "partner-manifest"
 }
 
 private object PartnerTabs {
@@ -226,6 +227,16 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         startDestination = PartnerRoutes.ENTRY,
         modifier = Modifier.fillMaxSize(),
     ) {
+        composable("${PartnerRoutes.MANIFEST}/{tripId}") { entry ->
+            val id = vehicleOperatorId ?: membershipOperatorId
+            val tripId = entry.arguments?.getString("tripId")
+            if (id != null && tripId != null && !session.user?.phoneNumber.isNullOrBlank()) {
+                TripManifestScreen(id, tripId, viewModel) { navController.popBackStack() }
+            } else {
+                IdentityLoadingScreen(isPartner = true)
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
+        }
         composable("${PartnerRoutes.MANUAL_BOOKINGS}/{tripId}") { entry ->
             val id = vehicleOperatorId
             val tripId = entry.arguments?.getString("tripId")
@@ -237,7 +248,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
             }
         }
         composable(PartnerRoutes.TRIPS) {
-            val id = vehicleOperatorId
+            val id = vehicleOperatorId ?: membershipOperatorId
             if (id != null && !session.user?.phoneNumber.isNullOrBlank() &&
                 session.status in setOf(
                     IdentityStatus.VERIFICATION_REQUIRED,
@@ -247,7 +258,9 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                 )
             ) {
                 TripManagementScreen(
-                    id, viewModel, onBookings = { tripId ->
+                    id, viewModel, canManage = vehicleOperatorId == id,
+                    onManifest = { tripId -> navController.navigate("${PartnerRoutes.MANIFEST}/$tripId") },
+                    onBookings = { tripId ->
                         navController.navigate("${PartnerRoutes.MANUAL_BOOKINGS}/$tripId")
                     },
                 ) { navController.popBackStack() }
@@ -395,7 +408,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onTrips = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                            onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
@@ -452,7 +465,7 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onTrips = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                            onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },

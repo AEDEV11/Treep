@@ -52,6 +52,33 @@ export function createTripCallables({
     });
   }
 
+  const driverTripStatuses = new Set(["PUBLISHED", "BOOKING_CLOSED", "PICKUP_IN_PROGRESS", "IN_TRANSIT"]);
+
+  async function tripReader(transaction: Transaction, uid: string, operatorId: string) {
+    const membership = await transaction.get(db.collection("operatorMembers").doc(`${operatorId}_${uid}`));
+    if (membership.get("role") !== "ASSIGNED_DRIVER") {
+      await requireFleetAccess(transaction, uid, operatorId);
+      return null;
+    }
+    const activeAssignmentId = membership.get("activeAssignmentId");
+    const scopes = membership.get("scopes");
+    if (membership.get("uid") !== uid || membership.get("operatorId") !== operatorId ||
+        membership.get("status") !== "ACTIVE" || membership.get("driverStatus") === "INACTIVE" ||
+        !Array.isArray(scopes) || !scopes.includes("assigned_trips:view") || typeof activeAssignmentId !== "string") {
+      throw new HttpsError("permission-denied", "An active driver assignment is required.");
+    }
+    const operatorRef = db.collection("operators").doc(operatorId);
+    const [account, operator, assignment] = await transaction.getAll(
+      db.collection("users").doc(uid), operatorRef, operatorRef.collection("driverAssignments").doc(activeAssignmentId),
+    );
+    if (account.get("accountStatus") !== "ACTIVE" || operator.get("status") !== "ACTIVE" ||
+        operator.get("verificationStatus") !== "APPROVED" || assignment.get("status") !== "ACTIVE" ||
+        assignment.get("driverUid") !== uid) {
+      throw new HttpsError("permission-denied", "An active driver assignment is required.");
+    }
+    return activeAssignmentId;
+  }
+
   const listOperatorTrips = onCall(callableOptions, async request => {
     const uid = requiredUid(request);
     const data = record(request.data);
@@ -59,11 +86,15 @@ export function createTripCallables({
     const after = data.after == null ? null : validateId(data.after, "after");
     await consumeRateLimit(uid, "listOperatorTrips", 120);
     return db.runTransaction(async transaction => {
-      await requireFleetAccess(transaction, uid, operatorId);
-      const query = trips(operatorId).orderBy(FieldPath.documentId()).limit(26);
+      const assignmentId = await tripReader(transaction, uid, operatorId);
+      const collection = trips(operatorId);
+      const scoped = assignmentId ? collection.where("assignmentId", "==", assignmentId) : collection;
+      const query = scoped.orderBy(FieldPath.documentId()).limit(26);
       const page = await transaction.get(after ? query.startAfter(after) : query);
+      const visible = page.docs.slice(0, 25).filter(trip =>
+        !assignmentId || (trip.get("driverUid") === uid && driverTripStatuses.has(trip.get("status"))));
       return {
-        trips: page.docs.slice(0, 25).map(trip => ({
+        trips: visible.map(trip => ({
           id: trip.id, routeId: trip.get("routeId"), routeName: trip.get("routeName"),
           routeRevision: trip.get("routeRevision"), assignmentId: trip.get("assignmentId"),
           driverName: trip.get("driverName"), plate: trip.get("plate"),
@@ -267,5 +298,46 @@ export function createTripCallables({
     });
   });
 
-  return { listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip };
+  const getOperatorTripManifest = onCall(callableOptions, async request => {
+    const uid = requiredUid(request);
+    const data = record(request.data);
+    const operatorId = validateId(data.operatorId, "operatorId");
+    const id = validateId(data.tripId, "tripId");
+    const after = data.after == null ? null : validateId(data.after, "after");
+    await consumeRateLimit(uid, "getOperatorTripManifest", 120);
+    const ref = trips(operatorId).doc(id);
+    return db.runTransaction(async transaction => {
+      const assignmentId = await tripReader(transaction, uid, operatorId);
+      const trip = await transaction.get(ref);
+      if (!trip.exists) throw new HttpsError(assignmentId ? "permission-denied" : "not-found", "Trip not available.");
+      if (assignmentId && (trip.get("assignmentId") !== assignmentId || trip.get("driverUid") !== uid ||
+          !driverTripStatuses.has(trip.get("status")))) {
+        throw new HttpsError("permission-denied", "This trip is outside your active assignment.");
+      }
+      if (trip.get("status") === "DRAFT") throw new HttpsError("failed-precondition", "A draft has no manifest.");
+      const query = ref.collection("manualBookings").orderBy(FieldPath.documentId()).limit(26);
+      const page = await transaction.get(after ? query.startAfter(after) : query);
+      return {
+        trip: {
+          id, name: trip.get("routeName"), status: trip.get("status"), departureAt: trip.get("departureAt"),
+          driverName: trip.get("driverName"), plate: trip.get("plate"), capacity: trip.get("capacity"),
+          bookedSeats: (trip.get("confirmedOnlineSeats") ?? 0) + (trip.get("manualConfirmedSeats") ?? 0),
+          availableSeats: trip.get("status") === "CANCELLED" ? 0 : trip.get("availableSeats") ?? 0,
+        },
+        passengers: page.docs.slice(0, 25)
+          .filter(booking => !assignmentId || booking.get("status") !== "CANCELLED").map(booking => {
+          const status = booking.get("status");
+          return {
+            id: booking.id, passengerName: booking.get("passengerName"),
+            status, seats: booking.get("seats"),
+            pickup: status === "CANCELLED" ? null : booking.get("pickup"),
+            dropoff: status === "CANCELLED" ? null : booking.get("dropoff"),
+          };
+        }),
+        next: page.size > 25 ? page.docs[24].id : null,
+      };
+    }, { readOnly: true });
+  });
+
+  return { listOperatorTrips, saveOperatorTripDraft, publishOperatorTrip, cancelOperatorTrip, getOperatorTripManifest };
 }

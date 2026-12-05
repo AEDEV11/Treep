@@ -101,6 +101,30 @@ tasks.register<Exec>("testFirebaseManualBookings") {
     )
 }
 
+tasks.register<Exec>("testFirebaseManifests") {
+    group = "verification"
+    description = "Runs the local demo-treep trip manifest integration suite."
+    dependsOn(compileFirebaseFunctions)
+    mustRunAfter(firebaseVehicleTests, "testFirebaseRoutes", "testFirebaseTrips", "testFirebaseManualBookings")
+    workingDir(rootDir)
+    environment.remove("FIREBASE_TOKEN")
+    environment.remove("GOOGLE_APPLICATION_CREDENTIALS")
+    environment("FUNCTIONS_DISCOVERY_TIMEOUT", "60")
+    val report = layout.buildDirectory.file("reports/firebase/manifests.xml")
+    doFirst {
+        val reportFile = report.get().asFile
+        reportFile.parentFile.mkdirs()
+        reportFile.delete()
+    }
+    commandLine(
+        "./node_modules/.bin/firebase", "emulators:exec",
+        "--project", "demo-treep", "--only", "auth,firestore,functions",
+        "node --test --test-timeout=200000 --test-reporter=spec --test-reporter-destination=stdout " +
+            "--test-reporter=junit --test-reporter-destination=build/reports/firebase/manifests.xml " +
+            "tests/firebase/phase3.manifests.test.mjs",
+    )
+}
+
 tasks.register<Exec>("testFirebaseRegressions") {
     group = "verification"
     description = "Runs existing demo-treep identity and Firebase Rules regression tests."

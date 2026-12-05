@@ -49,6 +49,10 @@ The trip document serializes all seat mutations. It keeps capacity equal to avai
 
 Approved owners can list historical bookings and record, update or cancel confirmed manual bookings before departure on published or booking-closed trips. The list exposes only one authorized trip. Direct client reads and writes are denied. Trip cancellation currently requires the operator to cancel any active manual bookings first, so each seat release remains auditable.
 
+## Passenger manifests
+
+The manifest callable reads one trip at a time. Its summary contains departure time, route, assignment name and plate, and booked and available seats. It lists the party lead, seat count, booking state, and pickup/drop-off details needed to serve confirmed bookings. Contact numbers and financial fields are omitted. Owners see cancelled rows with their locations omitted. Assigned drivers see confirmed bookings for trips in their own current, active assignment under an approved operator. They cannot read drafts or cancelled trips.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

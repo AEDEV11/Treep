@@ -8,6 +8,12 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 passenger manifest checkpoint
+
+The Partner Trips screen includes a manifest for authorized owners and the current assigned driver. Driver access requires an active account, approved operator, active membership with `assigned_trips:view`, and a matching active assignment. The manifest omits passenger contacts and financial data and does not expose cancelled passenger details to drivers.
+
+`testFirebaseManifests` and the Partner dev debug APK passed in Android Studio. Emulator checks cover scope isolation, minimal fields, cancelled details, and denied access after suspension, assignment ending or membership revocation. Its JUnit report is `build/reports/firebase/manifests.xml`. Next replace the Partner workspace placeholder with scoped aggregate metrics, then use the existing Super Admin role for read-only operational oversight.
+
 ## Phase 3 manual bookings and inventory checkpoint
 
 The Partner trip screen opens manual bookings for one operator trip. An approved owner can save or cancel a party and edit its contact, pickup/drop-off and number of seats. The published trip fare pair determines the centavo amount and the platform fee is zero. The booking and seat counters share one transaction. Trip cancellation continues to require cancelling currently allocated bookings first.
