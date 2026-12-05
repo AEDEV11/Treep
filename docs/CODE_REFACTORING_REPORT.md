@@ -1,6 +1,6 @@
 # Code refactoring report
 
-Status: **Batches 2–6 complete; Batches 7–8 in progress**. Phase 3 acceptance remains paused. Refactoring has not changed Firebase registrations, security settings, or backend contracts.
+Status: **Batches 2–7 complete; Batch 8 in progress**. Phase 3 acceptance remains paused. Refactoring has not changed Firebase registrations, security settings, or backend contracts.
 
 ## Checkpoint and preservation
 
@@ -14,7 +14,7 @@ Status: **Batches 2–6 complete; Batches 7–8 in progress**. Phase 3 acceptanc
 - Android applications: `android/app-passenger` and `android/app-partner`, with `core/common`, `core/designsystem`, `core/firebase`, `core/identity`, and `core/navigation` shared modules.
 - Web workspaces: `apps/admin-web`, `apps/public-web`, `packages/branding`, and `packages/firebase-web`. Public does not depend on the Firebase web package.
 - Android development flavors retain `.dev` application ID suffixes. Google Services 4.6.0 generates Firebase resources from each app's ignored `src/dev/google-services.json`; staging and production remain unconfigured. The Firebase bootstrapper installs Play Integrity App Check on the generated default app. See `FIREBASE_SETUP.md` for the verified Batch 2 migration.
-- Admin `App.tsx` now composes focused session, authorization, repository, dashboard, queue, review, and operations modules. Firebase callable and private Storage access stay in the repository adapter. Passenger and Partner hosting, navigation, and workspace responsibilities have also been separated; Public site refactoring remains.
+- Admin `App.tsx` now composes focused session, authorization, repository, dashboard, queue, review, and operations modules. Firebase callable and private Storage access stay in the repository adapter. Passenger and Partner hosting, navigation, and workspace responsibilities have also been separated. Public `App.tsx` now composes route metadata, a shared page shell, and page modules; home sections and shared chrome have focused owners.
 
 ## Historical measured baseline
 
@@ -73,3 +73,9 @@ Validation: `:android:app-partner:compileDevDebugKotlin`, `:android:app-partner:
 `App.tsx` now composes focused auth/session, authorization, dashboard, queue, review, operations, and Firebase repository modules. The repository adapter owns callable invocation and private Storage reads; feature hooks own immutable local state, request sequencing, and stale-session guards. Closing or replacing a review releases private document object URLs. Existing role gating, callable names/payloads, layouts, and CSS cascade are preserved.
 
 Validation: `OPENSSL_CONF=/dev/null npm run build` passed TypeScript and Vite (2,244 modules). `git diff --check` passed. Main JS is 778.66 kB (239.69 kB gzip) versus the measured 774.94 kB baseline (238.59 kB gzip); the existing Vite 500 kB chunk advisory remains and was not suppressed or threshold-adjusted. The package has no offline component-test script; emulator/live E2E scripts were not run. No Firebase interaction occurred. Local implementation commit: `e651377`.
+
+## Batch 7 — Public website
+
+`HomePage` now composes audience- and purpose-focused sections under `pages/home`. Home copy/data, concept previews, route metadata, the 404 page, and shared Navbar/Footer/BackToTop components have separate owners. Legal content and the generic legal-page renderer remain distinct. The Public site still uses static information only and has no Firebase dependency. CSS rules remain in source order; a section index improves navigation without changing the cascade. No rule was removed because the review did not prove any selector unused.
+
+Validation: `OPENSSL_CONF=/dev/null npm run build` passed TypeScript, Vite (2,226 modules), and production prerendering of four routes plus the 404 page. Generated home, privacy, and 404 HTML retained their route metadata and `noindex` directives; the 404 has no canonical link. `git diff --check` passed. All 20 local Playwright tests stopped at browser startup because Chromium was missing. `npx playwright install chromium` could not resolve `cdn.playwright.dev` (`EAI_AGAIN`), so browser behavior and axe checks remain unverified. No Hosting or Firebase operation occurred. Local implementation commit: `0ae8ed8`.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Public website refactor (Batch 7)
+
+- Split the home page into topic-focused sections and moved route metadata, the 404 view, and shared Navbar/Footer/BackToTop into dedicated modules.
+- Kept legal content and CSS rule order intact; added a stylesheet section index without changing the cascade or removing unverified rules.
+- TypeScript/Vite build and prerender passed for four routes plus 404. Playwright's 20-test suite could not launch without Chromium; the browser download failed DNS resolution. Local commit: `0ae8ed8`.
+
 ## 2026-12-05 — Super Admin web refactor (Batch 6)
 
 - Split the Admin app's session/auth, authorization, Firebase repository, dashboard, queue, review, and operational responsibilities into focused modules and hooks.

@@ -2,7 +2,7 @@
 
 ## Refactoring checkpoint — 5 December 2026
 
-Batches 3 and 5 moved Android identity and Partner access state behind client-side domain/data/presentation boundaries. Batch 6 moved Admin callable and private Storage access behind a repository adapter, with authorization gates and stale-session handling in the client application. Partner reads still use the existing authenticated callable path, and server authorization remains authoritative. No authentication intent, App Check setup/enforcement, callable contract, server permission, or Firebase configuration changed. The Partner App Check startup rejection remains a separate blocker; Phase 3 is not accepted.
+Batches 3 and 5 moved Android identity and Partner access state behind client-side domain/data/presentation boundaries. Batch 6 moved Admin callable and private Storage access behind a repository adapter, with authorization gates and stale-session handling in the client application. Batch 7 reorganized static Public pages and shared presentation, with no Firebase dependency. Partner reads still use the existing authenticated callable path, and server authorization remains authoritative. No authentication intent, App Check setup/enforcement, callable contract, server permission, or Firebase configuration changed. The Partner App Check startup rejection remains a separate blocker; Phase 3 is not accepted.
 
 ## Android phone app verification and Enterprise readiness
 
