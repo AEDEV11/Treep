@@ -2,9 +2,9 @@
 
 ## Current status — Phase 3 final closeout — 5 December 2026
 
-Validated implementation code checkpoint: `d8242c0`; the final closeout documentation is recorded in a separate local commit.
+Validated implementation checkpoint: `d8242c0`; live deployment and current closeout notes follow that code checkpoint.
 
-Phase 2.1 remains completed by owner acceptance. Phase 3 implementation, Admin browser validation, connected Android test suites and local emulator regressions are complete. The approved 11-locality Occidental Mindoro catalog and 30-minute turnaround are validated in `demo-treep`. Phase 3 is **not yet ready for owner acceptance**: the Partner callable suites pass on synthetic fixtures, but the connected Partner tests do not run a signed-in operational UI-to-callable journey. That walkthrough needs owner-approved route/fare scope. No route or fare was inferred from the locality list. See the [closeout checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
+Phase 2.1 remains completed by owner acceptance. Phase 3 implementation, Admin browser validation, connected Android test suites and local emulator regressions are complete. The approved 11-locality Occidental Mindoro catalog and 30-minute turnaround are validated in `demo-treep`. The owner-approved synthetic Sablayan → Santa Cruz → Mamburao route and its PHP 150 / PHP 100 / PHP 250 forward fares are acceptance fixtures, not commercial fares. The owner then authorized and we completed deployment of Functions, Firestore/Storage Rules, indexes and both Hosting targets to `treep-c0e36`; both sites return HTTP 200. Phase 3 is **not yet ready for owner acceptance**: the signed-in live Partner journey is blocked because the exact fictional Auth test entry could not be verified (the authorized config read returned HTTP 403). No live sign-in or operational data write occurred. See the [closeout checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
 
 The earlier Phase 3 sections below are historical checkpoints. Their pre-closeout open test states and pilot-input notes are superseded by the dated closeout and checklist. Production readiness remains separate, including the scheduled Firebase dependency re-audit on 9 December 2026.
 

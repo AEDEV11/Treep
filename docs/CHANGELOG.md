@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Authorized live Phase 3 deployment and acceptance attempt
+
+- Deployed updated Cloud Functions, Firestore Rules and indexes, Storage Rules, and both Hosting targets to `treep-c0e36`; the Firebase deploy completed successfully. Post-deploy inventory lists 47 deployable functions; the local-only expiry export is emulator-specific. Both Hosting sites returned HTTP 200.
+- Built the Partner live-development APK successfully with Play Integrity App Check enabled. The managed work profile denied ADB shell access to user 150, so the APK was not installed or exercised on the handset. No device policy was bypassed.
+- The authorized read-only Identity Platform check for the exact fictional test entry returned HTTP 403 and was not retried. No live phone authentication or operational data writes were performed. Signed-in fare, seat, schedule, audit, manifest and driver-permission acceptance remains open.
+- Replaced the malformed emulator-only Partner API-key placeholder so Firebase SDK initialization accepts its required API-key format. This does not alter live Firebase configuration.
+- Retained the 9 December 2026 Firebase dependency re-audit and all separate production-readiness obligations. No IAM, billing, Auth, App Check setting, Git push, or Android publishing change occurred.
+
 ## 2026-12-05 — Phase 3 final acceptance closeout
 
 - Validated implementation checkpoint committed locally as `d8242c0`; this commit records the follow-up documentation and closeout status.

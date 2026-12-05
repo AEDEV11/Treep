@@ -65,9 +65,21 @@ The existing Super Admin role can page through the operator directory and a sele
 
 The owner-approved locality catalog and turnaround are recorded in [`config/pilot/occidental-mindoro.json`](../config/pilot/occidental-mindoro.json). It defines exactly 11 active `serviceLocalities/{localityId}` records for Occidental Mindoro, using stable `occidental-mindoro-{slug}` identifiers and canonical names. `platformSettings/tripOperations.turnaroundMinutes` is set to `30`.
 
-The artifact records `treep-c0e36` as its intended target and `demo-treep` as its validation project. [`scripts/pilot/apply-approved-config.mjs`](../scripts/pilot/apply-approved-config.mjs) defaults to a dry run. Apply mode requires the explicit `demo-treep` project and `127.0.0.1:8080` Firestore Emulator, rejects credential-bearing environment variables, and pins the Admin SDK to the emulator. The exact 11-record catalog and turnaround were written and read back twice in the local emulator to verify repeatability. No live Firebase project was contacted or changed.
+The artifact records `treep-c0e36` as its intended target and `demo-treep` as its validation project. [`scripts/pilot/apply-approved-config.mjs`](../scripts/pilot/apply-approved-config.mjs) defaults to a dry run. Apply mode requires the explicit `demo-treep` project and `127.0.0.1:8080` Firestore Emulator, rejects credential-bearing environment variables, and pins the Admin SDK to the emulator. The exact 11-record catalog and turnaround were written and read back twice in the local emulator to verify repeatability; this validation did not contact or change live Firebase.
 
 This catalog defines eligible locations only. No direct commercial route, fare, travel time, ferry schedule, or operator coverage is approved by the locality list. Pilot route and fare scope remains an owner decision; do not publish an assumed connection between these localities.
+
+## Owner-approved synthetic acceptance route and fares
+
+The owner approved this synthetic route for Phase 3 acceptance: Sablayan → Santa Cruz → Mamburao. Its forward fare pairs are Sablayan → Santa Cruz at PHP 150 (15,000 centavos), Santa Cruz → Mamburao at PHP 100 (10,000 centavos), and Sablayan → Mamburao at PHP 250 (25,000 centavos). These are test values, not commercial fares. They do not imply reverse service or any other operator coverage.
+
+The expected booking assertions are three seats Sablayan → Mamburao for PHP 750 with PHP 0 platform fee, followed by two seats Santa Cruz → Mamburao for PHP 200 and PHP 0 fee. From an initial 12 seats, availability should change 12 → 9 → 7; cancelling the first booking should restore it to 10, and an additional eight-seat request should be rejected. These are acceptance expectations, not live test results.
+
+## Live Phase 3 deployment record — 5 December 2026
+
+Following the owner's live deployment instruction, Cloud Functions, Firestore Rules and indexes, Storage Rules, and both Hosting targets were deployed to `treep-c0e36`. The deployment completed successfully. The live function inventory contains 47 deployable functions; the extra local export is emulator-only. Both Hosting sites returned HTTP 200. The live Partner development APK also assembled successfully with Play Integrity App Check enabled.
+
+No operational data was written and no live sign-in was attempted. The authorized Identity Platform config read for the exact fictional test entry returned HTTP 403; do not retry under the same principal. The actual live UI-to-callable journey, fare snapshots, counters, schedule reservations, audit rows, manifest privacy, and assigned-driver restrictions remain unverified.
 
 ## Contracts for subsequent batches
 

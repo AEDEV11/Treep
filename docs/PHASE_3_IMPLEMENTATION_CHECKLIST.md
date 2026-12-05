@@ -1,12 +1,12 @@
 # Phase 3 implementation checklist
 
-Authorized by the owner on 5 December 2026. Local repository changes, emulator testing, builds, documentation, connected Android testing with synthetic data, screenshots and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing are not authorized.
+Authorized by the owner on 5 December 2026. Local repository changes, emulator testing, builds, documentation, connected Android testing with synthetic data, screenshots and local commits are authorized. The owner later authorized deployment of the updated Cloud Functions, Firestore and Storage Rules, Firestore indexes and Hosting to `treep-c0e36`, followed by live testing. IAM, billing, Authentication or App Check setting changes, Git push and Google Play publishing remain outside that authorization.
 
 ## Current closeout — 5 December 2026
 
-Validated implementation code checkpoint: `d8242c0`. The documentation closeout is committed separately after this code checkpoint.
+Validated implementation checkpoint: `d8242c0`; this closeout also fixes the invalid placeholder API key in the Partner emulator build. The documentation closeout is committed separately.
 
-Phase 2.1 remains completed by owner acceptance. Phase 3 implementation and available local validation are complete, but the Partner operational walkthrough is not. The connected Partner suite covers auth/navigation and redesign UI; it does not drive a signed-in operational journey through the app into its callables. The callable suites pass using synthetic fixtures. Completing the walkthrough requires approved pilot route/fare scope and a connected Partner UI-to-callable journey. **Phase 3 is not yet ready for owner acceptance.** This is the only open Phase 3 acceptance gate. Do not infer direct route coverage, fares, travel times, ferry schedules or operator coverage from the locality catalog.
+Phase 2.1 remains completed by owner acceptance. Phase 3 implementation and local validation are complete, but the signed-in Partner operational walkthrough is still open. The owner-approved synthetic route is Sablayan → Santa Cruz → Mamburao with fares of PHP 150, PHP 100 and PHP 250 for the three forward pairs; these are acceptance values, not commercial fares. The owner subsequently authorized live deployment and testing. Deployment succeeded, but the live phone test could not start: the one authorized read to verify the exact fictional Auth test entry returned HTTP 403. **Phase 3 is not yet ready for owner acceptance.** Do not infer commercial route coverage, travel times, ferry schedules or operator coverage from the locality catalog.
 
 | Gate | Current result |
 |---|---|
@@ -14,7 +14,9 @@ Phase 2.1 remains completed by owner acceptance. Phase 3 implementation and avai
 | Connected Android suites | **Pass: 27/27.** Identity 11/11, Passenger 6/6 and Partner 10/10 on the attached device using the `demo-treep` emulators. |
 | Partner operational callable coverage | **Pass for synthetic backend workflows only.** Vehicle registration, driver eligibility, assignments, route templates/fare validation, trip publication and schedule contention, 30-minute turnaround, manual booking capacity and cancellation, manifests, dashboard metrics and role boundaries passed their local suites. These suites use synthetic operator and route fixtures. The connected Partner tests do not exercise a signed-in operational UI-to-callable journey. |
 | Pilot locality and turnaround artifact | **Pass.** Exactly 11 approved Occidental Mindoro localities and `turnaroundMinutes: 30` were applied and read back twice against `demo-treep`; the artifact target is metadata only. No live target request or write occurred. |
-| Partner operational walkthrough | **Open.** No commercial route or fare pair has been approved, and no signed-in app-to-callable journey was run. The pilot catalog does not authorize a direct connection, so no such route was created or published. Provide an ordered route and approved fares; then complete the connected Partner workflow. |
+| Live Firebase deployment | **Pass.** The owner-authorized deploy to `treep-c0e36` completed for Functions, Firestore rules and indexes, Storage rules, and both Hosting targets. Live inventory contains 47 deployed functions; the sole local-only export is the emulator-only expiry callable. Both Hosting sites returned HTTP 200. |
+| Live Partner build | **Pass.** `./gradlew :android:app-partner:assembleDevDebug -PtreepFirebaseDevMode=live` succeeded with Play Integrity App Check enabled. The APK was not installed or exercised: ADB was denied shell access to managed work-profile user 150. No device policy was bypassed. |
+| Live signed-in operational walkthrough | **Open.** The read-only Identity Platform config check for the designated fictional test entry returned HTTP 403 once; it was not retried under the same principal. No live authentication or operational records were created. The owner must verify the test entry and enter any code privately before this test can continue. |
 | Phase 3 emulator suites | **Pass: 7/7.** `testFirebaseOperations`, `testFirebaseRoutes`, `testFirebaseTrips`, `testFirebaseManualBookings`, `testFirebaseManifests`, `testFirebasePartnerDashboard` and `testFirebaseAdminOperations` each passed on `demo-treep`. Turnaround publication and contention assertions passed. |
 | Identity and Firestore/Storage Rules regressions | **Pass: 7/7.** `testFirebaseRegressions` passed after the Phase 3 emulator tasks. Functions TypeScript compilation and domain tests passed 2/2. |
 | Android JVM and builds | Identity, Firebase and Design System JVM tests passed 24/24 at the previous unchanged code checkpoint. The current Passenger and Partner dev debug APKs and all three connected-test APKs were rebuilt for this closeout; paths are listed below. |
@@ -39,7 +41,7 @@ The Partner screenshot test ran on the device, but ADB could not retrieve its ap
 
 ### Production and deployment status
 
-No live configuration, operational data, Functions, Rules, indexes, Storage, Hosting, IAM, billing or App Check setting was changed. No push or Play publishing occurred. Production readiness remains a separate review: retain the scheduled Firebase dependency re-audit on or after 9 December 2026 and the previously recorded App Check, infrastructure and legal/privacy/retention obligations. The local applier intentionally cannot write to the live project.
+The live deployment changed only the authorized Functions, Firestore and Storage Rules, Firestore indexes and Hosting resources. No live operational data, IAM, billing, Authentication or App Check settings were changed. No push or Play publishing occurred. Production readiness remains a separate review: retain the scheduled Firebase dependency re-audit on or after 9 December 2026 and the previously recorded App Check, infrastructure and legal/privacy/retention obligations. The local pilot applier remains emulator-only.
 
 The historical checkpoint sections below are superseded by these results. Phase 3 must not be marked accepted on behalf of the owner.
 
