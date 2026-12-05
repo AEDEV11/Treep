@@ -2405,10 +2405,6 @@
     grid-column: 1 / -1;
   }
 
-  .requests-table td:first-child::before {
-    content: "Applicant";
-  }
-
   .requests-table td:first-child .applicant-cell {
     width: 100%;
   }

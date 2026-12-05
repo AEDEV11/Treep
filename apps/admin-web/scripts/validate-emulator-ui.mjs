@@ -476,6 +476,10 @@ async function run() {
     const operationsMobile = { width: 390, height: 844 };
     await page.setViewportSize(operationsMobile);
     await assertNoHorizontalOverflow(page, "operations oversight", operationsMobile);
+    const auditRecordLabel = await page.getByRole("cell", { name: /trip published/i })
+      .evaluate((cell) => getComputedStyle(cell, "::before").content);
+    assert.equal(auditRecordLabel, '"Record"', "mobile audit records should use their column label");
+    console.log("PASS mobile audit record label");
     await assertAxe(page, "mobile operations oversight");
     await page.screenshot({ path: path.join(operationsArtifacts, "admin-operations-mobile.png"), animations: "disabled" });
     await page.setViewportSize({ width: 1440, height: 900 });
