@@ -1,29 +1,22 @@
 import { useEffect, useState } from "react";
 import { EmptyState, humanize, StatusBadge } from "../components/AdminUI";
+import {
+  operationSections,
+  type OperationsPageResult,
+  type OperationsRepository,
+  type OperationsRow,
+  type OperationsSection,
+} from "../features/operations/operationsRepository";
 
-type Call = <Response>(name: string, data: Record<string, unknown>) => Promise<Response>;
-type Row = {
-  id: string;
-  label: string;
-  status: string | null;
-  detail: string | null;
-  kind: string | null;
-  time: number | null;
-};
-type Page = { rows: Row[]; next: string | null };
-const sections = [
-  ["vehicles", "Vehicles"], ["drivers", "Drivers"], ["routes", "Routes"], ["trips", "Trips"], ["audit", "Audit history"],
-] as const;
-type Section = typeof sections[number][0];
 const manilaTime = new Intl.DateTimeFormat("en-PH", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila",
 });
 
-export default function OperationsPage({ call }: { call: Call }) {
-  const [operator, setOperator] = useState<Row | null>(null);
-  const [section, setSection] = useState<Section>("vehicles");
+export default function OperationsPage({ repository }: { repository: OperationsRepository }) {
+  const [operator, setOperator] = useState<OperationsRow | null>(null);
+  const [section, setSection] = useState<OperationsSection>("vehicles");
   const [cursor, setCursor] = useState<string | null>(null);
-  const [page, setPage] = useState<Page | null>(null);
+  const [page, setPage] = useState<OperationsPageResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -31,8 +24,8 @@ export default function OperationsPage({ call }: { call: Call }) {
   useEffect(() => {
     let current = true;
     const request = operator
-      ? call<Page>("listAdminOperatorRecords", { operatorId: operator.id, section, after: cursor })
-      : call<Page>("listAdminOperators", { after: cursor });
+      ? repository.listOperatorRecords(operator.id, section, cursor)
+      : repository.listOperators(cursor);
     void request.then(result => {
       if (current) setPage(result);
     }).catch(() => {
@@ -41,7 +34,7 @@ export default function OperationsPage({ call }: { call: Call }) {
       if (current) setLoading(false);
     });
     return () => { current = false; };
-  }, [call, operator, section, cursor, reload]);
+  }, [repository, operator, section, cursor, reload]);
 
   function reset() {
     setPage(null);
@@ -49,20 +42,20 @@ export default function OperationsPage({ call }: { call: Call }) {
     setLoading(true);
   }
 
-  function showOperator(value: Row | null) {
+  function showOperator(value: OperationsRow | null) {
     reset();
     setOperator(value);
     setSection("vehicles");
     setCursor(null);
   }
 
-  function select(section: Section) {
+  function select(section: OperationsSection) {
     reset();
     setSection(section);
     setCursor(null);
   }
 
-  const sectionName = sections.find(option => option[0] === section)?.[1];
+  const sectionName = operationSections.find(option => option[0] === section)?.[1];
   return (
     <section className="content-card queue-section" aria-labelledby="operations-title">
       <div className="section-heading queue-heading">
@@ -76,8 +69,8 @@ export default function OperationsPage({ call }: { call: Call }) {
       {operator && <div className="filter-bar">
         <label className="filter-field">
           <span>Operational records</span>
-          <select value={section} onChange={event => select(event.target.value as Section)}>
-            {sections.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <select value={section} onChange={event => select(event.target.value as OperationsSection)}>
+            {operationSections.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
       </div>}
