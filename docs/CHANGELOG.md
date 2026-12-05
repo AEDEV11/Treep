@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — Owner-assisted Partner acceptance continuation (BLOCKED)
+
+- Owner confirmed successful authentication using the approved synthetic identity. The Partner app denied the next protected action; the owner signed out and returned to Welcome to Treep. Retry and a second sign-in were not attempted.
+- Read the live Firebase Console App Check → Apps page. The Partner development app was Registered with Fraud Defense listed as its provider; the local APK selects Play Integrity. Recorded this as a probable mismatch, not a proven root cause. No settings were changed.
+- The failing call is unknown because startup runs `ensureUserProfile` and then `getPolicyDocuments`, and both errors map to the same generic message. Possible user/public profile side effects are unverified. Operator onboarding and all operational acceptance remain untested.
+- Phase 3 remains blocked and is not ready for owner acceptance. Earlier CLI HTTP 403 reads were not retried. Existing owner work was preserved; no configuration change, push, or operational workflow occurred. Possible identity-profile side effects remain unverified.
+
 ## 2026-12-05 — Phase 3 live acceptance attempt (BLOCKED)
 
 - Validated the actual checkout at 938c741e9361f97688370c3971f5a2794eb76645, not the previously reported HEAD. Preserved existing owner changes.

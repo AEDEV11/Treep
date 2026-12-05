@@ -2,6 +2,14 @@
 
 Treep uses native Partner and Passenger apps and the existing Super Admin web app. The local Firebase suite runs under `demo-treep` with Standard Native Firestore. The existing development inventory is recorded in [Firebase setup](FIREBASE_SETUP.md). Operations use callable Functions with the existing App Check policy. Firestore denies direct client access to operation documents. The Admin SDK bypasses those rules, so callable transactions must verify the actor and scope before reading or writing operational rows.
 
+## Owner-assisted live acceptance continuation — 5 December 2026
+
+The owner confirmed successful Partner authentication with the approved synthetic Firebase test identity. The app then showed “We could not complete that request. This account is not allowed to perform that action.” The owner used Sign out and returned to the Welcome screen; no Retry or second sign-in was attempted.
+
+Firebase Console App Check → Apps listed `Treep Partner Development` (`com.aedev.treep.partner.dev`) as Registered with Fraud Defense in the Attestation providers column. The local live-development APK selects Play Integrity. This is a probable provider-registration mismatch; the exact rejected call and cause remain unknown. The Play Integrity panel was inspected without saving changes. No Firebase settings were changed.
+
+The session manager invokes `ensureUserProfile` before `getPolicyDocuments`; either call can surface as the same generic permission-denied message. Since `ensureUserProfile` can merge-write the private user profile and public profile, possible identity-profile side effects are unverified. A redacted, in-memory scan of 619 device `adb logcat` lines found 14 App Check token-fetch failure entries and no Auth-error or crash entries; no log file was saved, and the failures were not tied to a specific callable. No operator/vehicle/driver/route/trip/booking workflow was reached. App Check enforcement, IAM and Rules were not changed or bypassed, and earlier CLI HTTP 403 reads were not repeated under the same principal. Phase 3 remains blocked and is not ready for owner acceptance.
+
 ## Implemented vehicle contract
 
 | Path | Contract | Authority |

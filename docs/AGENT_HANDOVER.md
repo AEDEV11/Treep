@@ -2,6 +2,14 @@
 
 Updated: 2026-12-05
 
+## Current owner-assisted continuation — 5 December 2026
+
+The latest continuation starts from `609fa0bcb9f23e3cfbdc2e4a10834474da442b6e`. The owner completed Partner authentication using the approved synthetic identity. The app showed a protected-action denial, then the owner signed out to the Welcome screen. Do not retry or start another sign-in until the denial is diagnosed.
+
+Read-only Firebase Console App Check → Apps showed the Partner development registration as **Registered** with **Fraud Defense** listed. The local Android client selects **Play Integrity**. This is a probable mismatch; inspect an authorized App Check reviewer’s current provider registration and correlate the startup failure before changing anything. No Firebase setting was changed. The exact failing request is unknown: `ensureUserProfile` runs before `getPolicyDocuments`, and either may produce the generic message. The startup call may have written user/public profile data; this is not independently verified.
+
+The CLI identity's earlier HTTP 403 reads remain un-retried. Do not change IAM, App Check enforcement, Auth, Rules, or credentials. Preserve owner changes `android/app-partner/build.gradle.kts` and `scripts/live-development/check-passenger-key.mjs`. Phase 3 is **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**; all operator and operational workflows remain untested. Keep the 9 December 2026 dependency re-audit scheduled.
+
 ## Latest live acceptance handoff — 5 December 2026
 
 The actual repository revision at validation start was 938c741e9361f97688370c3971f5a2794eb76645, not the reported 8d394490c16326d04f19b1672cbcc54d8dd3987a. Preserve the existing local Gradle comment change and untracked scripts/live-development/check-passenger-key.mjs. No implementation or Firebase configuration changes were made in this acceptance attempt.

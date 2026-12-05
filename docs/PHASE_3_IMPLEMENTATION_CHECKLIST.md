@@ -1,5 +1,20 @@
 # Phase 3 implementation checklist
 
+## Owner-assisted live continuation — 5 December 2026
+
+This continuation began from `609fa0bcb9f23e3cfbdc2e4a10834474da442b6e`; the owner's modified `android/app-partner/build.gradle.kts` and untracked `scripts/live-development/check-passenger-key.mjs` remain preserved. The owner manually signed in to the installed Partner live-development app using the approved synthetic Firebase test identity and entered any verification code privately. No code was observed or recorded.
+
+| Acceptance area | Result | Evidence |
+|---|---|---|
+| Partner authentication | **PASS — owner-confirmed** | The owner confirmed sign-in completed with the approved fictional test identity. This confirms the app's auth step only; account/profile state was not independently read back. |
+| Post-auth Partner startup | **FAIL — protected action denied** | The app displayed “We could not complete that request. This account is not allowed to perform that action.” The owner reported Retry and Sign out; they used Sign out only and the app returned to Welcome to Treep with Sign in and Create an account. Retry was not used. |
+| App Check registration | **BLOCKED — probable client/provider mismatch** | Firebase Console App Check → Apps showed `Treep Partner Development` / `com.aedev.treep.partner.dev` as **Registered**, with **Fraud Defense** in the Attestation providers column. The local APK selects Play Integrity. The Play Integrity detail panel contained setup fields, but no changes were saved; its presence does not establish that Play Integrity is registered for this app. This is a strong lead, not a proven cause of the denied action. |
+| Failing startup call and identity side effects | **UNKNOWN** | Source sequence is `ensureUserProfile` then `getPolicyDocuments`, followed by profile/verification reads. The generic UI mapping covers both `UNAUTHENTICATED` and `PERMISSION_DENIED`; the visible copy cannot identify which call failed. `ensureUserProfile` can merge-write `users/{uid}` and `publicProfiles/{uid}` if it succeeded, so profile side effects from this startup attempt are unverified. |
+| App Check runtime evidence | **INCONCLUSIVE** | A redacted, in-memory scan of the device `adb logcat` buffer covered 619 lines: 14 contained App Check token-fetch failure entries, with no Auth-error or crash entries matched. These entries were not correlated to a specific callable and do not prove the cause of this error. No log file was saved. The console provider detail was read-only; no App Check, IAM, Rules, Auth, or other Firebase setting was changed. |
+| Operational walkthrough and cleanup | **NOT TESTED** | Onboarding did not reach the operator workflow. No vehicle, driver, route, trip, booking, upload, or audit workflow was intentionally exercised. The wider live inventory and any profile side effect remain unverified. |
+
+Do not sign in again or tap Retry until an authorized reviewer reconciles the Partner App Check registration with the Play Integrity client and the rejected startup call can be diagnosed without bypassing enforcement. The prior CLI HTTP 403 reads remain un-retried under the same principal. Overall Phase 3 remains **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. The 9 December 2026 Firebase dependency re-audit remains scheduled.
+
 ## Latest live acceptance run — 5 December 2026
 
 This run inspected the actual checkout at 938c741e9361f97688370c3971f5a2794eb76645, not the previously reported 8d394490c16326d04f19b1672cbcc54d8dd3987a. The checkout already contained a local Gradle comment change and an untracked passenger-key diagnostic; both were preserved. This run made no Firebase configuration, Rules, IAM, billing, deployment or operational-data writes.

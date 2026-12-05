@@ -1,5 +1,11 @@
 # Project progress
 
+## Owner-assisted Partner live continuation — 5 December 2026
+
+The owner confirmed successful authentication in the installed Partner live-development app with the approved synthetic test identity. The app then denied a protected action with “We could not complete that request. This account is not allowed to perform that action.” The owner selected Sign out and returned to Welcome to Treep; Retry was not tapped and no second sign-in was attempted.
+
+Firebase Console App Check → Apps listed the Partner development app as Registered with Fraud Defense. The local APK selects Play Integrity, making provider registration a probable mismatch. The exact rejected startup call and cause remain unknown. The app invokes `ensureUserProfile` then `getPolicyDocuments`; the former may merge-write user/public profile records, so those side effects remain unverified. A redacted, in-memory scan of 619 device `adb logcat` lines found 14 App Check token-fetch failure entries and no Auth-error or crash entries; no log file was saved, and the entries were not correlated to a specific callable. No operational workflow was reached and no settings were changed. Phase 3 remains **BLOCKED — NOT READY FOR OWNER ACCEPTANCE**. Prior CLI 403 reads were not retried. The scheduled 9 December 2026 dependency re-audit remains in place.
+
 ## Latest live acceptance attempt — 5 December 2026
 
 Validation started at actual HEAD 938c741e9361f97688370c3971f5a2794eb76645, which differed from the reported 8d394490c16326d04f19b1672cbcc54d8dd3987a. Existing owner changes were preserved. Live reads confirmed 47 active Gen 2 Functions, 14/14 READY composite indexes, all 11 approved active pilot localities, and a 30-minute turnaround. Both Hosting URLs returned HTTP 200.
