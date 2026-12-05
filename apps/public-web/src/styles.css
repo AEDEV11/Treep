@@ -1,3 +1,8 @@
+/*
+Style sections remain in source order so responsive overrides and cascade behavior stay predictable.
+Index: foundations and shared utilities; header; home hero and sections; footer and not found;
+legal documents; responsive rules, reduced motion, and print.
+*/
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
