@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 final validation
+
+Phase 3 implementation is locally complete. The [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md) records the current validation results and open acceptance gates. Phase 2.1 remains completed by owner acceptance.
+
 ## Phase 3 Super Admin operational oversight
 
 The existing protected Admin web app includes a Super Admin-only operator directory and scoped operational status and audit pages. The dedicated emulator authorization suite and both web builds passed. Admin browser validation remains open after an IDE runner exit failure and subsequent timeouts. Public Playwright could not launch Chromium in the IDE shell. ADB found no connected device.

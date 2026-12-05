@@ -8,6 +8,10 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 final validation
+
+Phase 3 is awaiting completion of its acceptance gates. Use the [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md) for the current revision, observed results, APK paths and blockers. The feature checkpoints below are historical. Phase 2.1 remains completed by owner acceptance.
+
 ## Phase 3 Super Admin operations checkpoint
 
 The Super Admin web workspace exposes a read-only operator directory and scoped vehicle, driver, route, trip and audit pages. The authorization test passed against `demo-treep`, including verification-staff denial, stale role-version denial, scoped audit ordering and private-field exclusion. Admin and Public web builds passed. `testFirebaseAdminBrowser` returned exit 1 on its first run. Subsequent IDE Gradle calls timed out, including a separate attempt to stage the emulator cache. The Public browser suite stopped at launch because the IDE terminal could not see the installed Playwright Chromium cache. No screenshot from the new oversight view was produced.

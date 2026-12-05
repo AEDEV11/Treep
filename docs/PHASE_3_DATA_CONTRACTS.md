@@ -61,6 +61,12 @@ The owner-only dashboard returns registered vehicles, eligible active drivers, a
 
 The existing Super Admin role can page through the operator directory and a selected operator's vehicles, driver records, routes, trips and newest audit events. Callable projections omit private verification documents, passenger records, contact information, audit reasons and operational editing actions. The server validates the current role and claims on each request. Audit results are scoped by operator ID and sorted by server event time.
 
+## Pilot configuration review
+
+Acceptance requires an approved target environment, stable locality IDs with canonical `name` and `status`, the confirmed scope of any pilot routes, and an explicit integer `turnaroundMinutes` from 0 through 10,080. Review route stops against active catalog entries and verify fare pairs against the ordered stops before publication. The synthetic emulator catalog and turnaround fixtures are for regression testing only.
+
+Decision D-039 approves the requirement for an explicit buffer. The approved pilot catalog, route scope, duration and target remain unrecorded. Pilot configuration validation and the environment-specific artifact remain pending.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

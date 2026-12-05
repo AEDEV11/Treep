@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 3 — Final validation checkpoint
+
+- Corrected mobile Admin oversight labels to use the relevant table column and added a browser assertion for the audit record label.
+- Recorded build, test and device evidence in the [Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
+- Documented the required [pilot configuration inputs](PHASE_3_DATA_CONTRACTS.md#pilot-configuration-review). Phase 3 acceptance remains pending.
+
 ## Phase 3 — Super Admin operations oversight
 
 - Added a protected, read-only operator directory and scoped vehicle, driver, route, trip and audit views.
