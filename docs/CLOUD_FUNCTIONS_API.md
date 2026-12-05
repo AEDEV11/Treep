@@ -66,4 +66,6 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 
 `listOperatorTrips` also supports an active assigned driver with `assigned_trips:view`. The driver's list is restricted to their own current assignment and operational trip states.
 
+| `getOperatorOperationsDashboard` | Approved owner | `operatorId`. Returns current operator counters and turnaround readiness from a read-only transaction. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

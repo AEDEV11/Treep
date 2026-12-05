@@ -53,6 +53,10 @@ Approved owners can list historical bookings and record, update or cancel confir
 
 The manifest callable reads one trip at a time. Its summary contains departure time, route, assignment name and plate, and booked and available seats. It lists the party lead, seat count, booking state, and pickup/drop-off details needed to serve confirmed bookings. Contact numbers and financial fields are omitted. Owners see cancelled rows with their locations omitted. Assigned drivers see confirmed bookings for trips in their own current, active assignment under an approved operator. They cannot read drafts or cancelled trips.
 
+## Partner operations summary
+
+The owner-only dashboard returns registered vehicles, eligible active drivers, active routes, upcoming scheduled and published trips, confirmed manual bookings on those trips and seats available. It derives these numbers from current operator records without exposing booking details. The server also reports whether a valid turnaround buffer is configured.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

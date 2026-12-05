@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 Partner operational dashboard
+
+The Partner workspace shows live operator-scoped counts for vehicles, drivers, trips, passenger bookings and available seats, plus contextual alerts. The dedicated emulator suite and Partner dev APK build passed.
+
 ## Phase 3 passenger manifests
 
 Partner operators and currently assigned drivers can open scoped trip manifests. The server returns the trip summary, capacity and the necessary passenger pickup/drop-off fields. Passenger contacts and fares are omitted. The dedicated manifest emulator suite and Partner dev APK build passed.

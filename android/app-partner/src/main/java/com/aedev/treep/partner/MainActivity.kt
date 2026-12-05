@@ -222,6 +222,10 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         }
     }
 
+    val operationsSummary: (@Composable () -> Unit)? = vehicleOperatorId?.let { id ->
+        { PartnerOperationsSummary(id, viewModel) }
+    }
+
     NavHost(
         navController = navController,
         startDestination = PartnerRoutes.ENTRY,
@@ -408,7 +412,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                            operationsSummary = operationsSummary,
+                                    onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
@@ -465,7 +470,8 @@ private fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
-                            onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                            operationsSummary = operationsSummary,
+                                    onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
@@ -714,6 +720,7 @@ internal fun PartnerWorkspaceShell(
     membershipRole: String?,
     onSettings: () -> Unit,
     onInvite: (() -> Unit)?,
+    operationsSummary: (@Composable () -> Unit)? = null,
     onTrips: (() -> Unit)? = null,
     onRoutes: (() -> Unit)? = null,
     onAssignments: (() -> Unit)? = null,
@@ -756,6 +763,7 @@ internal fun PartnerWorkspaceShell(
                 membershipRole = membershipRole,
                 onInvite = onInvite,
                 onSettings = onSettings,
+                operationsSummary = operationsSummary,
                 onTrips = onTrips,
                 onRoutes = onRoutes,
                 onAssignments = onAssignments,
@@ -778,6 +786,7 @@ private fun PartnerDashboardTab(
     membershipRole: String?,
     onInvite: (() -> Unit)?,
     onSettings: () -> Unit,
+    operationsSummary: (@Composable () -> Unit)? = null,
     onTrips: (() -> Unit)? = null,
     onRoutes: (() -> Unit)? = null,
     onAssignments: (() -> Unit)? = null,
@@ -804,6 +813,7 @@ private fun PartnerDashboardTab(
             title = stringResource(IdentityR.string.identity_partner_home),
             subtitle = stringResource(IdentityR.string.partner_dashboard_subtitle),
         )
+        operationsSummary?.invoke()
 
         TreepCard {
             Row(

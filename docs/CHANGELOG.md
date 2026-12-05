@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 3 — Partner operations summary
+
+- Added backend-derived operational counts and setup alerts to the Partner owner workspace.
+
 ## Phase 3 — Passenger manifests
 
 - Added a Partner trip manifest with capacity and minimal passenger details.

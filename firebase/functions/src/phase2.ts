@@ -1219,6 +1219,43 @@ export const setOperatorDriverStatus = onCall(callableOptions, async (request) =
   });
 });
 
+export const getOperatorOperationsDashboard = onCall(callableOptions, async request => {
+  const uid = requiredUid(request);
+  const operatorId = validateId(record(request.data).operatorId, "operatorId");
+  await consumeRateLimit(uid, "getOperatorOperationsDashboard", 30);
+  return db.runTransaction(async transaction => {
+    const owner = await requireFleetAccess(transaction, uid, operatorId);
+    const operator = db.collection("operators").doc(operatorId);
+    const [vehicles, routes, upcoming, turnaround] = await Promise.all([
+      transaction.get(operator.collection("vehicles").count()),
+      transaction.get(operator.collection("routes").where("status", "==", "ACTIVE").count()),
+      transaction.get(operator.collection("trips").where("departureAt", ">=", Date.now())),
+      transaction.get(db.collection("platformSettings").doc("tripOperations")),
+    ]);
+    const activeMembers = owner.role === "INDEPENDENT_DRIVER" ? [owner.member] :
+      (await transaction.get(db.collection("operatorMembers").where("operatorId", "==", operatorId))).docs
+        .filter(member => member.get("role") === "ASSIGNED_DRIVER" && member.get("status") === "ACTIVE");
+    const drivers = activeMembers.filter(member => member.get("driverStatus") !== "INACTIVE");
+    const profiles = drivers.length === 0 ? [] : await transaction.getAll(
+      ...drivers.map(member => db.collection("users").doc(member.get("uid"))),
+    );
+    const scheduled = upcoming.docs.filter(trip => ["PUBLISHED", "BOOKING_CLOSED"].includes(trip.get("status")));
+    const counts = await Promise.all(scheduled.map(trip =>
+      transaction.get(trip.ref.collection("manualBookings").where("status", "==", "CONFIRMED").count())));
+    const buffer = turnaround.get("turnaroundMinutes");
+    return {
+      registeredVehicles: vehicles.data().count,
+      activeDrivers: profiles.filter(profile => profile.get("accountStatus") === "ACTIVE").length,
+      activeRoutes: routes.data().count,
+      scheduledTrips: scheduled.length,
+      publishedTrips: scheduled.filter(trip => trip.get("status") === "PUBLISHED").length,
+      passengerBookings: counts.reduce((total, snapshot) => total + snapshot.data().count, 0),
+      availableSeats: scheduled.reduce((total, trip) => total + trip.get("availableSeats"), 0),
+      hasTurnaround: Number.isSafeInteger(buffer) && buffer >= 0 && buffer <= 7 * 24 * 60,
+    };
+  }, { readOnly: true });
+});
+
 export const inviteOperatorMember = onCall(callableOptions, async (request) => {
   const identity = await requireActiveIdentity(request);
   await consumeRateLimit(identity.uid, "inviteOperatorMember", 10);

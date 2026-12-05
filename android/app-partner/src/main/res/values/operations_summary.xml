@@ -1,0 +1,14 @@
+<resources>
+    <string name="ops_summary">Operations summary</string>
+    <string name="ops_error">Could not load the operations summary.</string>
+    <string name="ops_vehicles">%1$d registered vehicles</string>
+    <string name="ops_drivers">%1$d active drivers</string>
+    <string name="ops_scheduled">%1$d upcoming scheduled trips</string>
+    <string name="ops_published">%1$d upcoming published trips</string>
+    <string name="ops_bookings">%1$d confirmed passenger bookings on upcoming trips</string>
+    <string name="ops_available">%1$d seats available on upcoming trips</string>
+    <string name="ops_no_vehicles">Register a vehicle to begin scheduling.</string>
+    <string name="ops_no_drivers">Add or activate a driver to create an assignment.</string>
+    <string name="ops_no_routes">Create an active route and fares before scheduling trips.</string>
+    <string name="ops_no_turnaround">An administrator needs to configure the turnaround buffer before you can publish trips.</string>
+</resources>

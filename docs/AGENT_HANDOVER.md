@@ -8,6 +8,10 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 Partner dashboard checkpoint
+
+Partner owners see registered vehicles, active drivers, upcoming scheduled and published trips, confirmed passenger bookings and available seats. The summary provides missing-setup messages and a refresh action. The values come from the authorized operator's data. `testFirebasePartnerDashboard` and the Partner dev APK passed in Android Studio. The next batch is read-only Super Admin oversight.
+
 ## Phase 3 passenger manifest checkpoint
 
 The Partner Trips screen includes a manifest for authorized owners and the current assigned driver. Driver access requires an active account, approved operator, active membership with `assigned_trips:view`, and a matching active assignment. The manifest omits passenger contacts and financial data and does not expose cancelled passenger details to drivers.
