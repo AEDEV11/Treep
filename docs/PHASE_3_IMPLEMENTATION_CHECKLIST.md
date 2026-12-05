@@ -12,14 +12,14 @@ Authorized by the owner on 5 December 2026. Phase 3 local implementation, emulat
 - [x] Manual passenger bookings without platform booking fees validated in the emulator.
 - [x] Passenger manifests implemented and emulator-validated for approved owners and eligible assigned drivers.
 - [x] Partner operational dashboard implemented with scoped, emulator-validated metrics and configuration alerts.
-- [ ] Super Admin operational oversight
-- [ ] Security, concurrency and regression testing
+- [ ] Super Admin operational oversight implemented and emulator-validated. Compiled browser validation is pending.
+- [ ] Phase 3 emulator security and concurrency scenarios passed. Browser, connected Android and final cross-suite regression validation remain open.
 
-## Vehicle validation checkpoint
+## Historical vehicle validation checkpoint
 
-Vehicle save confirmation is localized in English and Filipino. The integration suite now covers canonical duplicate plates, identifier changes, explicit deactivation and unverified or suspended owners. Partner dev debug assembly, Identity and Firebase JVM test tasks, Functions compilation and both domain tests passed. The emulator suite stopped before executing tests. Firebase CLI 15.37.0 requires Firestore v1.22.0. The IDE sees that JAR in the owner cache, but the shell cannot access the file or resolve Google Storage. The next action is to run the vehicle suite from the owner terminal, then verify the driver directory and membership changes.
+Vehicle save confirmation is localized in English and Filipino. The integration suite now covers canonical duplicate plates, identifier changes, explicit deactivation and unverified or suspended owners. Partner dev debug assembly, Identity and Firebase JVM test tasks, Functions compilation and both domain tests passed. The emulator suite stopped before executing tests. Firebase CLI 15.37.0 requires Firestore v1.22.0. The IDE sees that JAR in the owner cache, but the shell cannot access the file or resolve Google Storage. The IDE Gradle runner subsequently passed the vehicle, driver and assignment suite against `demo-treep`.
 
-## First batch — vehicles
+## Historical first batch — vehicles
 
 - Callable vehicle registration, edits, status changes and paginated lists use existing approved operator ownership and auditable, revision-checked Firestore transactions. The Partner app exposes the localized flow through its workspace.
 - Passenger and Partner `assembleDevDebug` passed. Functions TypeScript compilation and 2 existing domain tests passed. The new vehicle integration test passes syntax checking.

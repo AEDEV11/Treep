@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 3 Super Admin operational oversight
+
+The existing protected Admin web app includes a Super Admin-only operator directory and scoped operational status and audit pages. The dedicated emulator authorization suite and both web builds passed. Admin browser validation remains open after an IDE runner exit failure and subsequent timeouts. Public Playwright could not launch Chromium in the IDE shell. ADB found no connected device.
+
 ## Phase 3 Partner operational dashboard
 
 The Partner workspace shows live operator-scoped counts for vehicles, drivers, trips, passenger bookings and available seats, plus contextual alerts. The dedicated emulator suite and Partner dev APK build passed.

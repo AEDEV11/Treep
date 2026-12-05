@@ -10,7 +10,7 @@ This plan follows the approved phase sequence. Phase 2.1 is **COMPLETED BY OWNER
 | 1 — Foundation | Monorepo, two native apps, shared modules/design system, web apps, dev/staging configuration, emulators and CI foundation. | Conditionally approved; baseline `876f153` |
 | 2 — Identity and verification | Shared authentication, profile/consent, roles, onboarding, private uploads, Admin review, access rules and local emulator tests. | Implemented and approved |
 | 2.1 — Live Firebase integration | Integration and owner acceptance. | COMPLETED BY OWNER ACCEPTANCE |
-| 3 — Partner operations | Operational contracts, vehicles, fleet, assignments, routes, trips, capacity, bookings, manifests and oversight. | Authorized and started locally |
+| 3 — Partner operations | Operational contracts, vehicles, fleet, assignments, routes, trips, capacity, bookings, manifests and oversight. | Implemented locally with focused emulator validation. Browser and device validation and owner acceptance are pending. |
 | 4 — Passenger discovery | Search, filters, trip details, address selection, coverage, passenger details and checkout summary. | Not started |
 | 5 — Booking and payments | Transactional holds, hosted checkout, webhooks, reconciliation, expiry and refunds. | Not started; merchant approval required |
 | 6 — Trip operations | Manifest, boarding, validated pickup/transit/drop-off/completion, FCM and offline read-only manifest. | Not started |

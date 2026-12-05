@@ -120,7 +120,7 @@ function requestRef(requestId: string) {
 
 function appendAudit(
   transaction: Transaction,
-  input: { actorUid: string; actorRole: string; action: string; targetType: string; targetId: string; reason?: string },
+  input: { actorUid: string; actorRole: string; action: string; targetType: string; targetId: string; reason?: string; operatorId?: string },
 ): void {
   const auditRef = db.collection("auditLogs").doc();
   transaction.create(auditRef, {
@@ -1212,7 +1212,7 @@ export const setOperatorDriverStatus = onCall(callableOptions, async (request) =
       updatedAt: FieldValue.serverTimestamp(),
     });
     appendAudit(transaction, {
-      actorUid: uid, actorRole: owner.role, action: "OPERATOR_DRIVER_STATUS_CHANGED",
+      actorUid: uid, actorRole: owner.role, operatorId, action: "OPERATOR_DRIVER_STATUS_CHANGED",
       targetType: "operatorMembership", targetId: membership.id,
     });
     return { revision: revision + 1 };
@@ -1297,6 +1297,7 @@ export const inviteOperatorMember = onCall(callableOptions, async (request) => {
       actorUid: identity.uid,
       actorRole: "OPERATOR_OWNER",
       action: "OPERATOR_INVITATION_CREATED",
+      operatorId,
       targetType: "operatorInvitation",
       targetId: invitationRef.id,
     });
@@ -1363,6 +1364,7 @@ export const acceptOperatorInvitation = onCall(callableOptions, async (request) 
       actorUid: identity.uid,
       actorRole: "ASSIGNED_DRIVER",
       action: "OPERATOR_INVITATION_ACCEPTED",
+      operatorId,
       targetType: "operatorMembership",
       targetId: membershipRef.id,
     });
@@ -1397,6 +1399,7 @@ export const revokeOperatorMembership = onCall(callableOptions, async (request) 
       actorUid: identity.uid,
       actorRole: "OPERATOR_OWNER",
       action: "OPERATOR_MEMBERSHIP_REVOKED",
+      operatorId,
       targetType: "operatorMembership",
       targetId: memberRef.id,
       reason,
@@ -1469,6 +1472,92 @@ export const setPlatformRole = onCall(callableOptions, async (request) => {
   }
   await auth.revokeRefreshTokens(targetUid);
   return { targetUid, role, roleVersion: nextVersion, tokenRefreshRequired: true };
+});
+
+export const listAdminOperators = onCall(callableOptions, async request => {
+  const actor = await requirePlatformRole(request, ["SUPER_ADMIN"]);
+  const data = record(request.data);
+  const after = data.after == null ? null : validateId(data.after, "after");
+  await consumeRateLimit(actor.uid, "listAdminOperators", 60);
+  const query = db.collection("operators").orderBy(FieldPath.documentId()).limit(26);
+  const page = await (after ? query.startAfter(after) : query).get();
+  return {
+    rows: page.docs.slice(0, 25).map(operator => ({
+      id: operator.id, label: operator.get("displayName") ?? operator.id,
+      status: operator.get("status") ?? "UNKNOWN",
+      detail: operator.get("verificationStatus") ?? "UNKNOWN",
+      kind: operator.get("partnerType") ?? null, time: null,
+    })),
+    next: page.size > 25 ? page.docs[24].id : null,
+  };
+});
+
+export const listAdminOperatorRecords = onCall(callableOptions, async request => {
+  const actor = await requirePlatformRole(request, ["SUPER_ADMIN"]);
+  const data = record(request.data);
+  const operatorId = validateId(data.operatorId, "operatorId");
+  const after = data.after == null ? null : validateId(data.after, "after");
+  const section = data.section;
+  if (section !== "vehicles" && section !== "drivers" && section !== "routes" &&
+      section !== "trips" && section !== "audit") {
+    throw new HttpsError("invalid-argument", "Choose an operational section.");
+  }
+  await consumeRateLimit(actor.uid, "listAdminOperatorRecords", 120);
+  const operatorRef = db.collection("operators").doc(operatorId);
+  return db.runTransaction(async transaction => {
+    const operator = await transaction.get(operatorRef);
+    if (!operator.exists) throw new HttpsError("not-found", "Operator not found.");
+    let query: Query;
+    if (section === "audit") {
+      const events = db.collection("auditLogs");
+      query = events.where("operatorId", "==", operatorId).orderBy("eventAt", "desc")
+        .orderBy(FieldPath.documentId(), "desc").limit(26);
+      if (after) {
+        const cursor = await transaction.get(events.doc(after));
+        if (!cursor.exists || cursor.get("operatorId") !== operatorId) {
+          throw new HttpsError("invalid-argument", "Invalid audit cursor.");
+        }
+        query = query.startAfter(cursor);
+      }
+    } else {
+      const collection = section === "drivers" ? db.collection("operatorMembers").where("operatorId", "==", operatorId)
+        : operatorRef.collection(section);
+      query = collection.orderBy(FieldPath.documentId()).limit(26);
+      if (after) query = query.startAfter(after);
+    }
+
+    const page = await transaction.get(query);
+    const documents = page.docs.slice(0, 25);
+    const drivers = section === "drivers" ? documents.filter(row => ["INDEPENDENT_DRIVER", "ASSIGNED_DRIVER"].includes(row.get("role"))) : [];
+    const accounts = drivers.length === 0 ? [] : await transaction.getAll(
+      ...drivers.map(row => db.collection("users").doc(row.get("uid"))),
+    );
+    const rows = section === "drivers" ? drivers.map((row, index) => ({
+      id: row.id, label: accounts[index].get("displayName") ?? row.get("uid"),
+      status: row.get("status") !== "ACTIVE" ? row.get("status") :
+        accounts[index].get("accountStatus") !== "ACTIVE" ? accounts[index].get("accountStatus") ?? "UNAVAILABLE" : row.get("driverStatus") ?? "ACTIVE",
+      detail: row.get("status"), kind: row.get("role"), time: null,
+    })) : documents.map(row => {
+      if (section === "vehicles") return {
+        id: row.id, label: row.get("label"), status: row.get("status"), detail: row.get("plate"),
+        kind: null, time: null,
+      };
+      if (section === "routes") return {
+        id: row.id, label: row.get("name"), status: row.get("status"),
+        detail: [row.get("origin")?.label, row.get("destination")?.label].filter(Boolean).join(" → "),
+        kind: null, time: null,
+      };
+      if (section === "trips") return {
+        id: row.id, label: row.get("routeName"), status: row.get("status"), detail: row.get("plate"),
+        kind: null, time: row.get("departureAt"),
+      };
+      return {
+        id: row.id, label: row.get("action"), status: null, detail: row.get("targetId"),
+        kind: row.get("actorRole") ?? null, time: row.get("eventAt")?.toMillis?.() ?? null,
+      };
+    });
+    return { rows, next: page.size > 25 ? page.docs[24].id : null };
+  }, { readOnly: true });
 });
 
 export const setProfilePhotoPath = onCall(callableOptions, async (request) => {

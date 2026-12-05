@@ -149,6 +149,42 @@ tasks.register<Exec>("testFirebasePartnerDashboard") {
     )
 }
 
+tasks.register<Exec>("testFirebaseAdminOperations") {
+    group = "verification"
+    description = "Runs the local demo-treep Super Admin operations integration suite."
+    dependsOn(compileFirebaseFunctions)
+    mustRunAfter(firebaseVehicleTests, "testFirebaseRoutes", "testFirebaseTrips", "testFirebaseManualBookings", "testFirebaseManifests", "testFirebasePartnerDashboard")
+    workingDir(rootDir)
+    environment.remove("FIREBASE_TOKEN")
+    environment.remove("GOOGLE_APPLICATION_CREDENTIALS")
+    environment("FUNCTIONS_DISCOVERY_TIMEOUT", "60")
+    val report = layout.buildDirectory.file("reports/firebase/admin-operations.xml")
+    doFirst {
+        val reportFile = report.get().asFile
+        reportFile.parentFile.mkdirs()
+        reportFile.delete()
+    }
+    commandLine(
+        "./node_modules/.bin/firebase", "emulators:exec",
+        "--project", "demo-treep", "--only", "auth,firestore,functions",
+        "node --test --test-timeout=200000 --test-reporter=spec --test-reporter-destination=stdout " +
+            "--test-reporter=junit --test-reporter-destination=build/reports/firebase/admin-operations.xml " +
+            "tests/firebase/phase3.admin-operations.test.mjs",
+    )
+}
+
+tasks.register<Exec>("testFirebaseAdminBrowser") {
+    group = "verification"
+    description = "Runs the compiled Admin browser suite against demo-treep."
+    dependsOn(compileFirebaseFunctions)
+    mustRunAfter("testFirebaseAdminOperations", "testFirebaseRegressions")
+    workingDir(rootDir)
+    environment.remove("FIREBASE_TOKEN")
+    environment.remove("GOOGLE_APPLICATION_CREDENTIALS")
+    environment("FUNCTIONS_DISCOVERY_TIMEOUT", "60")
+    commandLine("npm", "run", "test:admin:ui:compiled")
+}
+
 tasks.register<Exec>("testFirebaseRegressions") {
     group = "verification"
     description = "Runs existing demo-treep identity and Firebase Rules regression tests."

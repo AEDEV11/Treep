@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 3 — Super Admin operations oversight
+
+- Added a protected, read-only operator directory and scoped vehicle, driver, route, trip and audit views.
+- Added local browser coverage for the oversight workspace and preserved the existing verification flow.
+
 ## Phase 3 — Partner operations summary
 
 - Added backend-derived operational counts and setup alerts to the Partner owner workspace.

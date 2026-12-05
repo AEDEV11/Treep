@@ -20,6 +20,7 @@ import { InlineAlert } from "./components/AdminUI";
 import type { AdminFilters, DashboardCounts, PlatformRole, RequestRow, ReviewIntent, VerificationDetail } from "./types";
 
 const OverviewPage = lazy(() => import("./pages/OverviewPage"));
+const OperationsPage = lazy(() => import("./pages/OperationsPage"));
 const VerificationQueuePage = lazy(() => import("./pages/VerificationQueuePage"));
 const VerificationDrawer = lazy(() => import("./components/VerificationDrawer"));
 const ReviewConfirmationDialog = lazy(() => import("./components/ReviewConfirmationDialog"));
@@ -462,10 +463,11 @@ export default function App({ firebase, configError }: Props) {
     loadRecent();
   };
 
+  const workspaceView = view === "operations" && role !== "SUPER_ADMIN" ? "overview" : view;
   return (
     <>
-      <AdminShell user={user} role={role} view={view} onNavigate={setView} onSignOut={() => void signOutAdmin()} inert={Boolean(selectedId)}>
-        <div className="page-intro">
+      <AdminShell user={user} role={role} view={workspaceView} onNavigate={setView} onSignOut={() => void signOutAdmin()} inert={Boolean(selectedId)}>
+        {workspaceView !== "operations" && <div className="page-intro">
           <div>
             <p className="eyebrow"><span className="eyebrow__line" />VERIFICATION OPERATIONS</p>
             <h2>{view === "overview" ? "A clear view of verification" : "Review applications with confidence"}</h2>
@@ -476,13 +478,14 @@ export default function App({ firebase, configError }: Props) {
           {view === "verifications" && <button className="button button--secondary" type="button" onClick={refreshQueue} disabled={queueLoading}>
             <RefreshCw className={queueLoading ? "icon-spin" : ""} aria-hidden="true" />Refresh queue
           </button>}
-        </div>
+        </div>}
 
         {actionError && !selectedId && <InlineAlert tone="error" onDismiss={() => setActionError(null)}>{actionError}</InlineAlert>}
         {actionMessage && <InlineAlert tone="success" onDismiss={() => setActionMessage(null)}>{actionMessage}</InlineAlert>}
 
         <Suspense fallback={<div className="page-loading-placeholder" role="status">Loading workspace…</div>}>
-          {view === "overview" ? <OverviewPage
+          {workspaceView === "operations" ? <OperationsPage key={user.uid} call={call} />
+            : workspaceView === "overview" ? <OverviewPage
             counts={counts}
             dashboardLoading={dashboardLoading}
             dashboardError={dashboardError}

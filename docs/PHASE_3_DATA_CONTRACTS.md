@@ -57,6 +57,10 @@ The manifest callable reads one trip at a time. Its summary contains departure t
 
 The owner-only dashboard returns registered vehicles, eligible active drivers, active routes, upcoming scheduled and published trips, confirmed manual bookings on those trips and seats available. It derives these numbers from current operator records without exposing booking details. The server also reports whether a valid turnaround buffer is configured.
 
+## Super Admin operational oversight
+
+The existing Super Admin role can page through the operator directory and a selected operator's vehicles, driver records, routes, trips and newest audit events. Callable projections omit private verification documents, passenger records, contact information, audit reasons and operational editing actions. The server validates the current role and claims on each request. Audit results are scoped by operator ID and sorted by server event time.
+
 ## Contracts for subsequent batches
 
 | Data | Required invariant |

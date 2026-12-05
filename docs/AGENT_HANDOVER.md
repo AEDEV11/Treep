@@ -8,6 +8,12 @@ Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner 
 
 Dependency advisories, App Check and infrastructure readiness, and legal, privacy and retention obligations remain open as separate production-readiness items. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval. Follow [the Phase 3 checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md). The continuation notes below are historical.
 
+## Phase 3 Super Admin operations checkpoint
+
+The Super Admin web workspace exposes a read-only operator directory and scoped vehicle, driver, route, trip and audit pages. The authorization test passed against `demo-treep`, including verification-staff denial, stale role-version denial, scoped audit ordering and private-field exclusion. Admin and Public web builds passed. `testFirebaseAdminBrowser` returned exit 1 on its first run. Subsequent IDE Gradle calls timed out, including a separate attempt to stage the emulator cache. The Public browser suite stopped at launch because the IDE terminal could not see the installed Playwright Chromium cache. No screenshot from the new oversight view was produced.
+
+Next rerun `testFirebaseAdminBrowser`, the Public Playwright suite without the screenshot-capture case, `testFirebaseRegressions`, and connected Android UI tests when the respective runner and device are available. Pilot locality catalog data and an approved turnaround value remain environment inputs. Keep live deployment and Phase 4 outside this batch.
+
 ## Phase 3 Partner dashboard checkpoint
 
 Partner owners see registered vehicles, active drivers, upcoming scheduled and published trips, confirmed passenger bookings and available seats. The summary provides missing-setup messages and a refresh action. The values come from the authorized operator's data. `testFirebasePartnerDashboard` and the Partner dev APK passed in Android Studio. The next batch is read-only Super Admin oversight.

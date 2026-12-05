@@ -32,6 +32,8 @@ Phase 3 trips live under `operators/{operatorId}/trips`. They snapshot the route
 
 Trip subcollections `manualBookings` and `manualPassengerKeys` are server-owned. Name, contact, pickup and drop-off details remain within the booking record, while audit events contain the IDs and transition only. The trip row owns the authoritative seat counters.
 
+Phase 3 operational audit events carry `operatorId` for scoped oversight. The `auditLogs` index orders each operator's events by `eventAt` descending. Admin API projections omit audit reasons and passenger details.
+
 ## Data and authorization invariants
 
 - Firebase UID is the canonical person key; a user may have Passenger and Partner capability on the same account.

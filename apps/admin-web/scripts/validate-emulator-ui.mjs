@@ -222,6 +222,27 @@ async function createSyntheticFixture() {
     }
   });
   await batch.commit();
+  const opsId = "aaa-phase3-browser-operator";
+  const ops = db.collection("operators").doc(opsId);
+  await Promise.all([
+    ops.set({ displayName: "Synthetic Operations Fleet", partnerType: "FLEET_OPERATOR", status: "ACTIVE", verificationStatus: "APPROVED" }),
+    ops.collection("vehicles").doc("TST890").set({ plate: "TST890", label: "Synthetic Operations Van", status: "ACTIVE" }),
+    ops.collection("routes").doc("test-ops-route").set({
+      name: "Synthetic Operations Route", status: "ACTIVE", origin: { label: "Origin" }, destination: { label: "Destination" },
+    }),
+    ops.collection("trips").doc("test-ops-trip").set({
+      routeName: "Synthetic Operations Route", plate: "TST890", status: "PUBLISHED", departureAt: now + 3600000,
+      passengerName: "Private oversight fixture",
+    }),
+    db.doc(`operatorMembers/${opsId}_synthetic-ops-driver`).set({
+      operatorId: opsId, uid: "synthetic-ops-driver", role: "ASSIGNED_DRIVER", status: "ACTIVE",
+    }),
+    db.doc("users/synthetic-ops-driver").set({ displayName: "Synthetic Operations Driver", accountStatus: "ACTIVE" }),
+    db.doc("auditLogs/synthetic-ops-publish").set({
+      operatorId: opsId, action: "TRIP_PUBLISHED", targetId: "test-ops-trip", actorRole: "OPERATOR_OWNER",
+      eventAt: Timestamp.fromMillis(now),
+    }),
+  ]);
 
   await uploadBytes(ref(storage, documentPath), new TextEncoder().encode(
     "%PDF-1.4\n% synthetic emulator-only Treep Admin UI fixture\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n",
@@ -360,13 +381,14 @@ async function run() {
     env: viteEnvironment,
     stdio: "inherit",
   });
-  const browser = await chromium.launch({ headless: true });
+  let browser;
   let page;
   const browserErrors = [];
   const expectedBrowserErrors = [];
   const assetFailures = [];
   try {
     await waitForServer(vite);
+    browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-PH", timezoneId: "Asia/Manila" });
     page = await context.newPage();
     page.setDefaultTimeout(30_000);
@@ -432,6 +454,34 @@ async function run() {
     await page.getByRole("heading", { name: "Recent applications" }).waitFor();
     await screenshot(page, "dashboard-1440x900");
     await assertAxe(page, "dashboard");
+
+    await page.getByRole("button", { name: "Operations oversight" }).click();
+    await page.getByRole("heading", { name: "Operator directory" }).waitFor();
+    await page.getByRole("button", { name: "View Synthetic Operations Fleet" }).click();
+    await page.getByText("Synthetic Operations Van", { exact: true }).waitFor();
+    const operationsSection = page.getByLabel("Operational records");
+    await operationsSection.selectOption("drivers");
+    await page.getByText("Synthetic Operations Driver", { exact: true }).waitFor();
+    await operationsSection.selectOption("routes");
+    await page.getByText("Origin → Destination", { exact: true }).waitFor();
+    await operationsSection.selectOption("trips");
+    await page.getByRole("table", { name: "Trips" }).getByText("Synthetic Operations Route", { exact: true }).waitFor();
+    assert.equal(await page.getByText("Private oversight fixture", { exact: true }).count(), 0);
+    await operationsSection.selectOption("audit");
+    await page.getByText(/trip published/i).waitFor();
+    await assertAxe(page, "operations oversight");
+    const operationsArtifacts = path.join(repoRoot, "build/reports/firebase");
+    await mkdir(operationsArtifacts, { recursive: true });
+    await page.screenshot({ path: path.join(operationsArtifacts, "admin-operations-desktop.png"), animations: "disabled" });
+    const operationsMobile = { width: 390, height: 844 };
+    await page.setViewportSize(operationsMobile);
+    await assertNoHorizontalOverflow(page, "operations oversight", operationsMobile);
+    await assertAxe(page, "mobile operations oversight");
+    await page.screenshot({ path: path.join(operationsArtifacts, "admin-operations-mobile.png"), animations: "disabled" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("button", { name: "Dashboard" }).click();
+    await page.getByRole("article", { name: "Awaiting review: 16" }).waitFor();
+    console.log("PASS operations oversight uses authorized emulator records");
 
     await page.route("**/getVerificationDashboard", async (route) => {
       try {
@@ -650,7 +700,7 @@ async function run() {
     console.log(`ADMIN UID ${fixture.adminUid} (synthetic demo-treep emulator only)`);
   } finally {
     await page?.unrouteAll({ behavior: "ignoreErrors" }).catch(() => {});
-    await browser.close();
+    await browser?.close();
     vite.kill("SIGTERM");
     await deleteApp(getAdminApps().find((app) => app.name === `admin-ui-bootstrap-${runId}`)).catch(() => {});
   }

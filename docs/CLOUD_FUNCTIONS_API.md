@@ -68,4 +68,7 @@ Inputs are object/schema validated, strings bounded, IDs format-checked, user in
 
 | `getOperatorOperationsDashboard` | Approved owner | `operatorId`. Returns current operator counters and turnaround readiness from a read-only transaction. |
 
+| `listAdminOperators` | Current Super Admin | Optional `after`. Returns a bounded operator directory page with identifiers, display names and status. |
+| `listAdminOperatorRecords` | Current Super Admin | `operatorId`, `section` and optional `after`. Sections are vehicles, drivers, routes, trips and audit. Returns only the selected operator's allowlisted summary fields. |
+
 See [Phase 3 operational data contracts](PHASE_3_DATA_CONTRACTS.md) for the vehicle callable request and response contracts.

@@ -10,12 +10,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  Truck,
   X,
   type LucideIcon,
 } from "lucide-react";
 import logoUrl from "@treep/branding/treep_logo.webp";
 
-export type AdminView = "overview" | "verifications";
+export type AdminView = "overview" | "verifications" | "operations";
 
 type AdminShellProps = {
   user: User;
@@ -34,7 +35,10 @@ const navigation = [
   },
   {
     label: "Operations",
-    items: [{ id: "verifications", label: "Verification requests", icon: ClipboardCheck }],
+    items: [
+      { id: "verifications", label: "Verification requests", icon: ClipboardCheck },
+      { id: "operations", label: "Operations oversight", icon: Truck },
+    ],
   },
 ] satisfies Array<{ label: string; items: Array<{ id: AdminView; label: string; icon: LucideIcon }> }>;
 
@@ -49,7 +53,7 @@ export function AdminShell({ user, role, view, onNavigate, onSignOut, children, 
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
-  const currentPage = view === "overview" ? "Dashboard" : "Verification requests";
+  const currentPage = view === "overview" ? "Dashboard" : view === "operations" ? "Operations oversight" : "Verification requests";
   const accountName = user.displayName || user.email || "Administrator";
   const initials = useMemo(() => {
     const parts = accountName.split(/[\s@._-]+/).filter(Boolean);
@@ -136,7 +140,7 @@ export function AdminShell({ user, role, view, onNavigate, onSignOut, children, 
           {navigation.map((group) => (
             <div className="navigation-group" key={group.label}>
               <p className="navigation-group__label">{group.label}</p>
-              {group.items.map(({ id, label, icon: Icon }) => (
+              {group.items.filter(({ id }) => id !== "operations" || role === "SUPER_ADMIN").map(({ id, label, icon: Icon }) => (
                 <button
                   className={`navigation-link ${view === id ? "is-active" : ""}`}
                   type="button"
