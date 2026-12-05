@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { initializeTreepFirebase, type TreepWebFirebaseServices } from "@treep/firebase-web";
-import App from "./App";
+import type { TreepWebFirebaseServices } from "@treep/firebase-web";
 
 const firebaseConfig = {
   mode: import.meta.env.MODE,
@@ -21,17 +20,26 @@ const firebaseConfig = {
     : import.meta.env.VITE_TREEP_FIREBASE_APP_CHECK_SITE_KEY,
 };
 
-let firebase: TreepWebFirebaseServices | null = null;
-let configError: string | null = null;
-try {
-  firebase = initializeTreepFirebase(firebaseConfig);
-  if (!firebase) configError = "Treep Admin Firebase configuration is missing for this environment.";
-} catch (error) {
-  configError = error instanceof Error ? error.message : "Treep Admin Firebase configuration is invalid.";
+async function startAdmin() {
+  const [{ initializeTreepFirebase }, { default: App }] = await Promise.all([
+    import("@treep/firebase-web"),
+    import("./App"),
+  ]);
+
+  let firebase: TreepWebFirebaseServices | null = null;
+  let configError: string | null = null;
+  try {
+    firebase = initializeTreepFirebase(firebaseConfig);
+    if (!firebase) configError = "Treep Admin Firebase configuration is missing for this environment.";
+  } catch (error) {
+    configError = error instanceof Error ? error.message : "Treep Admin Firebase configuration is invalid.";
+  }
+
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App firebase={firebase} configError={configError} />
+    </StrictMode>,
+  );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App firebase={firebase} configError={configError} />
-  </StrictMode>,
-);
+void startAdmin();
