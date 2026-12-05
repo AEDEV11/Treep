@@ -72,7 +72,7 @@ android {
             buildConfigField("boolean", "FIREBASE_DEBUG_APP_CHECK", (!useEmulators && debugAppCheck).toString())
             val clientConfig = if (useEmulators) emptyMap() else readLiveClientConfig("com.aedev.treep.partner.dev")
             buildConfigField("String", "FIREBASE_PROJECT_ID", buildConfigString(if (useEmulators) "demo-treep" else clientConfig.getValue("projectId")))
-            buildConfigField("String", "FIREBASE_API_KEY", buildConfigString(if (useEmulators) "demo-api-key" else clientConfig.getValue("apiKey")))
+            buildConfigField("String", "FIREBASE_API_KEY", buildConfigString(if (useEmulators) "AIzaSyD00000000000000000000000000000000" else clientConfig.getValue("apiKey")))
             buildConfigField("String", "FIREBASE_APPLICATION_ID", buildConfigString(if (useEmulators) "1:000000000000:android:0000000000000000" else clientConfig.getValue("appId")))
             buildConfigField("String", "FIREBASE_STORAGE_BUCKET", buildConfigString(if (useEmulators) "demo-treep.appspot.com" else clientConfig.getValue("bucket")))
             buildConfigField("String", "FIREBASE_WEB_CLIENT_ID", buildConfigString(clientConfig["webClientId"].orEmpty()))
