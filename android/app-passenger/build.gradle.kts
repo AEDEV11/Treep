@@ -37,24 +37,28 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             buildConfigField("String", "TREEP_ENVIRONMENT", "\"DEVELOPMENT\"")
-            require(layout.projectDirectory.file("src/dev/google-services.json").asFile.isFile) {
-                "Development requires its app-specific src/dev/google-services.json."
-            }
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             buildConfigField("String", "TREEP_ENVIRONMENT", "\"STAGING\"")
+            if (!layout.projectDirectory.file("src/staging/google-services.json").asFile.isFile) {
+                resValue("string", "default_web_client_id", "")
+            }
         }
         create("prod") {
             dimension = "environment"
             buildConfigField("String", "TREEP_ENVIRONMENT", "\"PRODUCTION\"")
+            if (!layout.projectDirectory.file("src/prod/google-services.json").asFile.isFile) {
+                resValue("string", "default_web_client_id", "")
+            }
         }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     compileOptions {
@@ -66,6 +70,29 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+val verifyDevGoogleServices = tasks.register("verifyDevGoogleServices") {
+    val devConfigFile = project.layout.projectDirectory.file("src/dev/google-services.json").asFile
+    doFirst {
+        require(devConfigFile.isFile) {
+            "Development requires its app-specific src/dev/google-services.json."
+        }
+    }
+}
+
+tasks.configureEach {
+    if ((name.startsWith("preDev") && name.endsWith("Build")) ||
+        (name.startsWith("processDev") && name.endsWith("GoogleServices"))
+    ) {
+        dependsOn(verifyDevGoogleServices)
+    }
+    if (name.startsWith("processStaging") && name.endsWith("GoogleServices")) {
+        enabled = project.layout.projectDirectory.file("src/staging/google-services.json").asFile.isFile
+    }
+    if (name.startsWith("processProd") && name.endsWith("GoogleServices")) {
+        enabled = project.layout.projectDirectory.file("src/prod/google-services.json").asFile.isFile
     }
 }
 

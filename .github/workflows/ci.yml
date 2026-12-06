@@ -18,19 +18,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK platform
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
       - name: Build app variants and run JVM tests
         run: >-
           ./gradlew
-          :android:app-passenger:assembleDevDebug
           :android:app-passenger:assembleStagingDebug
-          :android:app-partner:assembleDevDebug
           :android:app-partner:assembleStagingDebug
+          :android:app-partner:testStagingDebugUnitTest
+          :core:common:test
           :core:designsystem:testDebugUnitTest
           :core:firebase:testDebugUnitTest
+          :core:identity:testDebugUnitTest
 
   web-and-emulators:
     name: Web builds and Firebase Emulator checks
