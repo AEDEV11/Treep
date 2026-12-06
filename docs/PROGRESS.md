@@ -1,5 +1,21 @@
 # Project progress
 
+## Partner UI redesign continuation — 6 December 2026
+
+Trips now occupies the workspace bottom tab with saved draft/step state and contextual navigation; Profile has organized partner, preference, and account sections with an existing-contract language update. The Profile and KPI previews rendered. Partner APK/test APK, Partner/Passenger compilation and lint, shared JVM tasks, and diff validation passed; instrumentation did not run. The current working-tree APK is 24,324,134 bytes with SHA-256 `da53675937626e17e385b42040d778f3c30056232a888ad20ae88545c0df20c3`; it is not approved or installed. PNG capture, all-screen visual review, device checks, cryptographic signature and Firebase-resource verification remain open. See [the redesign report](PARTNER_UI_UX_REDESIGN_REPORT.md). Phase 3 stays paused; no live write, deployment, or push occurred.
+
+
+## Latest live Partner acceptance — 6 December 2026
+
+- The owner reported installing the current Partner devDebug build through Android Studio. The foreground app is `com.aedev.treep.partner.dev`, shows Approved / Independent driver, and now exposes Trips, Routes and fares, Driver–vehicle assignments, Drivers, and Vehicles. Android Studio UI state reports Android user `u0`. The earlier owner checkpoint described this workspace as a work profile; that profile discrepancy remains unresolved.
+- The locally available candidate remains 23,441,040 bytes with SHA-256 `ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017`, package/version `com.aedev.treep.partner.dev` / 1 (`0.1.0`). The previous checkpoint records signer SHA-256 `82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899` and Firebase project/app `treep-c0e36` / `1:385697829243:android:ac8b353703052c6ecfadde`. The IDE shell's `adb devices -l` listed no device, so the current installation's APK hash, signer, and profile could not be re-read. The app's successful route callable is live UI evidence, but not an installed-APK byte comparison.
+- Created one active synthetic route, `Synthetic Sablayan-Santa Cruz-Mamburao`, with Sablayan → Santa Cruz → Mamburao and fares 15000, 10000, and 25000 centavos for the three forward pairs. The first save displayed a generic failure; one identical idempotent retry succeeded. The route list and edit view read back one active route and all three fare pairs.
+- The Assignment list and candidate-loading flows returned generic errors. The post-route dashboard refresh and Trips list also returned generic errors. Their client UI hides callable status; do not repeat those reads under this principal because the failures may be authorization denials. No assignment or trip draft was created. A trip draft attempt would repeat the failed assignment read.
+- No trip publication, manual booking, manifest, passenger-discovery probe, Admin document preview, Rules read, deployment, or cleanup occurred. Passenger-discovery isolation remains unproven, so publication is still blocked. The Admin browser host was unavailable, and the IDE shell had no ADB device or usable Firebase CLI identity.
+- No app source, Firebase configuration, Rules, App Check, IAM, or deployment changes were made. Phase 3 remains **BLOCKED**; Phase 4 has not started.
+
+
+
 ## Phase 3 navigation and candidate update — 6 December 2026
 
 - Confirmed Routes/Assignments are implemented and role-gated; the source usability defect was the trip draft's missing setup links and non-saveable form state.

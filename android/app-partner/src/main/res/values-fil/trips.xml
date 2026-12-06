@@ -26,4 +26,24 @@
     <string name="trip_arrival">Tinatayang pagdating</string>
     <string name="trip_cutoff">Huling oras ng pag-book</string>
     <string name="trip_save">I-save ang draft</string>
+    <string name="trip_arrival_summary">Darating sa %1$s, oras sa Pilipinas</string>
+    <string name="trip_choose_time">Pumili ng oras</string>
+    <string name="trip_set_time">Itakda ang oras</string>
+    <string name="trip_discard_title">Itapon ang draft na biyahe?</string>
+    <string name="trip_discard_message">Mawawala ang hindi pa na-save na detalye ng biyahe.</string>
+    <string name="trip_discard">Itapon ang draft</string>
+    <string name="trip_step">Hakbang %1$d sa 3</string>
+    <string name="trip_step_route">Ruta at pagtatalaga</string>
+    <string name="trip_step_schedule">Iskedyul at kapasidad</string>
+    <string name="trip_step_review">Suriin ang draft</string>
+    <string name="trip_search_routes">Maghanap ng ruta o hintuan</string>
+    <string name="trip_selected">Napili</string>
+    <string name="trip_select_route">Piliin ang ruta</string>
+    <string name="trip_select_assignment">Piliin ang pagtatalaga</string>
+    <string name="trip_continue">Magpatuloy</string>
+    <string name="trip_select_prerequisites">Pumili ng aktibong ruta at pagtatalaga upang magpatuloy.</string>
+    <string name="trip_philippine_time">Lahat ng oras ay oras sa Pilipinas.</string>
+    <string name="trip_schedule_guidance">Magtakda ng wastong pag-alis, mas huling pagdating, huling oras ng pag-book bago o kasabay ng pag-alis, at kahit isang upuan.</string>
+    <string name="trip_cutoff_summary">Magsasara ang pag-book sa %1$s, oras sa Pilipinas</string>
+    <string name="partner_saved_refresh_failed">Na-save, ngunit hindi ma-refresh ang listahan. I-refresh upang makita ang pinakabagong katayuan.</string>
 </resources>

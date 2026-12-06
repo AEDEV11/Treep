@@ -14,10 +14,15 @@
     <string name="route_fares">Talaan ng pamasahe</string>
     <string name="route_pickup">Hintuan ng pagsundo</string>
     <string name="route_dropoff">Hintuan ng pagbaba</string>
-    <string name="route_centavos">Pamasahe sa sentimo</string>
+    <string name="route_centavos">Pamasahe sa PHP</string>
     <string name="route_apply_fare">Itakda ang pamasahe</string>
     <string name="route_remove_fare">Alisin ang pamasahe</string>
     <string name="route_save">I-save ang ruta</string>
     <string name="route_pair">%1$s hanggang %2$s</string>
-    <string name="route_fare_summary">%1$d sentimo</string>
+    <string name="route_fare_summary">₱%1$s</string>
+    <string name="route_select_locality">Pumili ng aprubadong lokalidad</string>
+    <string name="route_search_locality">Maghanap ng lokalidad</string>
+    <string name="route_move_earlier">Ilipat pataas</string>
+    <string name="route_move_later">Ilipat pababa</string>
+    <string name="route_reorder_fares_note">Ang paglilipat ng hintuan ay mag-aalis ng pamasahe kapag nauuna na ang babaan sa sakayan. Suriin ang pamasahe bago mag-save.</string>
 </resources>

@@ -11,4 +11,14 @@
     <string name="ops_no_drivers">Add or activate a driver to create an assignment.</string>
     <string name="ops_no_routes">Create an active route and fares before scheduling trips.</string>
     <string name="ops_no_turnaround">An administrator needs to configure the turnaround buffer before you can publish trips.</string>
+    <string name="ops_upcoming_title">Upcoming operations</string>
+    <string name="ops_stale">Could not refresh. Showing the last loaded figures.</string>
+    <string name="ops_retry">Refresh</string>
+    <string name="ops_scheduled_label">Scheduled trips</string>
+    <string name="ops_published_label">Published trips</string>
+    <string name="ops_vehicles_label">Registered vehicles</string>
+    <string name="ops_drivers_label">Active drivers</string>
+    <string name="ops_bookings_label">Confirmed bookings</string>
+    <string name="ops_available_label">Available seats</string>
+    <string name="ops_setup_title">Finish setup</string>
 </resources>

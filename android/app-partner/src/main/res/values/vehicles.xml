@@ -16,4 +16,6 @@
     <string name="vehicle_back">Back</string>
     <string name="vehicle_seats">%1$d passenger seats</string>
     <string name="vehicle_saved">Vehicle saved.</string>
+    <string name="vehicle_refresh_error">Vehicle saved, but the list could not refresh. Refresh to see the latest details.</string>
+    <string name="vehicle_empty_help">Register your first vehicle to make it available for assignments and trips.</string>
 </resources>

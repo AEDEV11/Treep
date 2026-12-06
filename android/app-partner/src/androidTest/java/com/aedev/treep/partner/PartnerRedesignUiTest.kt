@@ -18,7 +18,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -75,6 +74,23 @@ class PartnerRedesignUiTest {
         assertNull(parsePartnerApplicationType("ASSIGNED_DRIVER"))
         assertNull(parsePartnerApplicationType("FUTURE_PARTNER_TYPE"))
         assertNull(parsePartnerApplicationType(null))
+    }
+
+    @Test
+    fun fareInputUsesExactCentavosAndRejectsExtraPrecision() {
+        assertEquals(15000L, parseFarePesos("150"))
+        assertEquals(15025L, parseFarePesos("150.25"))
+        assertNull(parseFarePesos("150.251"))
+        assertNull(parseFarePesos("-1"))
+    }
+
+    @Test
+    fun tripTimeConvertsPhilippineCrossMidnightScheduleToUtc() {
+        val departure = parseTripTime("2026-12-10 23:30")
+        val arrival = parseTripTime("2026-12-11 01:30")
+        assertEquals(2 * 60 * 60 * 1000L, arrival!! - departure!!)
+        assertEquals("2026-12-11 01:30", displayTripTime(arrival))
+        assertNull(parseTripTime("2026-02-30 01:30"))
     }
 
     @Test
@@ -149,9 +165,10 @@ class PartnerRedesignUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Finish your partner application to continue.").assertIsDisplayed()
+        composeRule.onNodeWithText("Verification required").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Manage").assertCountEquals(0)
+        composeRule.onNodeWithText("Profile").performClick()
         composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
-        composeRule.onAllNodesWithText("Manage operations").assertCountEquals(0)
     }
 
     @Test
@@ -170,7 +187,7 @@ class PartnerRedesignUiTest {
                     membershipRole = "OPERATOR_OWNER",
                     onSettings = {},
                     onInvite = {},
-                    onTrips = {},
+                    tripsContent = { _ -> },
                     onRoutes = {},
                     onAssignments = {},
                     onDrivers = {},
@@ -179,13 +196,16 @@ class PartnerRedesignUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Your partner verification is approved.").assertIsDisplayed()
-        composeRule.onNodeWithText("Invite an assigned driver").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Approved").assertIsDisplayed()
+        composeRule.onNodeWithText("Quick actions").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Routes and fares").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Trips").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Drivers").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Vehicles").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Manage").performClick()
+        composeRule.onNodeWithText("Manage operations").assertIsDisplayed()
+        composeRule.onNodeWithText("Profile").performClick()
+        composeRule.onNodeWithText("Invite an assigned driver").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -199,7 +219,7 @@ class PartnerRedesignUiTest {
                     membershipRole = "INDEPENDENT_DRIVER",
                     onSettings = {},
                     onInvite = null,
-                    onTrips = {},
+                    tripsContent = { _ -> },
                     onRoutes = {},
                     onAssignments = {},
                     onDrivers = {},
@@ -208,10 +228,12 @@ class PartnerRedesignUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Manage operations").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Manage").performClick()
+        composeRule.onNodeWithText("Manage operations").assertIsDisplayed()
         composeRule.onNodeWithText("Routes and fares").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Vehicles").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Profile").performClick()
         composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
     }
 
@@ -226,17 +248,18 @@ class PartnerRedesignUiTest {
                     membershipRole = "ASSIGNED_DRIVER",
                     onSettings = {},
                     onInvite = null,
-                    onTrips = {},
+                    tripsContent = { _ -> },
                     onAssignments = {},
                 )
             }
         }
 
-        composeRule.onNodeWithText("Trips").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Manage").performClick()
         composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
         composeRule.onAllNodesWithText("Routes and fares").assertCountEquals(0)
         composeRule.onAllNodesWithText("Drivers").assertCountEquals(0)
         composeRule.onAllNodesWithText("Vehicles").assertCountEquals(0)
+        composeRule.onNodeWithText("Profile").performClick()
         composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
     }
 
@@ -316,18 +339,14 @@ class PartnerRedesignUiTest {
         composeRule.onNodeWithText("Set up routes").performScrollTo().performClick()
         composeRule.onNodeWithText("Save local test route").performClick()
         composeRule.onNodeWithText("Refresh route and assignment options").performScrollTo().performClick()
-        composeRule.onNodeWithText("Test Sablayan–Santa Cruz–Mamburao").performScrollTo().performClick()
+        composeRule.onNodeWithText("Select route").performScrollTo().performClick()
         composeRule.onNodeWithText("Set up driver–vehicle assignments").performScrollTo().performClick()
         composeRule.onNodeWithText("Save local test assignment").performClick()
         composeRule.onNodeWithText("Refresh route and assignment options").performScrollTo().performClick()
-        composeRule.onNodeWithText("Synthetic Independent Driver · TSTVEH001").performScrollTo().performClick()
-
-        val fields = composeRule.onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("2026-12-10 09:00")
-        fields[1].performTextInput("2026-12-10 13:00")
-        fields[2].performTextInput("2026-12-10 08:00")
-        fields[3].performTextInput("12")
-        composeRule.onNodeWithText("Save draft").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithText("Select assignment").performScrollTo().performClick()
+        composeRule.onNodeWithText("Continue").performScrollTo().assertIsEnabled()
+        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithText("Schedule and capacity").assertIsDisplayed()
     }
 
     @Test

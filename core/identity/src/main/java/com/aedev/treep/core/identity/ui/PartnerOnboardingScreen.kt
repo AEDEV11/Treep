@@ -527,8 +527,12 @@ fun PartnerOnboardingScreen(
                         TreepDivider()
                         ReviewSummaryRow(
                             stringResource(R.string.identity_section_address),
-                            listOf(addressLine, barangay, city, province, postalCode.takeIf { it.isNotBlank() })
-                                .filterNotNull()
+                            listOfNotNull(
+                                addressLine,
+                                barangay,
+                                city,
+                                province,
+                                postalCode.takeIf { it.isNotBlank() })
                                 .joinToString(", "),
                         )
                     }
@@ -661,7 +665,6 @@ fun AssignedDriverInvitationScreen(
     onAccepted: () -> Unit,
 ) {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var token by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -777,10 +780,10 @@ fun InviteAssignedDriverScreen(
                 .padding(horizontal = TreepSpacing.screenHorizontal, vertical = TreepSpacing.large),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TreepSectionHeader(
-                eyebrow = stringResource(R.string.identity_eyebrow_operations),
-                title = stringResource(R.string.identity_invite_title),
-                subtitle = stringResource(R.string.identity_invite_subtitle),
+            Text(
+                text = stringResource(R.string.identity_invite_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = extended.muted,
             )
 
             error?.let {
@@ -883,11 +886,6 @@ fun InviteAssignedDriverScreen(
                 )
             }
 
-            TreepTextAction(
-                text = stringResource(R.string.identity_back),
-                leadingIcon = TreepIcons.ArrowBack,
-                onClick = onBack,
-            )
         }
     }
 }

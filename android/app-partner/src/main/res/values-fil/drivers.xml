@@ -9,4 +9,5 @@
     <string name="driver_unavailable">Hindi maaaring italaga</string>
     <string name="driver_deactivate">I-deactivate ang drayber</string>
     <string name="driver_activate">I-activate ang drayber</string>
+    <string name="driver_status_confirm">Baguhin ang aktibong katayuan ni %1$s?</string>
 </resources>

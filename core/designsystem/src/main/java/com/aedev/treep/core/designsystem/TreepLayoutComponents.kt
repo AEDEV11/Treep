@@ -264,13 +264,12 @@ fun TreepBottomNavigation(
                     },
                     label = {
                         Text(
-                            modifier = Modifier.fillMaxWidth(),
                             text = destination.label,
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             ),
-                            maxLines = 2,
-                            softWrap = true,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     },

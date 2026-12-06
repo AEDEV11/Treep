@@ -11,4 +11,14 @@
     <string name="ops_no_drivers">Magdagdag o mag-activate ng drayber para gumawa ng pagtatalaga.</string>
     <string name="ops_no_routes">Gumawa ng aktibong ruta at mga pamasahe bago mag-iskedyul.</string>
     <string name="ops_no_turnaround">Kailangang itakda ng administrator ang pagitan ng mga biyahe bago ka makapag-publish.</string>
+    <string name="ops_upcoming_title">Mga paparating na operasyon</string>
+    <string name="ops_stale">Hindi ma-refresh. Ipinapakita ang huling na-load na bilang.</string>
+    <string name="ops_retry">I-refresh</string>
+    <string name="ops_scheduled_label">Naka-iskedyul na biyahe</string>
+    <string name="ops_published_label">Nai-publish na biyahe</string>
+    <string name="ops_vehicles_label">Rehistradong sasakyan</string>
+    <string name="ops_drivers_label">Aktibong drayber</string>
+    <string name="ops_bookings_label">Kumpirmadong booking</string>
+    <string name="ops_available_label">Magagamit na upuan</string>
+    <string name="ops_setup_title">Kumpletuhin ang paghahanda</string>
 </resources>

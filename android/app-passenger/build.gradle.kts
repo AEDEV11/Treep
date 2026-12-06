@@ -24,6 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.aedev.treep"
         minSdk = libs.versions.min.sdk.get().toInt()
+        //noinspection OldTargetApi
         targetSdk = libs.versions.target.sdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"

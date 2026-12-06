@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name" translatable="false">Treep Partner</string>
+    <string name="partner_loading">Loading workspace…</string>
+    <string name="partner_manage_operations">Manage operations</string>
+    <string name="partner_manage_tab">Manage</string>
+    <string name="partner_quick_actions">Quick actions</string>
+    <string name="partner_profile_partner_info">Partner information</string>
+    <string name="partner_profile_verification">Verification details</string>
+    <string name="partner_profile_membership">Operator membership</string>
+    <string name="partner_profile_preferences">Preferences</string>
+    <string name="partner_profile_account_info">Account and information</string>
+    <string name="partner_profile_language_error">Couldn’t update language. Try again.</string>
+    <string name="partner_saving">Saving…</string>
+    <string name="partner_updating">Updating…</string>
+    <string name="partner_deleting">Deleting…</string>
+    <string name="partner_cancelling">Cancelling…</string>
+    <string name="partner_publishing">Publishing…</string>
+    <string name="partner_ending_assignment">Ending assignment…</string>
+    <string name="partner_mutation_wait">Please wait while we apply your changes.</string>
+    <string name="partner_select_date_time">Tap to choose date &amp; time</string>
+    <string name="partner_pick_date">Select date</string>
+    <string name="partner_pick_time">Select time</string>
+    <string name="partner_status_label">Status</string>
+    <plurals name="partner_stop_count">
+        <item quantity="one">%1$d stop</item>
+        <item quantity="other">%1$d stops</item>
+    </plurals>
+    <plurals name="partner_fare_count">
+        <item quantity="one">%1$d fare</item>
+        <item quantity="other">%1$d fares</item>
+    </plurals>
+    <string name="partner_items_count">%1$d total</string>
 </resources>

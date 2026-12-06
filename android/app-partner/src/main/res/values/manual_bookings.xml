@@ -19,4 +19,8 @@
     <string name="manual_choose_fare">Choose fare pair</string>
     <string name="manual_fare_pair">%1$s to %2$s · PHP %3$s per seat</string>
     <string name="manual_save">Save booking</string>
+    <string name="manual_passenger_section">Passenger information</string>
+    <string name="manual_journey_section">Pickup and drop-off</string>
+    <string name="manual_estimated_fare">Fare for selected seats: PHP %1$s</string>
+    <string name="manual_platform_fee">Manual booking platform fee: PHP 0.00</string>
 </resources>

@@ -111,6 +111,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun IdentityLoadingScreen(
@@ -505,7 +506,7 @@ fun PhoneAuthenticationScreen(
         while (SystemClock.elapsedRealtime() < resendAt) {
             val milliseconds = (resendAt - SystemClock.elapsedRealtime()).coerceAtLeast(0)
             remainingSeconds = ((milliseconds + 999L) / 1_000L).toInt()
-            delay(1_000L)
+            delay(1_000L.milliseconds)
         }
         remainingSeconds = 0
     }
@@ -1684,7 +1685,7 @@ fun VerificationStatusScreen(
     onOpenSettings: () -> Unit,
 ) {
     val status = session.latestVerification?.status
-    val (badgeLabel, tone) = when (status?.name) {
+    val [badgeLabel, tone] = when (status?.name) {
         "DRAFT" -> stringResource(R.string.identity_status_draft) to TreepStatusTone.Neutral
         "SUBMITTED" -> stringResource(R.string.identity_status_submitted) to TreepStatusTone.Gold
         "UNDER_REVIEW" -> stringResource(R.string.identity_status_under_review) to TreepStatusTone.Info

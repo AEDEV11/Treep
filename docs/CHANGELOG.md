@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Partner UI redesign continuation (incomplete)
+
+- Added guided trip drafts, route and assignment setup, stop reordering, driver confirmation, assignment cards, manual-booking summary, and retained-data refresh feedback.
+- Made Trips an in-shell bottom tab with saved form state and removed its duplicate route destination. Organized Profile into compact partner, preference, and account sections; added existing-contract language selection.
+- Rendered the synthetic KPI and Profile previews. Partner APK/test APK assembly, Partner/Passenger compilation and lint, shared JVM tasks, and diff check passed. Instrumentation did not execute. The working-tree APK is not installed or approved; screenshots, all-screen/device review, signature/Firebase-resource verification, and focused commits remain open.
+
+
 ## 2026-12-06 — Partner navigation blocker correction
 
 - Confirmed route and assignment destinations already exist with role-scoped access. Fixed the trip draft UX by adding permitted setup/refresh actions and preserving draft state across setup navigation; added English/Filipino strings and focused role/navigation/prerequisite regression test sources.

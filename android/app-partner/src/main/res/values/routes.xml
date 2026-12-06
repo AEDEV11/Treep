@@ -14,10 +14,15 @@
     <string name="route_fares">Fare matrix</string>
     <string name="route_pickup">Pickup stop</string>
     <string name="route_dropoff">Drop-off stop</string>
-    <string name="route_centavos">Fare in centavos</string>
+    <string name="route_centavos">Fare in PHP</string>
     <string name="route_apply_fare">Apply fare</string>
     <string name="route_remove_fare">Remove fare</string>
     <string name="route_save">Save route</string>
     <string name="route_pair">%1$s to %2$s</string>
-    <string name="route_fare_summary">%1$d centavos</string>
+    <string name="route_fare_summary">₱%1$s</string>
+    <string name="route_select_locality">Select an approved locality</string>
+    <string name="route_search_locality">Search localities</string>
+    <string name="route_move_earlier">Move earlier</string>
+    <string name="route_move_later">Move later</string>
+    <string name="route_reorder_fares_note">Moving stops removes any fare pair whose pickup would follow its drop-off. Review fares before saving.</string>
 </resources>

@@ -24,6 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.aedev.treep.partner"
         minSdk = libs.versions.min.sdk.get().toInt()
+        //noinspection OldTargetApi
         targetSdk = libs.versions.target.sdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
@@ -88,6 +89,7 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     ksp(libs.metadata.jvm)
+    testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)

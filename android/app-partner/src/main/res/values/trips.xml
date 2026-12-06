@@ -26,4 +26,24 @@
     <string name="trip_arrival">Estimated arrival</string>
     <string name="trip_cutoff">Booking cutoff</string>
     <string name="trip_save">Save draft</string>
+    <string name="trip_arrival_summary">Arrives %1$s Philippine time</string>
+    <string name="trip_choose_time">Choose time</string>
+    <string name="trip_set_time">Set time</string>
+    <string name="trip_discard_title">Discard trip draft?</string>
+    <string name="trip_discard_message">Your unsaved trip details will be lost.</string>
+    <string name="trip_discard">Discard draft</string>
+    <string name="trip_step">Step %1$d of 3</string>
+    <string name="trip_step_route">Route and assignment</string>
+    <string name="trip_step_schedule">Schedule and capacity</string>
+    <string name="trip_step_review">Review draft</string>
+    <string name="trip_search_routes">Search routes or stops</string>
+    <string name="trip_selected">Selected</string>
+    <string name="trip_select_route">Select route</string>
+    <string name="trip_select_assignment">Select assignment</string>
+    <string name="trip_continue">Continue</string>
+    <string name="trip_select_prerequisites">Select an active route and assignment to continue.</string>
+    <string name="trip_philippine_time">All times are in Philippine time.</string>
+    <string name="trip_schedule_guidance">Set a valid departure, a later arrival, a cutoff no later than departure, and at least one seat.</string>
+    <string name="trip_cutoff_summary">Booking closes %1$s Philippine time</string>
+    <string name="partner_saved_refresh_failed">Saved successfully, but the list could not refresh. Refresh to see the latest state.</string>
 </resources>

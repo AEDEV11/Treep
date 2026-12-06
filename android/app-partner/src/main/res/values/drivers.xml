@@ -9,4 +9,5 @@
     <string name="driver_unavailable">Unavailable for assignment</string>
     <string name="driver_deactivate">Deactivate driver</string>
     <string name="driver_activate">Activate driver</string>
+    <string name="driver_status_confirm">Change the active status of %1$s?</string>
 </resources>

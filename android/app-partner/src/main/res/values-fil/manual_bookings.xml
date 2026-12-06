@@ -19,4 +19,8 @@
     <string name="manual_choose_fare">Pumili ng pamasahe</string>
     <string name="manual_fare_pair">%1$s hanggang %2$s · PHP %3$s bawat upuan</string>
     <string name="manual_save">I-save ang booking</string>
+    <string name="manual_passenger_section">Impormasyon ng pasahero</string>
+    <string name="manual_journey_section">Sakayan at babaan</string>
+    <string name="manual_estimated_fare">Pamasahe para sa napiling upuan: PHP %1$s</string>
+    <string name="manual_platform_fee">Bayad sa platform para sa manual booking: PHP 0.00</string>
 </resources>

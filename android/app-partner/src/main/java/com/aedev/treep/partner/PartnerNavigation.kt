@@ -31,7 +31,6 @@ import com.aedev.treep.core.identity.ui.AccountSettingsScreen
 import com.aedev.treep.core.identity.ui.AccountTypeSelection
 import com.aedev.treep.core.identity.ui.AssignedDriverInvitationScreen
 import com.aedev.treep.core.identity.ui.IdentityErrorScreen
-import com.aedev.treep.core.identity.ui.IdentityLoadingScreen
 import com.aedev.treep.core.identity.ui.IdentitySignInScreen
 import com.aedev.treep.core.identity.ui.IdentitySuspendedScreen
 import com.aedev.treep.core.identity.ui.IdentityWelcomeScreen
@@ -58,7 +57,6 @@ internal object PartnerRoutes {
     const val DRIVERS = "partner-drivers"
     const val ASSIGNMENTS = "partner-assignments"
     const val ROUTES = "partner-routes"
-    const val TRIPS = "partner-trips"
     const val MANUAL_BOOKINGS = "partner-manual-bookings"
     const val MANIFEST = "partner-manifest"
 }
@@ -152,7 +150,31 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     }
 
     val operationsSummary: (@Composable () -> Unit)? = vehicleOperatorId?.let { id ->
-        { PartnerOperationsSummary(id, viewModel) }
+        {
+            PartnerOperationsSummary(
+                operatorId = id,
+                viewModel = viewModel,
+                onVehicles = { navController.navigate(PartnerRoutes.VEHICLES) },
+                onDrivers = { navController.navigate(PartnerRoutes.DRIVERS) },
+                onRoutes = { navController.navigate(PartnerRoutes.ROUTES) },
+            )
+        }
+    }
+
+    val tripContent: (@Composable (() -> Unit) -> Unit)? = (vehicleOperatorId ?: membershipOperatorId)?.let { operatorId ->
+        { onTripBack ->
+            TripManagementScreen(
+                operatorId = operatorId,
+                viewModel = viewModel,
+                canManage = vehicleOperatorId == operatorId,
+                onManifest = { tripId -> navController.navigate("${PartnerRoutes.MANIFEST}/$tripId") },
+                onBookings = { tripId -> navController.navigate("${PartnerRoutes.MANUAL_BOOKINGS}/$tripId") },
+                onManageRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
+                onManageAssignments = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
+                onBack = onTripBack,
+                embedded = true,
+            )
+        }
     }
 
     NavHost(
@@ -165,12 +187,11 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
             identityViewModel = viewModel,
             vehicleOperatorId = vehicleOperatorId,
             membershipOperatorId = membershipOperatorId,
-            onNavigate = { route -> navController.navigate(route) },
             onBack = { navController.popBackStack() },
         )
         composable(PartnerRoutes.ENTRY) {
             when (session.status) {
-                IdentityStatus.INITIALIZING, IdentityStatus.AUTHENTICATED -> IdentityLoadingScreen(isPartner = true)
+                IdentityStatus.INITIALIZING, IdentityStatus.AUTHENTICATED -> PartnerLoadingScreen()
                 IdentityStatus.UNAUTHENTICATED -> IdentityWelcomeScreen(
                     isPartner = true,
                     onBrowsePublic = {},
@@ -214,6 +235,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             approved = false,
                             membershipRole = null,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onLanguageChange = { language -> session.profile?.let { viewModel.completeProfile(it.displayName, language) } },
                             onInvite = null,
                         )
                     }
@@ -230,7 +252,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             onComplete = { viewModel.refresh() },
                             onBack = viewModel::signOut,
                         )
-                        partnerLoading -> IdentityLoadingScreen(isPartner = true)
+                        partnerLoading -> PartnerLoadingScreen()
                         partnerLoadError != null -> IdentityErrorScreen(
                             message = partnerLoadError,
                             onRetry = { currentUid?.let { uid -> scope.launch { partnerAccessViewModel.refresh(uid) } } },
@@ -242,9 +264,10 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             approved = true,
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onLanguageChange = { language -> session.profile?.let { viewModel.completeProfile(it.displayName, language) } },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
                             operationsSummary = operationsSummary,
-                                    onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                                    tripsContent = tripContent,
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
@@ -276,9 +299,10 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
                             approved = true,
                             membershipRole = membershipRole,
                             onSettings = { navController.navigate(PartnerRoutes.SETTINGS) },
+                            onLanguageChange = { language -> session.profile?.let { viewModel.completeProfile(it.displayName, language) } },
                             onInvite = if (membershipRole == "OPERATOR_OWNER") ({ navController.navigate(PartnerRoutes.INVITE) }) else null,
                             operationsSummary = operationsSummary,
-                                    onTrips = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.TRIPS) } },
+                                    tripsContent = tripContent,
                                     onRoutes = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.ROUTES) } },
                                     onAssignments = (vehicleOperatorId ?: membershipOperatorId)?.let { { navController.navigate(PartnerRoutes.ASSIGNMENTS) } },
                                     onDrivers = vehicleOperatorId?.let { { navController.navigate(PartnerRoutes.DRIVERS) } },
@@ -327,7 +351,7 @@ internal fun PartnerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
         composable(PartnerRoutes.ACCOUNT_TYPE) {
             when {
                 session.status == IdentityStatus.INITIALIZING || session.status == IdentityStatus.AUTHENTICATED ->
-                    IdentityLoadingScreen(isPartner = true)
+                    PartnerLoadingScreen()
                 session.user?.phoneNumber.isNullOrBlank() -> PhoneAuthenticationScreen(
                     authActions = viewModel,
                     linkToCurrentUser = true,

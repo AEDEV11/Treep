@@ -6,7 +6,6 @@ import com.aedev.treep.core.identity.R as IdentityR
 import com.aedev.treep.core.identity.model.IdentitySession
 import com.aedev.treep.core.identity.session.IdentityViewModel
 import com.aedev.treep.core.identity.ui.IdentityErrorScreen
-import com.aedev.treep.core.identity.ui.IdentityLoadingScreen
 import com.aedev.treep.core.identity.ui.PartnerOnboardingScreen
 
 @Composable
@@ -19,7 +18,7 @@ internal fun PartnerOnboardingRoute(
     onOpenSettings: () -> Unit,
 ) {
     if (request == null) {
-        IdentityLoadingScreen(isPartner = true)
+        PartnerLoadingScreen()
         return
     }
     val requestId = request.requestId?.takeIf { it.isNotBlank() }

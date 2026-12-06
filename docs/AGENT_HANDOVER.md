@@ -1,5 +1,10 @@
 # Agent Handover
 
+## Partner UI redesign continuation — 6 December 2026
+
+Current HEAD is `aedd6e0`; redesign and owner edits remain uncommitted. Trips is now an in-shell selected tab with saveable form state and contextual setup/manifest/booking navigation. Profile uses compact grouped rows and an existing-contract language update. Profile and KPI previews rendered; no PNG could be saved from the preview tool and no device instrumentation ran. Partner devDebug APK and Android test APK assembled; Partner/Passenger lint and compilation plus shared JVM tasks passed. Current working-tree APK: `android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk`, SHA-256 `da53675937626e17e385b42040d778f3c30056232a888ad20ae88545c0df20c3`, 24,324,134 bytes, package `com.aedev.treep.partner.dev`, version 1 / 0.1.0. This is **not** an owner-accepted candidate; signature and Firebase-resource readback remain unverified. See [the redesign report](PARTNER_UI_UX_REDESIGN_REPORT.md). Preserve owner changes and screenshots. Phase 3 live acceptance remains paused.
+
+
 ## Current Phase 3 handover — 6 December 2026
 
 HEAD at start of this continuation: 8e3f2886e7b92b1f93c51e533e5860edc19bd157. Preserve the owner working tree, including staged/unstaged PartnerLoading.kt, other Partner/Passenger/identity/design-system changes, untracked localization/diagnostic/output files, and owner-edited screenshots. The navigation fix, focused test additions, and documentation are committed separately using a temporary index; do not stage or rewrite unrelated owner files.

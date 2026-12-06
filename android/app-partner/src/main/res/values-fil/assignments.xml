@@ -12,4 +12,8 @@
     <string name="assignment_ended">Tapos na</string>
     <string name="assignment_saved">Na-save ang pagtatalaga.</string>
     <string name="assignment_error">Hindi makumpleto ang kahilingan. I-refresh at suriin ang drayber at sasakyan.</string>
+    <string name="assignment_selected">Napili</string>
+    <string name="assignment_select_driver">Piliin ang drayber</string>
+    <string name="assignment_select_vehicle">Piliin ang sasakyan</string>
+    <string name="assignment_selection_hint">Pumili ng isang drayber na maaaring italaga at isang sasakyang magagamit.</string>
 </resources>

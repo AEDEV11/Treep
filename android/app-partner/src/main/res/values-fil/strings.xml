@@ -1,0 +1,32 @@
+<resources>
+    <string name="partner_loading">Nilo-load ang workspace…</string>
+    <string name="partner_manage_operations">Pamahalaan ang operasyon</string>
+    <string name="partner_manage_tab">Pamahalaan</string>
+    <string name="partner_quick_actions">Mabilis na pagkilos</string>
+    <string name="partner_profile_partner_info">Impormasyon ng partner</string>
+    <string name="partner_profile_verification">Detalye ng beripikasyon</string>
+    <string name="partner_profile_membership">Pagiging miyembro ng operator</string>
+    <string name="partner_profile_preferences">Mga kagustuhan</string>
+    <string name="partner_profile_account_info">Account at impormasyon</string>
+    <string name="partner_profile_language_error">Hindi na-update ang wika. Subukan muli.</string>
+    <string name="partner_saving">Sine-save…</string>
+    <string name="partner_updating">Ina-update…</string>
+    <string name="partner_deleting">Dine-delete…</string>
+    <string name="partner_cancelling">Kinakansela…</string>
+    <string name="partner_publishing">Pina-publish…</string>
+    <string name="partner_ending_assignment">Tinatapos ang assignment…</string>
+    <string name="partner_mutation_wait">Maghintay sandali habang inilalapat ang mga pagbabago.</string>
+    <string name="partner_select_date_time">Pindutin upang pumili ng petsa at oras</string>
+    <string name="partner_pick_date">Pumili ng petsa</string>
+    <string name="partner_pick_time">Pumili ng oras</string>
+    <string name="partner_status_label">Katayuan</string>
+    <plurals name="partner_stop_count">
+        <item quantity="one">%1$d hintuan</item>
+        <item quantity="other">%1$d hintuan</item>
+    </plurals>
+    <plurals name="partner_fare_count">
+        <item quantity="one">%1$d pamasahe</item>
+        <item quantity="other">%1$d pamasahe</item>
+    </plurals>
+    <string name="partner_items_count">%1$d kabuuan</string>
+</resources>

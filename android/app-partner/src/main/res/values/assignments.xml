@@ -12,4 +12,8 @@
     <string name="assignment_ended">Ended</string>
     <string name="assignment_saved">Assignment saved.</string>
     <string name="assignment_error">Could not complete the request. Refresh and check the driver and vehicle.</string>
+    <string name="assignment_selected">Selected</string>
+    <string name="assignment_select_driver">Select driver</string>
+    <string name="assignment_select_vehicle">Select vehicle</string>
+    <string name="assignment_selection_hint">Select one eligible driver and one available vehicle to create an assignment.</string>
 </resources>

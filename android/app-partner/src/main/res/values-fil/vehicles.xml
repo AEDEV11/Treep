@@ -16,4 +16,6 @@
     <string name="vehicle_back">Bumalik</string>
     <string name="vehicle_seats">%1$d upuan ng pasahero</string>
     <string name="vehicle_saved">Na-save ang sasakyan.</string>
+    <string name="vehicle_refresh_error">Na-save ang sasakyan, pero hindi ma-refresh ang listahan. I-refresh para makita ang pinakabagong detalye.</string>
+    <string name="vehicle_empty_help">Irehistro ang unang sasakyan para magamit ito sa mga pagtatalaga at biyahe.</string>
 </resources>
