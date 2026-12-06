@@ -5,7 +5,7 @@
 - Confirmed Routes/Assignments are implemented and role-gated; the source usability defect was the trip draft's missing setup links and non-saveable form state.
 - Added role-guarded setup/refresh actions, saveable draft state, English/Filipino labels, and focused role/navigation/prerequisite regression test sources.
 - Built Partner APK and Android test APK; Kotlin compilation, APK assembly, Android test-source compilation, and lint passed. App JVM tests are NO-SOURCE; device instrumentation was not run.
-- Candidate APK: 23,441,040 bytes, SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017, package/version com.aedev.treep.partner.dev / 1 (0.1.0), signer SHA-256 82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899. Built from dirty working tree rooted at 8e3f288; not installed.
+- Candidate APK: 23,441,040 bytes, SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017, package/version com.aedev.treep.partner.dev / 1 (0.1.0), signer SHA-256 82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899. Built from dirty working tree rooted at 8e3f288; the owner approved this exact hash, but it remains uninstalled pending normal work-profile installation.
 - ADB sees only user 0; work-profile user 150 package inspection is denied. No profile bypass, install, live write, Rules/App Check change, Admin request, deployment, or Phase 4 work occurred.
 - Assignment/route/draft acceptance and Admin private-preview root cause remain blocked. Passenger isolation remains unproven; no trip publication. Phase 3 remains PARTIAL — BLOCKED. Preserve owner changes and the 9 December dependency re-audit.
 
