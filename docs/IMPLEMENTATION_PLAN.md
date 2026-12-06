@@ -2,7 +2,7 @@
 
 ## 6 December 2026 continuation
 
-Phase 3 remains blocked after a live synthetic independent-driver onboarding and document-submission slice. Admin review is blocked by missing Firebase configuration in deployed Admin Hosting; a corrected Admin-only candidate is prepared but not deployed pending separate approval. Rules release verification, remaining operational workflows, passenger isolation, and session/UID checks remain open. Conditional progression to Phase 4 has not triggered.
+Phase 3 remains blocked after a live synthetic independent-driver onboarding/document-submission slice. Fresh Console read shows Admin Hosting has advanced to version `06892f0128921c61` / release `1796528461597000`; it renders sign-in, but the Codex in-app sign-in hit App Check/reCAPTCHA HTTP 403 before protected reads. The approved local candidate is not deployed. Rules release verification, remaining operational workflows, passenger isolation, and session/UID checks remain open. Conditional progression to Phase 4 has not triggered.
 
 This plan follows the approved phase sequence. Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval.
 

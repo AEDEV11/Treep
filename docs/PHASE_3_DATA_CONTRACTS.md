@@ -1,5 +1,9 @@
 # Phase 3 operational data contracts
 
+## Admin review still pending — 6 December 2026
+
+The submitted synthetic record remains unchanged. Current Admin Hosting is version `06892f0128921c61` / release `1796528461597000`; both hostnames return HTTP 200 and the sign-in page renders. Codex in-app sign-in failed with App Check/reCAPTCHA HTTP 403 before protected reads. No Admin action was submitted. Keep the application and quarantined document for owner disposition until normal review is available.
+
 ## Live synthetic record disposition — 6 December 2026
 
 Normal Partner workflows created and submitted one synthetic independent-driver request, with one quarantined watermarked driver-license document. Request `kqLi5K4r3VLuNdbdHyLV` and operator `MZ9mzpkH3qgXojRJ1REz` remain `SUBMITTED`; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED` (40,939-byte PDF at [output/pdf/treep-phase3-synthetic-drivers-license.pdf](../output/pdf/treep-phase3-synthetic-drivers-license.pdf)). No route, assignment, trip, booking, or other synthetic operational record exists. Keep the document and audit history for owner retention/deletion disposition; no destructive cleanup occurred.

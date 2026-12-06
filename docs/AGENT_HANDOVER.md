@@ -1,5 +1,13 @@
 # Agent Handover
 
+## Admin Hosting preflight — 6 December 2026
+
+Fresh Firebase Console release history supersedes the prior current-version snapshot: Admin site `treep-c0e36-admin` is on version `06892f0128921c61`, release `1796528461597000` (11:41 Asia/Manila). Both Admin domains return HTTP 200; the Firebase domain shows sign-in and no Firebase configuration error. A Google sign-in attempt in the Codex in-app browser failed at Firebase App Check/reCAPTCHA with HTTP 403 before protected reads. No review decision or deployment was made. The owner’s authorized browser sign-in is required to continue live review.
+
+The exact local candidate still matches the approved 16-file / 892,435-byte manifest. Recalculation confirms registered Firebase project/app settings, exact registered reCAPTCHA site key, and emulator routing off; static scan found no private credential values or synthetic document. Admin and dependency source are unchanged since the build; HEAD is `08d1d1c`, with the prior `379aaf5` to `08d1d1c` delta limited to docs. Fresh audits remain root 20 (6 high, 14 moderate), production-only 4 high gRPC-chain rows, Functions 0. These are unchanged but unresolved; separate artifact-specific risk acceptance is still a precondition to deployment.
+
+Firebase Console lists the last previously verified working Admin version `7e3035d4f2999005`, release `1796268066596000`, as Deployed. It passed both-domain sign-in, protected dashboard reads, and session/logout checks on 3 December. Use its documented clone-to-live command only if needed and verify both domains plus protected reads after rollback. Do not treat current `06892f0128921c61` as the approved candidate or assume it was deployed by this agent.
+
 ## 6 December 2026 owner-assisted live continuation
 
 Current `main` HEAD at start was `379aaf5`. Owner work remains preserved, including staged and unstaged Partner UI edits, Android/localization/design-system edits, the untracked passenger-key diagnostic, synthetic PDFs under `output/pdf/`, and owner-edited Phase 2.2 screenshots. Do not rerun screenshot capture or stage/commit screenshot files.

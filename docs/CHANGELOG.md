@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Admin Hosting preflight refreshed
+
+- Firebase Console showed Admin Hosting version `06892f0128921c61` / release `1796528461597000` as current, superseding the prior expected version. Both Admin domains returned HTTP 200; the Firebase domain rendered sign-in.
+- In-app Google sign-in failed on App Check/reCAPTCHA HTTP 403 before protected reads. No deployment or Admin review occurred.
+- Recalculated the exact approved candidate manifest and repeated root, production-only, and Functions audits. Manifest matches; unresolved dependency results remain unchanged at 20 / 4 / 0.
+- Identified version `7e3035d4f2999005` / release `1796268066596000` as the latest previously verified working Admin release and recorded rollback steps. Deployment awaits artifact-specific risk acceptance if still needed.
+
 ## 2026-12-06 — Owner-assisted Phase 3 onboarding and Admin blocker
 
 - Completed the approved fictional phone challenge privately in the Partner work profile. Sanitized logs recorded 21 valid Auth + App Check callable requests.

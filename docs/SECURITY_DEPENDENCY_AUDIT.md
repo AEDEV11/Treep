@@ -1,5 +1,13 @@
 # Dependency security audit — Admin final validation
 
+## Fresh artifact-specific preflight — 6 December 2026
+
+Three fresh audits on the unchanged lockfile match the 3 December baseline: root `npm audit` reports 20 package findings (6 high, 14 moderate, no critical); production-only `npm audit --omit=dev` reports four high rows from the same `@grpc/grpc-js` advisory chain; Functions production audit reports zero. No compatible fix or reduction was applied; the gRPC and `tar@7.5.24` findings remain unresolved. Firebase SDK/tooling ranges, lockfiles, and package versions are unchanged. The scheduled 9 December re-audit remains in effect.
+
+The exact Admin candidate is static Firebase Hosting (16 files, 892,435 bytes, manifest `32b00805ec812311548da80601670743cb5503ea79cfe56c1ed049a9a5729342`). It packages no `node_modules` and Hosting does not run an npm install. Static scanning found no Node gRPC runtime marker and no tar extraction path in the bundle. Admin clients use Firestore's WebChannel implementation; therefore the gRPC exposure remains a package-manifest finding and the browser non-reachability conclusion is an inference based on the client transport and bundle scan. The tar advisory remains in development/install tooling, not the served artifact. These distinctions reduce this static artifact's runtime exposure but do not fix the findings or change the package audit.
+
+This risk assessment is specific to this exact candidate. The previous owner acceptance applied to another manifest and is not transferable. The candidate is **not deployed**. Obtain the owner's explicit artifact-specific acceptance of the unchanged gRPC and tar findings before deploying it. If accepted, deploy only Admin Hosting and verify the current live release again first; Firebase Console now shows a newer current release `06892f0128921c61` / `1796528461597000`, and the approved candidate must not overwrite it without resolving that intervening change. No dependency override, force-upgrade, suppression, or finding status change is recommended.
+
 **Reviewed:** 3 December 2026
 
 **Baseline:** `27260bd` (parent of redesign commit `fba892d`)
