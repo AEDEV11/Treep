@@ -1,5 +1,11 @@
 # Agent Handover
 
+## Latest continuation — 6 December 2026
+
+The authorized Super Admin session restored on the custom Admin domain. Only the exact synthetic request was opened and approved at revision 1 with a test-only reason; Admin recorded the transition and updated queue counts. The blank-reason guard was verified. Private document preview returned a generic error; the uploaded watermarked fixture remains quarantined and malware is not scanned. No unrelated record was opened or changed.
+
+ADB now detects a device, but the foreground is the default-user launcher and the approved work-profile Partner workspace is not accessible. Do not operate the default-user app; continue Partner vehicle/driver/route work only after the owner opens the work-profile app and leaves its workspace visible. Do not publish any trip while passenger-discovery exclusion is unproven. The request, operator, document and audit history remain retained. No direct Firestore mutation, Rules/IAM change, deployment or cleanup was performed. Admin deployment remains pending current-release reconciliation and exact artifact-specific dependency-risk acceptance. Phase 3 remains blocked; Phase 4 has not started. See [the acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md) and [checklist](PHASE_3_IMPLEMENTATION_CHECKLIST.md).
+
 ## Admin Hosting preflight — 6 December 2026
 
 Fresh Firebase Console release history supersedes the prior current-version snapshot: Admin site `treep-c0e36-admin` is on version `06892f0128921c61`, release `1796528461597000` (11:41 Asia/Manila). Both Admin domains return HTTP 200; the Firebase domain shows sign-in and no Firebase configuration error. A Google sign-in attempt in the Codex in-app browser failed at Firebase App Check/reCAPTCHA with HTTP 403 before protected reads. No review decision or deployment was made. The owner’s authorized browser sign-in is required to continue live review.
@@ -12,11 +18,11 @@ Firebase Console lists the last previously verified working Admin version `7e303
 
 Current `main` HEAD at start was `379aaf5`. Owner work remains preserved, including staged and unstaged Partner UI edits, Android/localization/design-system edits, the untracked passenger-key diagnostic, synthetic PDFs under `output/pdf/`, and owner-edited Phase 2.2 screenshots. Do not rerun screenshot capture or stage/commit screenshot files.
 
-The owner completed the approved fictional phone challenge privately in the Partner work profile. Sanitized Cloud Run logs showed 21 callable requests with valid Auth and valid App Check. One normal app-flow synthetic independent-driver request was created, updated twice, documented, and submitted. Current live status is request `kqLi5K4r3VLuNdbdHyLV` / operator `MZ9mzpkH3qgXojRJ1REz` = `SUBMITTED`; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` = `QUARANTINED`. Do not expose applicant PII or attempt an Admin decision through another path.
+The owner completed the approved fictional phone challenge privately in the Partner work profile. Sanitized Cloud Run logs showed 21 callable requests with valid Auth and valid App Check. One normal app-flow synthetic independent-driver request was created, updated twice, documented, and submitted. At the submission checkpoint, request `kqLi5K4r3VLuNdbdHyLV` / operator `MZ9mzpkH3qgXojRJ1REz` were `SUBMITTED`; the authorized Super Admin later approved the request, as recorded in the latest continuation above. The operator post-approval status was not independently read; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED`. Do not expose applicant PII or bypass the normal Admin review path.
 
 The deployed Admin site at version `e3792a8d6a06d3a0` renders a missing-Firebase-configuration error. The corrected local live-development candidate matches registered Firebase and reCAPTCHA values in memory and passes Chromium desktop/mobile rendering. Local OAuth/App Check prevented sign-in; Firefox/WebKit executables are unavailable. Candidate manifest: 16 files, 892,435 bytes, SHA-256 `32b00805ec812311548da80601670743cb5503ea79cfe56c1ed049a9a5729342`. Exact deployment scope and rollback are in the acceptance matrix. Do not deploy until separate owner approval.
 
-No Admin review decision, vehicle, membership, assignment, route, trip, booking, real SMS, payment, IAM/Rules change, destructive cleanup, or Phase 4 implementation occurred. Passenger discovery isolation remains unproven, so do not publish a test trip. Rules release reads returned 403 and were not retried. Preserve the 9 December dependency re-audit.
+No Admin review decision had yet occurred at that submission checkpoint; the later approval is recorded above. No vehicle, membership, assignment, route, trip, booking, real SMS, payment, IAM/Rules change, destructive cleanup, or Phase 4 implementation occurred. Passenger discovery isolation remains unproven, so do not publish a test trip. Rules release reads returned 403 and were not retried. Preserve the 9 December dependency re-audit.
 
 ## Phase 3 audit checkpoint — 6 December 2026
 

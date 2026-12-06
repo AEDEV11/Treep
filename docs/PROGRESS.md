@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 3 Admin review continuation — 6 December 2026
+
+The existing Super Admin session restored on `https://treep-admin.aesprt.com/`. Dashboard, verification queue, and the exact synthetic request loaded. The authorized reviewer confirmed approval with a test-only reason; Admin recorded Approved revision 1 and the review history. The refreshed dashboard showed 0 awaiting review, 0 under review and 2 approved. A blank reason was rejected before a backend call; no unrelated request was opened or modified.
+
+The private document preview returned a generic error. The document is still quarantined and malware is not scanned. The local watermarked fixture was visually checked. `adb devices -l` now detects a device, but the foreground is the default-user launcher and the work-profile Partner workspace is not visible, so no operational record was created. Passenger-discovery isolation remains unproven; no trip was published. Phase 3 remains blocked, Phase 4 has not started, and no Hosting deployment or Rules/IAM change occurred. Full status and blockers are in [the acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md).
+
 ## Admin Hosting preflight update — 6 December 2026
 
 Firebase Console now shows Admin version `06892f0128921c61`, release `1796528461597000`, current at 11:41 Asia/Manila. This supersedes the earlier expected current version `e3792a8d6a06d3a0`. Both Admin domains return HTTP 200, and the Firebase domain presents sign-in with no configuration error. Google sign-in in the Codex in-app browser failed with an App Check/reCAPTCHA HTTP 403 before protected calls. No deployment or review mutation was performed. The most recent previously verified working release is `7e3035d4f2999005` / `1796268066596000`; rollback details are in `DEPLOYMENT_GUIDE.md`.

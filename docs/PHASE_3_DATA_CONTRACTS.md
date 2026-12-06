@@ -1,14 +1,18 @@
 # Phase 3 operational data contracts
 
-## Admin review still pending — 6 December 2026
+## Current synthetic record disposition — 6 December 2026
 
-The submitted synthetic record remains unchanged. Current Admin Hosting is version `06892f0128921c61` / release `1796528461597000`; both hostnames return HTTP 200 and the sign-in page renders. Codex in-app sign-in failed with App Check/reCAPTCHA HTTP 403 before protected reads. No Admin action was submitted. Keep the application and quarantined document for owner disposition until normal review is available.
+The authorized Super Admin approved request `kqLi5K4r3VLuNdbdHyLV` at revision 1 through the Admin review UI with a synthetic-only reason; the review history records `Under review → Approved`. The operator record's post-approval status or membership was not independently read. Document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED`, and malware status is `NOT SCANNED`. Admin's authenticated private preview returned a generic error; the local watermarked synthetic PDF was visually reviewed. No vehicle, driver assignment, route, trip or booking exists. Keep the synthetic request, document and audit history for owner disposition; no destructive cleanup occurred. Do not treat this acceptance approval as real identity verification or malware-scanning evidence.
 
-## Live synthetic record disposition — 6 December 2026
+## Firebase-domain Admin preflight checkpoint — 6 December 2026 (superseded by current disposition above)
 
-Normal Partner workflows created and submitted one synthetic independent-driver request, with one quarantined watermarked driver-license document. Request `kqLi5K4r3VLuNdbdHyLV` and operator `MZ9mzpkH3qgXojRJ1REz` remain `SUBMITTED`; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED` (40,939-byte PDF at [output/pdf/treep-phase3-synthetic-drivers-license.pdf](../output/pdf/treep-phase3-synthetic-drivers-license.pdf)). No route, assignment, trip, booking, or other synthetic operational record exists. Keep the document and audit history for owner retention/deletion disposition; no destructive cleanup occurred.
+This Firebase-domain sign-in preflight happened before the later custom-domain session restoration and Admin decision recorded above. At that checkpoint version `06892f0128921c61` / release `1796528461597000` rendered the sign-in page and Codex in-app sign-in failed at App Check/reCAPTCHA HTTP 403 before protected reads. No Admin action had yet been submitted at that point.
 
-The deployed Super Admin app cannot initialize Firebase. Its replacement live-development build has been verified locally but requires separate Admin-only Hosting deployment approval. Do not mutate the submitted request through an alternate path. Synthetic trip publication remains prohibited until passenger discovery exclusion is established.
+## Live synthetic record at submission — 6 December 2026 (checkpoint before review)
+
+At the Partner submission checkpoint, request `kqLi5K4r3VLuNdbdHyLV` and operator `MZ9mzpkH3qgXojRJ1REz` were `SUBMITTED`; the authorized Super Admin later approved the request as described above. The operator post-approval state has not been independently checked. Document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED` (40,939-byte PDF at [output/pdf/treep-phase3-synthetic-drivers-license.pdf](../output/pdf/treep-phase3-synthetic-drivers-license.pdf)). No route, assignment, trip, booking, or other synthetic operational record exists. Keep the document and audit history for owner retention/deletion disposition; no destructive cleanup occurred.
+
+At the earlier Firebase-hosted preflight, the in-app sign-in attempt failed before protected reads. A custom-domain Super Admin session later completed the approved synthetic review. The local Admin candidate remains undeployed pending exact artifact-risk acceptance and reconciliation of the current release. No alternate data-mutation path was used. Synthetic trip publication remains prohibited until passenger discovery exclusion is established.
 
 ## Current live configuration readback — 6 December 2026
 
