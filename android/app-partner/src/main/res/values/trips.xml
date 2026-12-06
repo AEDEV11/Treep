@@ -18,6 +18,9 @@
     <string name="trip_choose_assignment">Choose driver and vehicle assignment</string>
     <string name="trip_more_assignments">Load more assignments</string>
     <string name="trip_no_resources">An active route and an active assignment are required.</string>
+    <string name="trip_setup_routes">Set up routes</string>
+    <string name="trip_setup_assignments">Set up driver–vehicle assignments</string>
+    <string name="trip_refresh_resources">Refresh route and assignment options</string>
     <string name="trip_time_format">Use Philippine time in YYYY-MM-DD HH:mm (24-hour) format.</string>
     <string name="trip_departure">Departure</string>
     <string name="trip_arrival">Estimated arrival</string>

@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.mapSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -72,6 +74,38 @@ private data class TripDraft(
     val cutoff: String = "",
     val capacity: String = "",
 )
+
+private val tripDraftSaver = mapSaver<TripDraft?>(
+    save = { draft ->
+        draft?.let {
+            mapOf(
+                "id" to it.id,
+                "revision" to it.revision,
+                "routeId" to it.routeId,
+                "routeRevision" to it.routeRevision,
+                "assignmentId" to it.assignmentId,
+                "departure" to it.departure,
+                "arrival" to it.arrival,
+                "cutoff" to it.cutoff,
+                "capacity" to it.capacity,
+            )
+        } ?: emptyMap()
+    },
+    restore = { saved ->
+        if (saved.isEmpty()) null else TripDraft(
+            id = saved["id"] as? String ?: UUID.randomUUID().toString(),
+            revision = saved["revision"] as? Long ?: 0,
+            routeId = saved["routeId"] as? String,
+            routeRevision = saved["routeRevision"] as? Long,
+            assignmentId = saved["assignmentId"] as? String,
+            departure = saved["departure"] as? String ?: "",
+            arrival = saved["arrival"] as? String ?: "",
+            cutoff = saved["cutoff"] as? String ?: "",
+            capacity = saved["capacity"] as? String ?: "",
+        )
+    },
+)
+
 private data class TripOption(val id: String, val label: String, val revision: Long = 0, val fareLabels: List<String> = emptyList())
 
 @Composable
@@ -81,6 +115,8 @@ internal fun TripManagementScreen(
     canManage: Boolean,
     onManifest: (String) -> Unit,
     onBookings: (String) -> Unit,
+    onManageRoutes: (() -> Unit)? = null,
+    onManageAssignments: (() -> Unit)? = null,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -90,7 +126,7 @@ internal fun TripManagementScreen(
     var nextTrip by remember(operatorId) { mutableStateOf<String?>(null) }
     var nextRoute by remember(operatorId) { mutableStateOf<String?>(null) }
     var nextAssignment by remember(operatorId) { mutableStateOf<String?>(null) }
-    var draft by remember(operatorId) { mutableStateOf<TripDraft?>(null) }
+    var draft by rememberSaveable(operatorId, stateSaver = tripDraftSaver) { mutableStateOf<TripDraft?>(null) }
     var cancelling by remember(operatorId) { mutableStateOf<TripRow?>(null) }
     var reason by remember(operatorId) { mutableStateOf("") }
     var busy by remember(operatorId) { mutableStateOf(true) }
@@ -290,8 +326,33 @@ internal fun TripManagementScreen(
                         onClick = { runRequest { loadAssignments(cursor) } }) }
                 }
                 item {
-                    if (!busy && (routes.isEmpty() && nextRoute == null || assignments.isEmpty() && nextAssignment == null)) {
+                    val missingRoutes = routes.isEmpty() && nextRoute == null
+                    val missingAssignments = assignments.isEmpty() && nextAssignment == null
+                    if (!busy && !error && (missingRoutes || missingAssignments)) {
                         Text(stringResource(R.string.trip_no_resources))
+                        if (canManage && missingRoutes) {
+                            onManageRoutes?.let { action ->
+                                TreepOutlinedButton(
+                                    text = stringResource(R.string.trip_setup_routes),
+                                    enabled = !busy,
+                                    onClick = action,
+                                )
+                            }
+                        }
+                        if (canManage && missingAssignments) {
+                            onManageAssignments?.let { action ->
+                                TreepOutlinedButton(
+                                    text = stringResource(R.string.trip_setup_assignments),
+                                    enabled = !busy,
+                                    onClick = action,
+                                )
+                            }
+                        }
+                        TreepOutlinedButton(
+                            text = stringResource(R.string.trip_refresh_resources),
+                            enabled = !busy,
+                            onClick = { runRequest { loadRoutes(); loadAssignments() } },
+                        )
                     }
                     if (error) TreepOutlinedButton(text = stringResource(R.string.vehicle_refresh), enabled = !busy,
                         onClick = { runRequest { loadRoutes(); loadAssignments() } })

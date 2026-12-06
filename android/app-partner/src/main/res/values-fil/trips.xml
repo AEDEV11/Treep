@@ -18,6 +18,9 @@
     <string name="trip_choose_assignment">Pumili ng itinalagang drayber at sasakyan</string>
     <string name="trip_more_assignments">Mag-load pa ng mga pagtatalaga</string>
     <string name="trip_no_resources">Kailangan ng aktibong ruta at aktibong pagtatalaga.</string>
+    <string name="trip_setup_routes">Mag-set up ng mga ruta</string>
+    <string name="trip_setup_assignments">Mag-set up ng pagtatalaga ng drayber at sasakyan</string>
+    <string name="trip_refresh_resources">I-refresh ang mga ruta at pagtatalaga</string>
     <string name="trip_time_format">Gamitin ang oras sa Pilipinas sa format na YYYY-MM-DD HH:mm (24 oras).</string>
     <string name="trip_departure">Pag-alis</string>
     <string name="trip_arrival">Tinatayang pagdating</string>

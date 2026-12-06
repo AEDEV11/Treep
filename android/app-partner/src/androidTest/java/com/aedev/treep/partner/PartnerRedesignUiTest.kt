@@ -4,8 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
@@ -15,9 +18,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.aedev.treep.core.designsystem.TreepTheme
 import com.aedev.treep.core.identity.auth.GoogleCredentialManager
 import com.aedev.treep.core.identity.auth.IdentityErrorMapper
@@ -144,6 +151,7 @@ class PartnerRedesignUiTest {
 
         composeRule.onNodeWithText("Finish your partner application to continue.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Manage operations").assertCountEquals(0)
     }
 
     @Test
@@ -162,7 +170,11 @@ class PartnerRedesignUiTest {
                     membershipRole = "OPERATOR_OWNER",
                     onSettings = {},
                     onInvite = {},
+                    onTrips = {},
                     onRoutes = {},
+                    onAssignments = {},
+                    onDrivers = {},
+                    onVehicles = {},
                 )
             }
         }
@@ -170,6 +182,152 @@ class PartnerRedesignUiTest {
         composeRule.onNodeWithText("Your partner verification is approved.").assertIsDisplayed()
         composeRule.onNodeWithText("Invite an assigned driver").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Routes and fares").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Trips").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Drivers").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Vehicles").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun approvedIndependentDriverSeesOwnOperationalSetupWithoutFleetInvitation() {
+        val profile = UserProfile.previewSample(displayName = "Synthetic Independent")
+        composeRule.setContent {
+            TreepTheme {
+                PartnerWorkspaceShell(
+                    profile = profile,
+                    approved = true,
+                    membershipRole = "INDEPENDENT_DRIVER",
+                    onSettings = {},
+                    onInvite = null,
+                    onTrips = {},
+                    onRoutes = {},
+                    onAssignments = {},
+                    onDrivers = {},
+                    onVehicles = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Manage operations").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Routes and fares").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Vehicles").performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
+    }
+
+    @Test
+    fun assignedDriverGetsTripAndReadOnlyAssignmentNavigationOnly() {
+        val profile = UserProfile.previewSample(displayName = "Synthetic Assigned Driver")
+        composeRule.setContent {
+            TreepTheme {
+                PartnerWorkspaceShell(
+                    profile = profile,
+                    approved = true,
+                    membershipRole = "ASSIGNED_DRIVER",
+                    onSettings = {},
+                    onInvite = null,
+                    onTrips = {},
+                    onAssignments = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Trips").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Driver–vehicle assignments").performScrollTo().assertIsDisplayed()
+        composeRule.onAllNodesWithText("Routes and fares").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Drivers").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Vehicles").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Invite an assigned driver").assertCountEquals(0)
+    }
+
+    @Test
+    fun tripDraftCanOpenSetupScreensAndRefreshResourcesAfterReturning() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        var routeReady = false
+        var assignmentReady = false
+        val route = mapOf<String, Any?>(
+            "id" to "synthetic-route",
+            "name" to "Test Sablayan–Santa Cruz–Mamburao",
+            "revision" to 1L,
+            "status" to "ACTIVE",
+            "stops" to listOf(
+                mapOf("label" to "Sablayan"),
+                mapOf("label" to "Santa Cruz"),
+                mapOf("label" to "Mamburao"),
+            ),
+            "fares" to listOf(
+                mapOf("from" to 0, "to" to 1, "centavos" to 15000),
+                mapOf("from" to 1, "to" to 2, "centavos" to 10000),
+                mapOf("from" to 0, "to" to 2, "centavos" to 25000),
+            ),
+        )
+        val assignment = mapOf<String, Any?>(
+            "id" to "synthetic-assignment",
+            "driverName" to "Synthetic Independent Driver",
+            "plate" to "TSTVEH001",
+            "status" to "ACTIVE",
+            "revision" to 1L,
+        )
+        val viewModel = createNoOpCallableViewModel(context) { name, _ ->
+            when (name) {
+                "listOperatorTrips" -> mapOf("trips" to emptyList<Any>(), "next" to null)
+                "listOperatorRoutes" -> mapOf("routes" to if (routeReady) listOf(route) else emptyList<Any>(), "next" to null)
+                "listOperatorDriverAssignments" -> mapOf("assignments" to if (assignmentReady) listOf(assignment) else emptyList<Any>(), "next" to null)
+                else -> emptyMap()
+            }
+        }
+
+        composeRule.setContent {
+            TreepTheme {
+                val navController = rememberNavController()
+                NavHost(navController = navController, startDestination = "trips") {
+                    composable("trips") {
+                        TripManagementScreen(
+                            operatorId = "synthetic-operator",
+                            viewModel = viewModel,
+                            canManage = true,
+                            onManifest = {},
+                            onBookings = {},
+                            onManageRoutes = { navController.navigate("setup-routes") },
+                            onManageAssignments = { navController.navigate("setup-assignments") },
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable("setup-routes") {
+                        Button(onClick = {
+                            routeReady = true
+                            navController.popBackStack()
+                        }) { Text("Save local test route") }
+                    }
+                    composable("setup-assignments") {
+                        Button(onClick = {
+                            assignmentReady = true
+                            navController.popBackStack()
+                        }) { Text("Save local test assignment") }
+                    }
+                }
+            }
+        }
+
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("No scheduled trips yet.").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Create trip draft").performClick()
+        composeRule.onNodeWithText("Set up routes").performScrollTo().performClick()
+        composeRule.onNodeWithText("Save local test route").performClick()
+        composeRule.onNodeWithText("Refresh route and assignment options").performScrollTo().performClick()
+        composeRule.onNodeWithText("Test Sablayan–Santa Cruz–Mamburao").performScrollTo().performClick()
+        composeRule.onNodeWithText("Set up driver–vehicle assignments").performScrollTo().performClick()
+        composeRule.onNodeWithText("Save local test assignment").performClick()
+        composeRule.onNodeWithText("Refresh route and assignment options").performScrollTo().performClick()
+        composeRule.onNodeWithText("Synthetic Independent Driver · TSTVEH001").performScrollTo().performClick()
+
+        val fields = composeRule.onAllNodes(hasSetTextAction())
+        fields[0].performTextInput("2026-12-10 09:00")
+        fields[1].performTextInput("2026-12-10 13:00")
+        fields[2].performTextInput("2026-12-10 08:00")
+        fields[3].performTextInput("12")
+        composeRule.onNodeWithText("Save draft").performScrollTo().assertIsEnabled()
     }
 
     @Test
@@ -450,7 +608,10 @@ class PartnerRedesignUiTest {
         }
     }
 
-    private fun createNoOpCallableViewModel(context: Context): IdentityViewModel {
+    private fun createNoOpCallableViewModel(
+        context: Context,
+        respondToCallable: suspend (String, Map<String, Any?>) -> Map<String, Any?> = { _, _ -> emptyMap() },
+    ): IdentityViewModel {
         val authRepo = UnavailableIdentityAuthRepository()
         val profileRepo = object : IdentityProfileRepository {
             override suspend fun ensureProfile(user: SignedInUser) = Unit
@@ -463,7 +624,8 @@ class PartnerRedesignUiTest {
             override suspend fun requestAccountDeletion() = Unit
             override suspend fun uploadProfilePhoto(uri: android.net.Uri, onProgress: (Int) -> Unit) = Unit
             override suspend fun uploadVerificationDocument(uri: android.net.Uri, requestId: String, category: String, onProgress: (Int) -> Unit) = Unit
-            override suspend fun invoke(functionName: String, payload: Map<String, Any?>): Map<String, Any?> = emptyMap()
+            override suspend fun invoke(functionName: String, payload: Map<String, Any?>): Map<String, Any?> =
+                respondToCallable(functionName, payload)
         }
         val sessionManager = IdentitySessionManager(false, IdentityErrorMapper, authRepo, profileRepo, IdentityAppMode.PARTNER)
         val useCases = IdentityUseCases(authRepo, GoogleCredentialManager(context, authRepo), profileRepo)
