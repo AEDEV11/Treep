@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06 — Partner navigation blocker correction
+
+- Confirmed route and assignment destinations already exist with role-scoped access. Fixed the trip draft UX by adding permitted setup/refresh actions and preserving draft state across setup navigation; added English/Filipino strings and focused role/navigation/prerequisite regression test sources.
+- Partner dev APK and Android test APK assembled; Kotlin/test-source compilation and lint passed. testDevDebugUnitTest is NO-SOURCE; instrumentation was not run.
+- Recorded candidate SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017, size 23,441,040 bytes, version 1 / 0.1.0, matching signer. Candidate remains uninstalled pending exact-artifact approval and accessible work-profile path.
+- ADB cannot inspect work-profile user 150; no bypass was attempted. No live assignment/route/trip writes, publication, deployment, Rules/App Check change, or Phase 4 work occurred. Phase 3 remains partial/blocked; passenger isolation and Admin preview root cause remain unproven.
+
+
 ## 2026-12-06 — Admin Hosting preflight refreshed
 
 - Firebase Console showed Admin Hosting version `06892f0128921c61` / release `1796528461597000` as current, superseding the prior expected version. Both Admin domains returned HTTP 200; the Firebase domain rendered sign-in.

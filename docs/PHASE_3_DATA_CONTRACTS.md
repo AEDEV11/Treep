@@ -1,5 +1,16 @@
 # Phase 3 operational data contracts
 
+## Navigation correction and live-data boundary — 6 December 2026
+
+No callable, Firestore schema, Storage path, fare contract, or authorization rule changed in this continuation. Source role boundaries remain: active approved fleet owners and independent drivers can manage their own operator resources; an assigned driver can view membership-scoped Trips/Assignments but cannot manage routes, drivers, vehicles, or assignments.
+
+Trip creation still requires an active route and active driver–vehicle assignment and still uses the existing saveOperatorTripDraft contract after both are selected. The local UI now links a permitted manager to route/assignment setup, refreshes options after returning, and saves draft fields across that navigation. This is source/build evidence only; the local candidate has not been installed and no live route, assignment, or draft was written. The approved synthetic operator and vehicle TSTVEH001 were not modified in this continuation.
+
+Installed user-0 APK SHA-256: b3a9d3ee1facc3dd7b97b5df101a48627702ac8f7ae4871a00236e682a1c4025. Work-profile user 150 is inaccessible to ADB shell; its package/session and authoritative live records are unverified. Current local candidate is 23,441,040 bytes, SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017; built from dirty sources rooted at 8e3f288 and remains uninstalled.
+
+Passenger isolation is not established by local source inspection alone; do not publish. Admin preview implementation uses authenticated private Storage SDK reads and handles image/PDF MIME types, but the live failure has no sanitized HTTP/status evidence. The exact synthetic document remains QUARANTINED / NOT SCANNED; no Rules/App Check changes or additional reads were attempted.
+
+
 ## Partner operational continuation — 6 December 2026
 
 After Super Admin approval, the installed Partner app restored the approved independent-driver workspace on refresh and after restart. Its Driver screen showed `Available for assignment`. The workspace exposed only Trips, Drivers, and Vehicles. The normal vehicle workflow created active synthetic 12-seat vehicle `TSTVEH001`, edited its label, rejected a duplicate identifier, and read back a single unchanged record after that rejection. No assignment, route, trip, booking, or publication was created. A trip draft could not be saved because both an active route and assignment are required; the UI disabled Save draft.

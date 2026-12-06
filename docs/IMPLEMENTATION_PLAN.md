@@ -1,5 +1,14 @@
 # Implementation plan
 
+## Current Phase 3 execution gate — 6 December 2026
+
+Source work now exposes role-appropriate Routes and Assignments setup from the trip draft when prerequisites are missing and preserves draft fields across navigation. Role gates are unchanged; no backend authorization or data contract changed. Regression test source compiled, and Partner dev APK/test APK/lint tasks succeeded. App JVM tests are NO-SOURCE; Android instrumentation has not run.
+
+Exact local Partner candidate: android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk, SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017, 23,441,040 bytes, package com.aedev.treep.partner.dev, version 1 / 0.1.0, signer SHA-256 82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899. Built from dirty working tree rooted at 8e3f288; not installed. ADB cannot inspect work-profile user 150, and no profile restriction was bypassed. Installation needs approval for this exact artifact and a permitted work-profile path.
+
+Continue live assignment, route, and draft acceptance only once the authorized work-profile app is accessible; preserve the existing approved synthetic operator and TSTVEH001. Keep publication blocked until live passenger-discovery isolation is proven. Admin preview remains unresolved: private SDK/MIME implementation is present, but the generic live failure has no sanitized status/root cause, and the synthetic document is quarantined/unscanned. Do not change Rules/App Check or deploy. Phase 3 is PARTIAL — BLOCKED; Phase 4 has not started. Keep the 9 December 2026 dependency security re-audit.
+
+
 ## 6 December 2026 continuation
 
 Phase 3 remains blocked after a live synthetic independent-driver onboarding/document-submission slice. Fresh Console read shows Admin Hosting has advanced to version `06892f0128921c61` / release `1796528461597000`; it renders sign-in, but the Codex in-app sign-in hit App Check/reCAPTCHA HTTP 403 before protected reads. The approved local candidate is not deployed. Rules release verification, remaining operational workflows, passenger isolation, and session/UID checks remain open. Conditional progression to Phase 4 has not triggered.

@@ -1,5 +1,16 @@
 # Agent Handover
 
+## Current Phase 3 handover — 6 December 2026
+
+HEAD at start of this continuation: 8e3f2886e7b92b1f93c51e533e5860edc19bd157. Preserve the owner working tree, including staged/unstaged PartnerLoading.kt, other Partner/Passenger/identity/design-system changes, untracked localization/diagnostic/output files, and owner-edited screenshots. The navigation fix, focused test additions, and documentation are committed separately using a temporary index; do not stage or rewrite unrelated owner files.
+
+Source audit found Routes/Assignments already registered and appropriately role-scoped. The actual source gap was missing setup actions from an empty trip draft plus non-saveable draft state; those are fixed locally. Exact Partner dev APK candidate: android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk, SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017, size 23,441,040 bytes, package com.aedev.treep.partner.dev, version 1 / 0.1.0, signer SHA-256 82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899. It packages Firebase project treep-c0e36, app 1:385697829243:android:ac8b353703052c6ecfadde. Build, AndroidTest APK compilation, testDevDebugUnitTest (NO-SOURCE), and lint succeeded. Android instrumentation did not run. Candidate source provenance is dirty HEAD plus owner changes; it remains uninstalled.
+
+ADB reports user 0 for the foreground Partner package; user 150 package inspection is denied. Do not bypass that restriction or replace the default-user app. Next device step requires explicit approval of this exact APK and a permitted owner-authorized installation/opening path in the work profile. After access, verify workspace navigation and run only the bounded existing synthetic fixture flow. No Firebase operational mutation was made in this continuation.
+
+The existing Admin preview still fails generically; no live Storage status/root cause is available. The document remains quarantined and unscanned; Rules/App Check are unchanged. No trip may be published until live Passenger/website/Functions/Rules isolation is proven. Phase 3 remains partial/blocked, Phase 4 has not started, and the 9 December dependency re-audit remains scheduled.
+
+
 ## Latest continuation — 6 December 2026
 
 The approved independent-driver workspace restored in the installed Partner app on refresh and after force-stop/relaunch. The visible navigation is Trips, Drivers, Vehicles; Driver showed `Available for assignment`. Through the Partner UI, one active 12-seat synthetic vehicle (`TSTVEH001`) was created and edited. A duplicate identifier was rejected, and a subsequent list read showed one unchanged record. The Dashboard was inspected before the vehicle create and showed one active driver with no vehicle/trips/bookings/seats at that time.

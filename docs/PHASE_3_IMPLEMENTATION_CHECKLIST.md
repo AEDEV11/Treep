@@ -1,5 +1,16 @@
 # Phase 3 implementation checklist
 
+## Newest continuation — 6 December 2026
+
+The navigation root cause was confirmed in source: Routes and Assignments destinations and permission scopes exist, but an empty trip prerequisite list had no links to setup, and trip form state was not saveable across navigation. The local correction adds setup/refresh actions for managers, retains the draft, and keeps assigned drivers read-only. Regression coverage was added and compiled for independent driver, fleet owner, assigned driver, unverified/suspended access, setup links, and a completed-prerequisite draft.
+
+Partner dev APK candidate: android/app-partner/build/outputs/apk/dev/debug/app-partner-dev-debug.apk; 23,441,040 bytes; SHA-256 ec69d18a5a7053d9d77fd7270655f129e787f7bd322adf15a6b40ef99d3ec017; package com.aedev.treep.partner.dev, version 1 / 0.1.0, v2 signature valid, signer SHA-256 82e2689d84d62bbbaa2176ecd1573e2b9c3cabbf29e295631490f3b58022c899. Target Firebase project/app: treep-c0e36 / 1:385697829243:android:ac8b353703052c6ecfadde. Built from starting HEAD 8e3f288 plus the then-dirty owner working tree and local fix, so the commit alone does not reproduce the artifact. Android test APK compiled: 1,207,536 bytes, SHA-256 f933262f15171e2d0d6834cf23b2bfbd5936c56b384565aca524f1497cb19db9.
+
+ADB can inspect only default user 0; package metadata is version 1 / 0.1.0, installer null, installed hash b3a9d3ee1facc3dd7b97b5df101a48627702ac8f7ae4871a00236e682a1c4025. Work-profile user 150 inspection returns SecurityException. Do not bypass profile controls or install into the wrong user. Candidate is not installed pending artifact-specific owner approval and a permitted work-profile installation path.
+
+Build, Android test-source compilation, and lint succeeded. testDevDebugUnitTest reports NO-SOURCE; device instrumentation was not executed. No new live writes or Admin requests occurred. Assignment, route, draft, booking, and publication acceptance remain pending. Passenger isolation and Admin private-preview root cause remain unproven; the quarantined document is still unscanned. Phase 3 is PARTIAL — BLOCKED and Phase 4 has not started. The 9 December 2026 dependency security re-audit remains scheduled.
+
+
 ## Latest continuation — 6 December 2026
 
 The approved Partner workspace is now reachable and persisted across refresh/restart. The visible workspace includes Trips, Drivers, and Vehicles. The authorized synthetic vehicle UI create/edit/duplicate check completed for one active 12-seat vehicle (`TSTVEH001`); duplicate rejection and one-record readback succeeded. Driver eligibility displayed as available. Routes and Assignments were not visible in this installed app. Trip draft Save was disabled because no active route or assignment was present; the draft was cancelled. No trip/booking/publication occurred; passenger-discovery exclusion remains unproven. The installed package reports Android user `u0` through ADB while the owner identifies it as the work-profile app; treat profile identity as unresolved.
