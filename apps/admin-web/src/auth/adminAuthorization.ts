@@ -37,6 +37,19 @@ export function messageFor(error: unknown): string {
   if (/app.?check/i.test(code) || /app.?check/i.test(message)) {
     return "Firebase App Check could not verify this request. Retry from an authorized Admin domain or contact a Treep administrator.";
   }
+  if (code === "storage/unauthorized") {
+    return "Your Admin account cannot access this private document. Ask a Treep administrator to verify Storage access.";
+  }
+  if (code === "storage/object-not-found") {
+    return "The private document file is unavailable. Ask a Treep administrator to check the stored document.";
+  }
+  if (code === "storage/retry-limit-exceeded" || code === "storage/network-request-failed" || code === "storage/server-file-wrong-size") {
+    return "The private document could not be downloaded. Check your connection and retry.";
+  }
+  if (code === "storage/canceled") return "The private document download was cancelled. Retry if you still need to view it.";
+  if (code.startsWith("storage/")) {
+    return "The private document could not be opened. Ask a Treep administrator to review its Storage status.";
+  }
   if (code === "functions/permission-denied" || code === "permission-denied") {
     return "The server denied this operation because the current account or role is not authorized.";
   }

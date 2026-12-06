@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "test:unit": "node --experimental-strip-types --test test/*.test.ts",
     "test:e2e:emulator": "node scripts/validate-emulator-ui.mjs",
     "test:e2e:compiled-emulator": "node scripts/validate-emulator-ui.mjs --compiled",
     "test:e2e:compiled-live": "node scripts/validate-compiled-live.mjs",
