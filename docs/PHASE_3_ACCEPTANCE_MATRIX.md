@@ -8,6 +8,8 @@ Through the normal Partner vehicle UI, the approved synthetic operator created o
 
 The installed workspace exposes Trips, Drivers, and Vehicles; Routes and Assignments are not exposed in its visible navigation. The Trips list was empty. The draft form requires an active route and assignment; the Save draft action was disabled, so the form was cancelled without saving. No route, assignment, trip, booking, or publication was created. Passenger-discovery exclusion remains unproven and publication remains prohibited.
 
+A read-only source audit found the Passenger home labels trip discovery as in development, no passenger trip-search callable in current Functions source, an operator/assignment-scoped `listOperatorTrips` callable, and a Firestore Rules default deny for otherwise unmatched paths including trips. This is source evidence only. The deployed Rules release read was previously denied, and installed Passenger/live Functions/Rules parity was not established; it does not prove live passenger isolation.
+
 Admin preview error handling was locally improved in `apps/admin-web/src/auth/adminAuthorization.ts` with safe Storage-specific messages and four passing Node unit tests. The Admin production build passed. This does not identify the live Storage failure cause or prove private preview access; the patch is not deployed, and the quarantined document remains unscanned. No APK installation, deployment, direct Firestore mutation, cleanup, or Phase 4 work occurred. Phase 3 remains **BLOCKED**.
 
 ## Authenticated Admin review continuation — 6 December 2026
