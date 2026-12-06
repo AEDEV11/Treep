@@ -1,5 +1,11 @@
 # Phase 3 operational data contracts
 
+## Live synthetic record disposition — 6 December 2026
+
+Normal Partner workflows created and submitted one synthetic independent-driver request, with one quarantined watermarked driver-license document. Request `kqLi5K4r3VLuNdbdHyLV` and operator `MZ9mzpkH3qgXojRJ1REz` remain `SUBMITTED`; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED` (40,939-byte PDF at [output/pdf/treep-phase3-synthetic-drivers-license.pdf](../output/pdf/treep-phase3-synthetic-drivers-license.pdf)). No route, assignment, trip, booking, or other synthetic operational record exists. Keep the document and audit history for owner retention/deletion disposition; no destructive cleanup occurred.
+
+The deployed Super Admin app cannot initialize Firebase. Its replacement live-development build has been verified locally but requires separate Admin-only Hosting deployment approval. Do not mutate the submitted request through an alternate path. Synthetic trip publication remains prohibited until passenger discovery exclusion is established.
+
 ## Current live configuration readback — 6 December 2026
 
 An authorized read-only Firestore REST read found 11 `serviceLocalities` documents, all `ACTIVE`, with exactly the approved Occidental Mindoro municipality names. `platformSettings/tripOperations.turnaroundMinutes` read as `30`. No configuration or operational record was changed in this continuation.

@@ -2,7 +2,7 @@
 
 ## 6 December 2026 continuation
 
-Phase 3 remains blocked on live application workflows, Rules release verification, exact synthetic test scope, and connected candidate approval. Fresh project inventory and configuration evidence is recorded in the Phase 3 acceptance matrix. Conditional progression to Phase 4 has not triggered.
+Phase 3 remains blocked after a live synthetic independent-driver onboarding and document-submission slice. Admin review is blocked by missing Firebase configuration in deployed Admin Hosting; a corrected Admin-only candidate is prepared but not deployed pending separate approval. Rules release verification, remaining operational workflows, passenger isolation, and session/UID checks remain open. Conditional progression to Phase 4 has not triggered.
 
 This plan follows the approved phase sequence. Phase 2.1 is **COMPLETED BY OWNER ACCEPTANCE** as of 5 December 2026. The owner confirmed successful manual live authentication. This is owner-confirmed evidence. Provider-specific coverage and independent device evidence are recorded only where separately documented. Phase 3 local implementation, emulator testing, builds, documentation and local commits are authorized. Live deployment, live data mutations, IAM, billing, security enforcement, Git push and Google Play publishing require separate approval.
 

@@ -1,12 +1,14 @@
 # Agent Handover
 
-## 6 December 2026 live continuation
+## 6 December 2026 owner-assisted live continuation
 
-The current host has an authorized Firebase CLI account and a connected physical Android device. See the Phase 3 acceptance matrix for fresh registration, App Check settings, Functions, indexes, locality, turnaround, and Hosting evidence. Rules release reads returned 403; do not retry under the same principal. The installed dev APKs have matching signers but differ in hash from local candidates, so neither was replaced. No live sign-in or operational write occurred. The Public suite ran 19 passed, one configured skip, and its screenshot case modified tracked owner review images; reconcile those files before any screenshot-related commit. Gates A–M remain blocked/incomplete and Phase 4 has not begun. Await one consolidated exact synthetic test scope and APK choice from the owner.
+Current `main` HEAD at start was `379aaf5`. Owner work remains preserved, including staged and unstaged Partner UI edits, Android/localization/design-system edits, the untracked passenger-key diagnostic, synthetic PDFs under `output/pdf/`, and owner-edited Phase 2.2 screenshots. Do not rerun screenshot capture or stage/commit screenshot files.
 
-The owner subsequently selected the installed APKs and existing approved records. A bounded inventory found one active operator, one approved request, one active membership, and one active vehicle; that operator has no route, assignment, or trip and no explicit synthetic marker. Do not assume those records are safe fixtures or publish a trip without documented passenger exclusion. Exact account ownership, driver fixture, synthetic vehicle/document status, intervals, cost, and retention still need confirmation.
+The owner completed the approved fictional phone challenge privately in the Partner work profile. Sanitized Cloud Run logs showed 21 callable requests with valid Auth and valid App Check. One normal app-flow synthetic independent-driver request was created, updated twice, documented, and submitted. Current live status is request `kqLi5K4r3VLuNdbdHyLV` / operator `MZ9mzpkH3qgXojRJ1REz` = `SUBMITTED`; document `ec5aa642-082f-4046-92b1-b203cc5f9dff` = `QUARANTINED`. Do not expose applicant PII or attempt an Admin decision through another path.
 
-The installed Partner app was launched and its UI, filtered in memory to resource keys, showed the phone verification gate. No OTP action occurred. The sole operator is a fleet operator and neither its display name nor vehicle fields indicate a synthetic/test fixture. Exact fictional phone entry verification and persona-specific approval remain required before any phone flow. Do not classify this UI observation as operational or App Check acceptance.
+The deployed Admin site at version `e3792a8d6a06d3a0` renders a missing-Firebase-configuration error. The corrected local live-development candidate matches registered Firebase and reCAPTCHA values in memory and passes Chromium desktop/mobile rendering. Local OAuth/App Check prevented sign-in; Firefox/WebKit executables are unavailable. Candidate manifest: 16 files, 892,435 bytes, SHA-256 `32b00805ec812311548da80601670743cb5503ea79cfe56c1ed049a9a5729342`. Exact deployment scope and rollback are in the acceptance matrix. Do not deploy until separate owner approval.
+
+No Admin review decision, vehicle, membership, assignment, route, trip, booking, real SMS, payment, IAM/Rules change, destructive cleanup, or Phase 4 implementation occurred. Passenger discovery isolation remains unproven, so do not publish a test trip. Rules release reads returned 403 and were not retried. Preserve the 9 December dependency re-audit.
 
 ## Phase 3 audit checkpoint — 6 December 2026
 

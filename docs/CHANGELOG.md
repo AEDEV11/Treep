@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Owner-assisted Phase 3 onboarding and Admin blocker
+
+- Completed the approved fictional phone challenge privately in the Partner work profile. Sanitized logs recorded 21 valid Auth + App Check callable requests.
+- Created and submitted one synthetic independent-driver application and uploaded one watermarked document through normal Partner flows. Recorded request/operator/document IDs and retained the submitted/quarantined records for owner disposition.
+- Confirmed deployed Admin Hosting reports missing Firebase configuration. Built and checked a local Admin-only candidate against the registered Firebase and reCAPTCHA configuration; it is not deployed. Recorded exact deployment target, manifest, and rollback source in the Phase 3 acceptance matrix.
+- No Admin review, operational trip/booking, real SMS/payment, cleanup, deployment, or Phase 4 work occurred. Phase 3 remains blocked.
+
 ## 2026-12-06 — Phase 3 live read-only continuation
 
 - Recorded fresh Android registration and signing, Partner Play Integrity settings, 47 deployed Functions, 14 READY indexes, 11 active pilot localities, 30-minute turnaround, and Public/Admin Hosting versions. Rules release reads returned 403; live callable acceptance remains unproven.
