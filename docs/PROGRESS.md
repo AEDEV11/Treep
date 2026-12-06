@@ -1,5 +1,11 @@
 # Project progress
 
+## Partner operational continuation — 6 December 2026
+
+The approved Partner workspace restored successfully on refresh and restart. The installed app exposed Trips, Drivers, and Vehicles; the Driver screen showed assignment eligibility. A normal UI flow created and edited one active 12-seat synthetic vehicle (`TSTVEH001`). A duplicate identifier was rejected and a later list read confirmed one unchanged record. No route or assignment destination was exposed. The trip draft Save action was disabled until an active route and assignment exist; the form was cancelled without saving. No trip, booking, or publication occurred, and passenger-discovery isolation remains unproven.
+
+The Admin private-document error mapping patch and four unit tests passed locally; the Admin production build passed. The patch remains undeployed. Live Storage failure status is unknown, and the uploaded document remains quarantined and not scanned. Phase 3 is **BLOCKED** and Phase 4 has not started. See the [acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md) for detailed evidence and remaining gates.
+
 ## Phase 3 Admin review continuation — 6 December 2026
 
 The existing Super Admin session restored on `https://treep-admin.aesprt.com/`. Dashboard, verification queue, and the exact synthetic request loaded. The authorized reviewer confirmed approval with a test-only reason; Admin recorded Approved revision 1 and the review history. The refreshed dashboard showed 0 awaiting review, 0 under review and 2 approved. A blank reason was rejected before a backend call; no unrelated request was opened or modified.

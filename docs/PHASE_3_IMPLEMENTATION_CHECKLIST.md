@@ -1,5 +1,11 @@
 # Phase 3 implementation checklist
 
+## Latest continuation — 6 December 2026
+
+The approved Partner workspace is now reachable and persisted across refresh/restart. The visible workspace includes Trips, Drivers, and Vehicles. The authorized synthetic vehicle UI create/edit/duplicate check completed for one active 12-seat vehicle (`TSTVEH001`); duplicate rejection and one-record readback succeeded. Driver eligibility displayed as available. Routes and Assignments were not visible in this installed app. Trip draft Save was disabled because no active route or assignment was present; the draft was cancelled. No trip/booking/publication occurred; passenger-discovery exclusion remains unproven. The installed package reports Android user `u0` through ADB while the owner identifies it as the work-profile app; treat profile identity as unresolved.
+
+Admin preview error messaging now distinguishes common safe Firebase Storage errors, with 4/4 focused Node unit tests and the Admin build passing. This patch is local only; it neither identifies the live preview failure nor changes quarantine, malware status, Rules, App Check, or deployment. Phase 3 remains **BLOCKED** and Phase 4 has not started. Preserve all owner changes and existing records. See the [acceptance matrix](PHASE_3_ACCEPTANCE_MATRIX.md).
+
 ## Latest live continuation — 6 December 2026
 
 The existing authorized Super Admin session restored on the custom Admin domain. Dashboard, verification queue, and the exact synthetic request detail loaded. The Super Admin approved that request at revision 1 with a synthetic-only reason; the review history records the transition and the refreshed dashboard shows Awaiting review 0, Under review 0, Approved 2. A blank review reason was rejected client-side without mutation. No unrelated request was opened or changed.

@@ -1,8 +1,14 @@
 # Phase 3 operational data contracts
 
+## Partner operational continuation — 6 December 2026
+
+After Super Admin approval, the installed Partner app restored the approved independent-driver workspace on refresh and after restart. Its Driver screen showed `Available for assignment`. The workspace exposed only Trips, Drivers, and Vehicles. The normal vehicle workflow created active synthetic 12-seat vehicle `TSTVEH001`, edited its label, rejected a duplicate identifier, and read back a single unchanged record after that rejection. No assignment, route, trip, booking, or publication was created. A trip draft could not be saved because both an active route and assignment are required; the UI disabled Save draft.
+
+The UI evidence does not substitute for authoritative server-state, audit, or authorization checks. Vehicle canonicalization/capacity boundaries remain untested. The Dashboard snapshot was taken before the vehicle was created. The installed app is reported by the owner as the work-profile app, but ADB reports Android user `u0`; record this as an unresolved device-profile caveat. Preserve the synthetic vehicle and prior application/document/audit history pending owner disposition; do not perform destructive cleanup.
+
 ## Current synthetic record disposition — 6 December 2026
 
-The authorized Super Admin approved request `kqLi5K4r3VLuNdbdHyLV` at revision 1 through the Admin review UI with a synthetic-only reason; the review history records `Under review → Approved`. The operator record's post-approval status or membership was not independently read. Document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED`, and malware status is `NOT SCANNED`. Admin's authenticated private preview returned a generic error; the local watermarked synthetic PDF was visually reviewed. No vehicle, driver assignment, route, trip or booking exists. Keep the synthetic request, document and audit history for owner disposition; no destructive cleanup occurred. Do not treat this acceptance approval as real identity verification or malware-scanning evidence.
+The authorized Super Admin approved request `kqLi5K4r3VLuNdbdHyLV` at revision 1 through the Admin review UI with a synthetic-only reason; the review history records `Under review → Approved`. The operator record's post-approval status or membership was not independently read. Document `ec5aa642-082f-4046-92b1-b203cc5f9dff` remains `QUARANTINED`, and malware status is `NOT SCANNED`. Admin's authenticated private preview returned a generic error; the local watermarked synthetic PDF was visually reviewed. The approved synthetic operator now has one active 12-seat vehicle `TSTVEH001`; the live UI showed no assignment, route, trip or booking, and no corresponding direct backend/audit read was made. Keep the synthetic request, document, vehicle and audit history for owner disposition; no destructive cleanup occurred. Do not treat this acceptance approval as real identity verification or malware-scanning evidence.
 
 ## Firebase-domain Admin preflight checkpoint — 6 December 2026 (superseded by current disposition above)
 
