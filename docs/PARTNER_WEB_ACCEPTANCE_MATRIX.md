@@ -12,7 +12,7 @@
 | M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
 | M12 quality | Tests, Axe, security and performance evidence | Partner build, 7/7 unit tests, 12/12 desktop/mobile fixture and Axe tests, and 6/6 Firebase Rules emulator tests pass; live/performance evidence remains pending |
 | M13 CI | Partner checks in required `ci-gate` | Partner build, unit, Playwright/Axe steps added; GitHub run pending |
-| M14 preview | Separate isolated Hosting preview approved and deployed | Owner authorized; not deployed. Auth domains/provider and reCAPTCHA verified; blocked on API-key restrictions readback |
+| M14 preview | Separate isolated Hosting preview approved and deployed | Owner authorized; final artifact built and checked; blocked on redacted API-key restrictions readback. No preview deployed |
 | M15 live Firebase | Owner-authorized identities and synthetic controlled data | Blocked; controlled scenarios prepared below, no live mutations performed |
 | M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |
 | M17 production | Legal, security, accessibility and deployment approval | Blocked |

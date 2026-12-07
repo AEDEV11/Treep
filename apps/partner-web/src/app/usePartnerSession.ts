@@ -28,7 +28,7 @@ export function usePartnerSession(
   const [policy, setPolicy] = useState<PartnerPolicy | null>(null);
 
   useEffect(() => {
-    if (fixtureRole) {
+    if (import.meta.env.DEV && fixtureRole) {
       const fixtureUser = {
         uid: "fixture-partner-user",
         displayName: "Fixture Partner",
@@ -92,7 +92,7 @@ export function usePartnerSession(
   }
 
   async function signOutPartner() {
-    if (fixtureRole) {
+    if (import.meta.env.DEV && fixtureRole) {
       setUser(null);
       setAccess(null);
       setPolicy(null);

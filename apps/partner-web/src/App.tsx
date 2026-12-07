@@ -51,7 +51,9 @@ function LoadingPartner() {
 
 export default function App({ firebase, configError, fixtureRole }: Props) {
   const repository = useMemo(
-    () => fixtureRole ? new FixturePartnerRepository(fixtureRole) : firebase ? new FirebasePartnerRepository(firebase) : null,
+    () => import.meta.env.DEV && fixtureRole
+      ? new FixturePartnerRepository(fixtureRole)
+      : firebase ? new FirebasePartnerRepository(firebase) : null,
     [firebase, fixtureRole],
   );
   const session = usePartnerSession(firebase, repository, configError, fixtureRole);
