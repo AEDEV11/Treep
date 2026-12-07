@@ -61,7 +61,18 @@
 - Partner Android unit-test and lint tasks passed.
 - Partner Playwright and Axe tests passed 12/12 after adding isolated development fixture servers.
 - Partner Hosting configuration now resolves as a separate top-level `partner` target with `treep-c0e36-partner`.
-- Local Firebase CLI verification remains blocked because no authorized account is installed; live preview deployment and live mutations require separate owner authorization.
 - Production dependency audit retains 4 existing high Firebase/gRPC-chain advisories; root audit retains 19 vulnerabilities (13 moderate, 6 high).
 
-Before another implementation phase: confirm owner authorization for Firebase CLI access and the isolated Partner preview. Live Hosting or mutations require separate owner approval.
+## M14 infrastructure and preview preflight — 7 December 2026
+
+- Owner authorized only the isolated `partner-web-migration` Hosting preview. No production deployment or live operational mutation is authorized.
+- Firebase CLI 15.37.0 confirms project `treep-c0e36`, target `partner`, site `treep-c0e36-partner`, the registered Partner Web App ID, and its SDK configuration. The ignored local live-development environment was restored from that registered configuration with restrictive file permissions.
+- App Check `recaptcha-enterprise` is registered for the Partner Web app with 3600-second token TTL. Its site key matches a listed project reCAPTCHA key whose domains include the Firebase Hosting, Firebase Auth, and custom Partner domains. This conflicts with the earlier direct audit that reported the Hosting domain missing.
+- Current App Check service status is `UNENFORCED` for Identity Toolkit, Firestore, and Storage. No enforcement setting was changed; per-callable Functions enforcement remains unverified.
+- The owner's reported missing Authentication domains remain pending independent verification and owner approval: `treep-c0e36-partner.web.app`, `treep-c0e36-partner.firebaseapp.com`, and `treep-partner.aesprt.com`. No domain was added.
+- Partner API key application/API restrictions remain unverified. No key was rotated or edited.
+- The strict `live-development` Partner build passed. Its 12-file artifact manifest SHA-256 is `09f1dcb58a4f4f9307bf72ad9ab621d32aeeaac9ea475254fbf95636e249ede9` (969,697 bytes). This artifact is local and not deployed.
+- The four high production dependency findings remain unresolved. Firestore code is included in the Partner browser artifact; the audit impact is not cleared. The vulnerable Node gRPC implementation markers were absent from the browser chunks.
+- M14 preview was not deployed because API-key restrictions, Authentication-domain state, App Check enforcement posture, and artifact-specific security acceptance remain unresolved. No preview URL, release ID, expiry, or deployed screenshots exist.
+
+Exact next step: reconcile and approve the Authentication-domain additions, verify the Partner API key restrictions, and decide the documented App Check enforcement and browser dependency risks. Then deploy only the isolated preview with `--no-authorized-domains` and validate its actual generated hostname. M15 remains blocked until its controlled scenarios have exact synthetic identities, separate per-action approval, and the existing Phase 3 blockers are addressed.
