@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { JourneyRoad } from "../components/journey/JourneyRoad";
+import { JourneyTracker } from "../components/journey/JourneyTracker";
 import { enhanceJourney } from "../journey/enhanceJourney";
 import { HomeHero, JourneySection } from "./home/HomeHero";
 import { PassengerSection, DoorToDoorSection } from "./home/PassengerExperience";
@@ -14,6 +15,7 @@ export function HomePage() {
   return (
     <main id="main-content" className="home-page">
       <JourneyRoad />
+      <JourneyTracker />
       <HomeHero />
       <JourneySection />
       <PassengerSection />

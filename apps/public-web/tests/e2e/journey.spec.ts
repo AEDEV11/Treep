@@ -56,10 +56,37 @@ test("van follows one road in both scroll directions and survives layout changes
   expect(await alignment()).toBeLessThan(1);
 });
 
+test("journey tracker and checkpoints synchronize with scroll", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".journey-tracker")).toBeVisible();
+  await expect(page.locator(".journey-road__checkpoint")).toHaveCount(10);
+  await expect(page.locator("[data-stop-name]")).toHaveText("Pickup");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight * .55, behavior: "instant" }));
+  await expect.poll(() => page.locator("[data-stop-name]").textContent()).not.toBe("Pickup");
+  const progress = await page.locator("[data-progress]").textContent();
+  expect(progress).toMatch(/^\d+%$/);
+  const stopped = await page.locator(".journey-road__van").getAttribute("transform");
+  await page.waitForTimeout(180);
+  await expect(page.locator(".journey-road__van")).toHaveAttribute("transform", stopped!);
+  await page.locator(".journey-tracker__stop").nth(8).click();
+  await expect(page).toHaveURL(/#faq$/);
+  await expect(page.locator(".journey-tracker__stop.is-active")).toHaveCount(1);
+});
+
 test("reduced motion and no JavaScript keep a usable homepage", async ({ page, browser }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".home-page")).toHaveAttribute("data-journey-ready", "true");
+  await page.evaluate(() => document.fonts.ready);
+  let previous = "";
+  let stableFrames = 0;
+  for (let frame = 0; frame < 12; frame++) {
+    await page.waitForTimeout(100);
+    const current = await page.locator(".journey-road__van").getAttribute("transform");
+    stableFrames = current === previous ? stableFrames + 1 : 1;
+    previous = current ?? "";
+    if (stableFrames >= 4) break;
+  }
   const stationary = await page.locator(".journey-road__van").getAttribute("transform");
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await expect(page.locator(".journey-road__van")).toHaveAttribute("transform", stationary!);
@@ -68,7 +95,7 @@ test("reduced motion and no JavaScript keep a usable homepage", async ({ page, b
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: new URL(page.url()).origin });
   const staticPage = await context.newPage();
   await staticPage.goto("/");
-  await expect(staticPage.getByRole("heading", { level: 1 })).toContainText("Your next trip.");
+  await expect(staticPage.getByRole("heading", { level: 1 })).toContainText("Your destination.");
   await expect(staticPage.locator(".journey-road__svg")).toBeAttached();
   await context.close();
 });

@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const routes = [
-  { path: "/", heading: "Your next trip.Made simple.", title: "Treep — Your next trip, made simple" },
+  { path: "/", heading: "Your destination.Your journey.Your Treep.", title: "Treep — Your next trip, made simple" },
   { path: "/privacy-policy", heading: "Privacy Policy", title: "Privacy Policy — Treep Development Draft" },
   { path: "/terms-of-service", heading: "Terms of Service", title: "Terms of Service — Treep Development Draft" },
   { path: "/account-deletion", heading: "Account Deletion", title: "Account Deletion — Treep Development Draft" },
@@ -17,8 +17,8 @@ test.describe("public routes", () => {
       await expect(page.getByRole("main")).toBeVisible();
       await expect(page).toHaveTitle(route.title);
       if (route.path === "/") {
-        await expect(page.getByRole("heading", { level: 1 })).toContainText("Your next trip.");
-        await expect(page.getByRole("heading", { level: 1 })).toContainText("Made simple.");
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Your destination.");
+        await expect(page.getByRole("heading", { level: 1 })).toContainText("Your journey.");
       } else {
         await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
         await expect(page.getByText("DEVELOPMENT DRAFT · NOT APPROVED")).toBeVisible();

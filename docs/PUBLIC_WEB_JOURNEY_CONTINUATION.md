@@ -65,3 +65,47 @@
 - `apps/public-web/src/journey.css`
 - `apps/public-web/tests/e2e/journey.spec.ts`
 - `docs/screenshots/journey-experience/`
+
+## Public Website 2.1 visual upgrade
+
+- Preserved the existing 2.0 road geometry and scroll animation architecture.
+- Redesigned the hero headline as “Your destination. Your journey. Your Treep.”
+- Added a provincial-road vector landscape and richer pickup scene.
+- Enhanced the road with shoulder, shadow, asphalt, completed-route, and checkpoint layers.
+- Replaced the van with a more detailed top-down passenger van illustration.
+- Added a fixed journey tracker with current stop, percentage, progress bar, and checkpoint navigation.
+- Added 10 SVG stop checkpoints synchronized to the homepage sections.
+- Redesigned the closing section as a destination-arrival state.
+- Added restrained app-preview depth and section-active styling.
+- Added a mobile 3px journey progress bar below the fixed header to avoid content overlay.
+- Captured 2.1 before and after desktop/mobile screenshots at 1440, 768, 390, and 320 px.
+
+Validation:
+- Production build is required after the final 2.1 source changes.
+- Full local Playwright suite: 23 passed and 1 Hosting-only test skipped.
+- Journey tracker test, road geometry test, reverse scroll test, reduced motion test, accessibility tests, and overflow tests pass.
+
+Preview status:
+- Public preview URL: https://treep-c0e36--journey-experience-uzsdl35g.web.app
+- Channel: `journey-experience`
+- Approved owner-accepted version: `72e237ed9e97c589`
+- Preview expiry: 2026-12-14 16:16:45
+- Scope: Public Hosting target only.
+- Deployed preview Playwright suite: 24 passed.
+
+## Final 2.1 acceptance closeout
+
+- Owner visual acceptance: approved.
+- Production deployment: not approved.
+- Source/deployed correspondence: the deployed homepage index and entry assets matched local build artifact SHA-256 hashes.
+- Live `index.html` SHA-256: `7ede218031a9387bee54e1c96c404ab3df68cfd5f1321b68180384943751282c`
+- Live entry JS SHA-256: `727463dff9d3088dd6d0f1fe021e3aebe263db6b8f8b82a8f5c383decb0fa485`
+- Live stylesheet SHA-256: `b9bfb020ea3a3efd1ad846cf1518b24082c6fb061276d71416f0508c426b95fa`
+- Journey enhancement SHA-256: `930e83558b0581675d869b344ea7e50cf6ea0a188f3702b0016eff1b9f6f5936`
+- React application SHA-256: `2b3330e0d16edb98ae63b9467e0fd5fea805d301d071ce18abfd06ab25527dd1`
+- Final production build: TypeScript and Vite prerender passed.
+- Final local CI Playwright suite: 23 passed, 1 Hosting-only test skipped.
+- Final deployed Playwright suite: 24 passed.
+- Automated accessibility: passed for the homepage and all legal routes.
+- No unresolved source TODO/FIXME or ad-hoc debug logging found in Public Website source/tests.
+- No new dependencies or dependency manifest changes were introduced.
