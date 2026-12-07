@@ -10,7 +10,7 @@ import {
   type User,
 } from "firebase/auth";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
-import type { PartnerAccess, PartnerRepository } from "../core/application/PartnerRepository";
+import type { PartnerAccess, PartnerPolicy, PartnerRepository } from "../core/application/PartnerRepository";
 import { normalizePhilippineMobile } from "../core/domain/partnerRules";
 
 export function usePartnerSession(
@@ -24,6 +24,7 @@ export function usePartnerSession(
   const [error, setError] = useState<string | null>(configError);
   const [access, setAccess] = useState<PartnerAccess | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+  const [policy, setPolicy] = useState<PartnerPolicy | null>(null);
 
   useEffect(() => {
     if (!firebase || !repository) {
@@ -43,6 +44,8 @@ export function usePartnerSession(
       void (async () => {
         try {
           await repository.ensureProfile();
+          const nextPolicy = await repository.getPolicy();
+          if (active) setPolicy(nextPolicy);
           const nextAccess = await repository.getAccess();
           if (active) setAccess(nextAccess);
         } catch (failure) {
@@ -122,6 +125,6 @@ export function usePartnerSession(
   return {
     user, access, authReady, busy, error, setError,
     signInWithGoogle, sendPhoneCode, confirmPhoneCode, confirmation,
-    signOutPartner, refreshAccess,
+    signOutPartner, refreshAccess, policy,
   };
 }

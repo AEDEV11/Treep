@@ -24,7 +24,24 @@
 - M16 visual/feature acceptance: blocked pending desktop/mobile Chrome evidence and explicit owner sign-off.
 - M17 production: blocked by unresolved live Phase 3 gates and separate deployment/legal/security approval.
 - M18 Android retirement: not started and remains explicitly prohibited until verified parity and separate owner approval.
+- Validation pass — 7 December 2026:
+  - Chromium and Playwright runtime were resolved using the existing Playwright browser cache and installed Chromium.
+  - Partner strict build passes.
+  - 7 meaningful domain and validation tests pass.
+  - Desktop and mobile Playwright welcome/Axe tests pass.
+  - 320, 360, 430, 768, 1024, 1280, and 1920px overflow matrix is automated.
+  - Real desktop/mobile screenshots are saved under `docs/screenshots/partner-web/`.
+  - Authentication, onboarding, role-scoped operations, live emulator workflows, and owner visual acceptance remain unverified.
+- Final regression attempt — 7 December 2026:
+  - All web workspace builds passed.
+  - Partner unit tests: 7/7 passed.
+  - Partner Playwright/Axe: 6/6 passed.
+  - Admin unit tests: 4/4 passed.
+  - Public production build and prerender passed.
+  - Production npm audit retains 4 existing high Firebase gRPC-chain advisories.
+  - Firebase rules emulator check was blocked because the installed runtime is below Java 21.
+  - Android Partner unit/lint check was blocked because no Android SDK location is configured.
 
 ## Exact next step
 
-Before another implementation phase: provide an executable Chrome/Chromium runtime and a local Firebase emulator environment. Then run Partner browser/emulator acceptance. Live Hosting or mutations require separate owner approval.
+Before another implementation phase: provision JDK 21, configure the Android SDK, and provide a local Firebase emulator environment. Then run Partner browser/emulator acceptance and protected-workflow screenshots. Live Hosting or mutations require separate owner approval.

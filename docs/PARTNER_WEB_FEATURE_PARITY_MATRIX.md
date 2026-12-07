@@ -26,7 +26,7 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 | Passenger manifests | Manifest screen | `getOperatorTripManifest` | Owner or assigned scope | Manifest view | Implemented locally; not live verified | Unit/build passed; emulator pending | Blocked | Personal passenger data live evidence restricted |
 | Profile/settings | Profile workspace | existing identity callables | Own active account | Profile/settings | Implemented locally incrementally | Unit/build pending | Blocked | Language and policy acceptance evidence |
 | Notifications | Profile/settings | `updateNotificationPreferences` | Own active account | Preference controls | Backend available, client pending | Emulator pending | Planned | Browser notification support and legal approval |
-| PWA install/update | Not applicable natively | Native browser APIs | User/device | Manifest/service worker | Planned | Browser pending | Blocked | Preview and icon/install validation |
+| PWA install/update | Not applicable natively | Native browser APIs | User/device | Manifest/service worker | Implemented locally | Manifest/icon/Playwright pending install validation | Blocked | Preview and icon/install validation |
 | Background tracking/navigation | Not reproduced natively | Not available | Not applicable | Not promised | Not applicable | Not applicable | Not applicable | Explicitly unsupported in MVP |
 
 ## Existing acceptance blockers preserved

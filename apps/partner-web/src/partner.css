@@ -109,12 +109,30 @@ th { color: #65748a; font-size: .72rem; text-transform: uppercase; letter-spacin
 .manifest-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .manifest-summary div { background: #fff; border: 1px solid #e3e8f0; border-radius: 14px; padding: 16px; display: grid; gap: 5px; }
 .manifest-summary span { color: #65748a; font-size: .78rem; }
+.trip-review { display: grid; gap: 4px; border: 1px solid #dbe4f2; background: #f8fafc; border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+.trip-review span { color: #65748a; }
 .invitation-card { margin-top: 16px; border-top: 1px solid #edf0f5; padding-top: 16px; display: grid; gap: 8px; }
 .invitation-card label { color: #65748a; font-size: .82rem; font-weight: 750; }
 .invitation-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .invitation-row input { min-height: 48px; border: 1px solid #d6deea; border-radius: 12px; padding: 10px 12px; }
 .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .button--danger { background: #fff1f0; color: #9f1d20; border-color: #ffd0cd; }
+.onboarding-workspace { display: grid; gap: 16px; }
+.onboarding-progress { display: flex; gap: 8px; border-bottom: 1px solid #edf0f5; padding-bottom: 14px; }
+.onboarding-progress span { display: flex; align-items: center; gap: 7px; color: #65748a; font-size: .78rem; font-weight: 800; }
+.onboarding-progress b { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #edf1f7; }
+.onboarding-progress .active { color: #1455d9; }
+.onboarding-progress .active b, .onboarding-progress .done b { background: #1455d9; color: #fff; }
+.policy-details { border: 1px solid #dbe4f2; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.policy-details summary { cursor: pointer; font-weight: 800; }
+.policy-details p { max-height: 160px; overflow-y: auto; color: #65748a; }
+.check-label { display: flex; align-items: flex-start; gap: 8px; color: #3f4f63; font-size: .86rem; line-height: 1.5; }
+.check-label input { width: 18px; height: 18px; margin-top: 2px; }
+.document-row { min-height: 64px; display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; border-top: 1px solid #edf0f5; }
+.document-row svg { color: #1455d9; }
+.document-row div { display: grid; }
+.document-row span { color: #65748a; font-size: .75rem; }
+.document-row input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bottom-nav { display: none; }
 
 @media (max-width: 900px) {

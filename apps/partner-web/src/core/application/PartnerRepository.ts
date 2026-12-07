@@ -23,6 +23,26 @@ export interface PartnerApplication {
   partnerType: "INDEPENDENT_DRIVER" | "FLEET_OPERATOR";
   status: string;
   reviewMessage?: string;
+  additionalInformation?: string;
+  revision: number;
+  requiredDocuments: string[];
+  onboardingData: Record<string, unknown>;
+  documents: Array<{
+    documentId: string;
+    category: string;
+    revision: number;
+    status: string;
+  }>;
+}
+
+export interface PartnerPolicy {
+  termsVersion: string;
+  privacyVersion: string;
+  termsTitle: string;
+  termsText: string;
+  privacyTitle: string;
+  privacyText: string;
+  policyState: string;
 }
 
 export interface PartnerAccess {
@@ -33,5 +53,14 @@ export interface PartnerAccess {
 export interface PartnerRepository {
   ensureProfile(): Promise<unknown>;
   getAccess(): Promise<PartnerAccess>;
+  getPolicy(): Promise<PartnerPolicy>;
+  uploadVerificationDocument(params: {
+    uid: string;
+    requestId: string;
+    documentId: string;
+    fileId: string;
+    category: string;
+    file: Blob;
+  }): Promise<void>;
   call<T>(name: string, data?: Record<string, unknown>): Promise<T>;
 }

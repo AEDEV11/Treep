@@ -255,13 +255,15 @@ function RouteEditor({ repository, operatorId, onSave, disabled }: { repository:
   }, [operatorId, repository]);
   function submit(event: FormEvent) {
     event.preventDefault();
+    const centavos = Math.round(Number(fare) * 100);
+    if (!Number.isSafeInteger(centavos) || centavos < 0) return;
     const originName = localities.find((item) => item.id === origin)?.name ?? "";
     const destinationName = localities.find((item) => item.id === destination)?.name ?? "";
     onSave({
       name,
       status: "ACTIVE",
       stops: [{ localityId: origin, label: originName }, { localityId: destination, label: destinationName }],
-      fares: [{ from: 0, to: 1, centavos: Number(fare) * 100 }],
+      fares: [{ from: 0, to: 1, centavos }],
     });
   }
   return <form className="guided-form" onSubmit={submit}><h2>Create a route</h2><div className="form-grid">
@@ -273,14 +275,27 @@ function RouteEditor({ repository, operatorId, onSave, disabled }: { repository:
 }
 
 function TripEditor({ repository, operatorId, onSave, disabled }: { repository: PartnerRepository; operatorId: string; onSave: (payload: Record<string, unknown>) => void; disabled: boolean }) {
+  const draftKey = `treep.partner.tripDraft.${operatorId}`;
+  const readDraft = () => {
+    try {
+      const value = sessionStorage.getItem(draftKey);
+      return value ? JSON.parse(value) as Record<string, string> : {};
+    } catch {
+      return {};
+    }
+  };
+  const initial = readDraft();
   const [routes, setRoutes] = useState<Record<string, unknown>[]>([]);
   const [assignments, setAssignments] = useState<Record<string, unknown>[]>([]);
-  const [routeId, setRouteId] = useState("");
-  const [assignmentId, setAssignmentId] = useState("");
-  const [departure, setDeparture] = useState("");
-  const [arrival, setArrival] = useState("");
-  const [cutoff, setCutoff] = useState("");
-  const [capacity, setCapacity] = useState("12");
+  const [routeId, setRouteId] = useState(initial.routeId ?? "");
+  const [assignmentId, setAssignmentId] = useState(initial.assignmentId ?? "");
+  const [departure, setDeparture] = useState(initial.departure ?? "");
+  const [arrival, setArrival] = useState(initial.arrival ?? "");
+  const [cutoff, setCutoff] = useState(initial.cutoff ?? "");
+  const [capacity, setCapacity] = useState(initial.capacity ?? "12");
+  useEffect(() => {
+    sessionStorage.setItem(draftKey, JSON.stringify({ routeId, assignmentId, departure, arrival, cutoff, capacity }));
+  }, [draftKey, routeId, assignmentId, departure, arrival, cutoff, capacity]);
   useEffect(() => {
     void Promise.all([
       repository.call<Record<string, unknown>>("listOperatorRoutes", { operatorId }),
@@ -292,13 +307,21 @@ function TripEditor({ repository, operatorId, onSave, disabled }: { repository: 
   }, [operatorId, repository]);
   function submit(event: FormEvent) {
     event.preventDefault();
+    const minute = 60_000;
+    const departureAt = Math.floor(new Date(departure).getTime() / minute) * minute;
+    const arrivalAt = Math.floor(new Date(arrival).getTime() / minute) * minute;
+    const cutoffAt = Math.floor(new Date(cutoff || departure).getTime() / minute) * minute;
+    if (![departureAt, arrivalAt, cutoffAt].every(Number.isSafeInteger) ||
+        arrivalAt <= departureAt || cutoffAt >= departureAt) return;
+    const routeRevision = Number(routes.find((item) => item.id === routeId)?.revision);
+    if (!Number.isSafeInteger(routeRevision) || routeRevision < 0) return;
     onSave({
       routeId,
-      routeRevision: Number(routes.find((item) => item.id === routeId)?.revision ?? 0),
+      routeRevision,
       assignmentId,
-      departureAt: new Date(departure).getTime(),
-      arrivalAt: new Date(arrival).getTime(),
-      cutoffAt: new Date(cutoff || departure).getTime(),
+      departureAt,
+      arrivalAt,
+      cutoffAt,
       capacity: Number(capacity),
     });
   }
@@ -309,7 +332,14 @@ function TripEditor({ repository, operatorId, onSave, disabled }: { repository: 
     <label>Arrival<input required type="datetime-local" value={arrival} onChange={(event) => setArrival(event.target.value)} /></label>
     <label>Booking cutoff<input required type="datetime-local" value={cutoff} onChange={(event) => setCutoff(event.target.value)} /></label>
     <label>Capacity<input required type="number" min="1" value={capacity} onChange={(event) => setCapacity(event.target.value)} /></label>
-  </div><button className="button button--primary" type="submit" disabled={disabled}><Save aria-hidden="true" />Save draft</button></form>;
+  </div>
+  {routeId && assignmentId && departure && arrival && (
+    <div className="trip-review" aria-label="Trip draft review">
+      <strong>Review</strong>
+      <span>{String(routes.find((item) => item.id === routeId)?.name ?? "Selected route")} · {String(assignments.find((item) => item.id === assignmentId)?.plate ?? "Selected assignment")} · {capacity} seats</span>
+    </div>
+  )}
+  <button className="button button--primary" type="submit" disabled={disabled || !routeId || !assignmentId || !departure || !arrival}><Save aria-hidden="true" />Save draft</button></form>;
 }
 
 function TripPicker({ repository, operatorId, value, onChange }: { repository: PartnerRepository; operatorId: string; value: string; onChange: (value: string) => void }) {
