@@ -22,18 +22,22 @@ export function FAQSection() {
 
 export function ClosingSection() {
   return (
-    <section className="closing-section" aria-labelledby="closing-title">
+    <section className="closing-section" id="destination" aria-labelledby="closing-title">
       <div className="container closing-inner">
         <div>
-          <p className="eyebrow eyebrow--light">THE ROAD AHEAD</p>
-          <h2 id="closing-title">Better journeys<br />start with Treep.</h2>
+          <p className="eyebrow eyebrow--light">ARRIVAL · CONCEPT</p>
+          <h2 id="closing-title">Your next journey<br />starts with Treep.</h2>
           <p>For the next trip you’re planning, or the trips you help make happen.</p>
         </div>
         <div className="closing-actions">
           <a className="button button--gold" href="#how-it-works">For passengers <ArrowRight aria-hidden="true" /></a>
           <a className="button button--light-outline" href="#partners">For transport partners <ArrowRight aria-hidden="true" /></a>
         </div>
-        <div className="closing-route" aria-hidden="true"><span /><span /><span /></div>
+        <div className="arrival-marker" aria-label="Illustrative destination marker">
+          <span className="arrival-marker__ring" />
+          <span className="arrival-marker__pin" />
+          <small>Destination</small>
+        </div>
       </div>
     </section>
   );
