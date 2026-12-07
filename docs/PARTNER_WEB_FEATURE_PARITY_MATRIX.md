@@ -37,6 +37,6 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 - Private document preview and malware-scan status remain unresolved.
 - Live deployed Rules parity and required negative authorization tests remain incomplete.
 - Partner app registration and reCAPTCHA Enterprise provider are verified. App Check service enforcement is `UNENFORCED` for Identity Toolkit, Firestore, and Storage; callable source enables enforcement outside emulator mode, but deployed behavior remains unverified.
-- All three required Partner Authentication domains and Google/Phone providers are verified; Email/Password is also enabled and remains unchanged. Partner API-key restrictions are unverified because API Keys API readback failed.
+- All three required Partner Authentication domains and Google/Phone providers are verified; Email/Password is also enabled and remains unchanged. Partner API-key restrictions are unverified because API Keys API list and documented key-string lookup returned `PERMISSION_DENIED`.
 - Four high production dependency findings remain in npm audit. The exact gRPC vulnerable implementation is absent from the Partner browser module graph; findings are not fixed or suppressed.
 - The M14 fixture repository enables approved-owner, applicant, assigned-driver, suspended, and revoked browser states only in explicit Vite development fixture builds. URL parameters, browser storage, and production artifacts cannot enable fixtures.
