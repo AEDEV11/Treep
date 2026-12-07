@@ -9,7 +9,7 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 
 | Feature | Native surface | Domain logic / existing contract | Permission | Web equivalent | Implementation status | Test status | Live acceptance | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Google sign-in and existing account continuity | Partner welcome | Firebase Auth UID/profile | Authenticated user | Partner sign-in | Implemented locally incrementally | Strict build and fixture browser tests passed | Blocked | API-key restrictions and live sign-in remain unverified |
+| Google sign-in and existing account continuity | Partner welcome | Firebase Auth UID/profile | Authenticated user | Partner sign-in | Implemented locally incrementally | Strict build and deployed entry UI verified | Blocked | Preview hostname must be owner-approved in Auth/API-key allowlists before live sign-in |
 | Phone sign-in | Partner welcome | Firebase Auth phone verification | Authenticated user | Phone/OTP sign-in | Implemented locally | Strict build and fixture browser tests passed | Blocked | Exact fictional test entry/persona approval and live phone verification pending |
 | Profile and policy consent | Partner onboarding/profile | `ensureUserProfile`, `updateUserProfile`, `getPolicyDocuments`, `recordUserConsent` | Own active account | Profile/setup flow | Implemented locally incrementally | Unit/emulator pending | Blocked | Approved production policy not configured |
 | Partner verification draft | Account type/onboarding | `createVerificationDraft`, `updateVerificationDraft`, `submitVerification` | Applicant/owner | Guided onboarding | Implemented locally incrementally | Emulator pending | Blocked | Live synthetic identity/document acceptance separately gated |
@@ -37,6 +37,7 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 - Private document preview and malware-scan status remain unresolved.
 - Live deployed Rules parity and required negative authorization tests remain incomplete.
 - Partner app registration and reCAPTCHA Enterprise provider are verified. App Check service enforcement is `UNENFORCED` for Identity Toolkit, Firestore, and Storage; callable source enables enforcement outside emulator mode, but deployed behavior remains unverified.
-- All three required Partner Authentication domains and Google/Phone providers are verified; Email/Password is also enabled and remains unchanged. The owner reports completing the Partner API key setup, but its restrictions remain unverified pending redacted Console evidence.
+- All three base Partner Authentication domains and Google/Phone providers are verified; Email/Password is also enabled and remains unchanged. The Partner API key resource and its existing website/API restrictions are owner-readback verified; the actual preview hostname is not yet allowlisted.
 - Four high production dependency findings remain in npm audit. The final Partner browser module graph contains no affected gRPC implementation; findings are not fixed or suppressed.
 - The final live-development artifact contains no fixture repository or synthetic fixture values. A focused desktop/mobile approved-owner Playwright test confirms development fixtures remain functional.
+- The M14 preview welcome screen, Google/Phone entry, PWA manifest, active service worker, direct SPA fallback/refresh, responsive widths, and desktop/mobile Axe scans were validated. Authenticated requests were deliberately not attempted; preview hostname additions require owner approval.

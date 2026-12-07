@@ -27,7 +27,7 @@ Before any future preview:
   `npx firebase hosting:channel:deploy partner-web-migration --project treep-c0e36 --only partner --expires 7d --no-authorized-domains`
 - Rollback: Firebase Hosting channel/live previous release can be restored by redeploying the last approved verified artifact through the same target.
 
-## M14 verification checkpoint — 7 December 2026
+## M14 preflight checkpoint — 7 December 2026
 
 - Firebase CLI readback confirms the registered Partner Web app, project, SDK config, and `recaptcha-enterprise` App Check provider. The provider is configured with a 3600-second token TTL; its site key matches a project reCAPTCHA key whose allowlist includes `treep-c0e36-partner.web.app`, `treep-c0e36-partner.firebaseapp.com`, and `treep-partner.aesprt.com`. The app-to-key binding is confirmed; do not broaden the key's domain allowlist.
 - The ignored local file `config/firebase/.env.live-development.local` was populated from the registered SDK/App Check config with file mode `0600`. No environment values are committed or recorded here. The exact `live-development` Partner build passed with the expected project and app configuration, emulators off, and fixture activation disabled.
@@ -42,9 +42,34 @@ Before any future preview:
 - The production npm audit still reports four high findings (`firebase` 12.19.0, `@firebase/firestore` 4.17.2, `@firebase/firestore-compat` 0.4.14, and `@grpc/grpc-js` 1.9.16). The npm advisory chain traces these parent findings to `@grpc/grpc-js`. The final Partner bundle's Rollup module graph includes 2 Firestore browser modules but zero Firestore Compat, `@grpc/grpc-js`, or `@grpc/proto-loader` modules; the fixture repository module is also absent. Firestore's browser export (`dist/index.esm.js`) excludes gRPC; its Node export (`dist/index.node.mjs`) includes it. The published gRPC advisories target Node gRPC server/TLS handling and are not reachable from this browser artifact. Repository audit findings remain present and are not remediated.
 - The final build command `npm --workspace @treep/partner-web run build -- --mode live-development` passed TypeScript and Vite. Its 12-file artifact is 966,971 bytes; deterministic sorted-file SHA-256 manifest: `175338f74d0f0d52211a56334640e938662849dc0e43bc3664260f9e4a1a5e14`. In-memory checks confirmed project `treep-c0e36`, Partner App ID, Partner API key, and reCAPTCHA site key match the registered local config; emulator connections are disabled; fixture values, debug-token values, placeholder config, and source maps are absent.
 - A focused approved-owner Playwright test passed 2/2 on desktop and mobile after the development-only fixture guard change. Full previously accepted regression results were not repeated.
-- Local service-worker source review: registration is production-build-only; the worker handles same-origin GETs, uses network-first navigation with the cached root as the offline fallback, and cache-first for versioned `/assets/` files and the manifest. It does not intercept Firebase/API or cross-origin requests. Hosting applies `no-cache` to the worker and non-asset files and one-year immutable caching only to `/assets/**`. This is source/configuration evidence, not deployed browser validation.
+- Pre-deployment service-worker source review: registration is production-build-only; the worker handles same-origin GETs, uses network-first navigation with the cached root as the offline fallback, and cache-first for versioned `/assets/` files and the manifest. It does not intercept Firebase/API or cross-origin requests. Hosting applies `no-cache` to the worker and non-asset files and one-year immutable caching only to `/assets/**`. Deployed browser behavior was validated as recorded below.
 - Pre-deployment live Hosting baseline: Public release `1796632531422000` / version `72e237ed9e97c589`; Admin release `1796528461597000` / version `06892f0128921c61`; Partner live channel has no current release and was last updated `2026-12-07T09:26:07.723708967Z`. The Partner channel list showed only `live`.
-- No preview was deployed because the redacted API-key restriction readback is pending. No preview URL, release ID, expiration, or deployed screenshots/browser checks exist. Auth domains and reCAPTCHA configuration need no current correction; actual preview-host additions will be assessed after deployment and separately approved.
+- At this checkpoint, the preview had not yet been deployed; final deployment evidence follows.
+
+## Final M14 preview deployment — 8 December 2026
+
+- The owner-provided redacted Google Cloud readback identifies resource `projects/385697829243/locations/global/keys/0ab25c93-2d58-40ac-8c3e-b20e167c72f0` in project `treep-c0e36` / `385697829243`. The owner previously confirmed this resource corresponds to the registered Partner SDK key; the display name is generic and was not used as the identity match. Its website restrictions are exactly:
+  - `https://treep-c0e36-partner.web.app/*`
+  - `https://treep-c0e36-partner.firebaseapp.com/*`
+  - `https://treep-partner.aesprt.com/*`
+- The 26-service API allowlist includes the required `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `firestore.googleapis.com`, `firebasestorage.googleapis.com`, `firebaseappcheck.googleapis.com`, and `recaptchaenterprise.googleapis.com`. No API key, IAM, Authentication, or reCAPTCHA project configuration was changed.
+- The final isolated preview is `https://treep-c0e36-partner--partner-web-migration-s5wt2s4w.web.app`. Final release `1796660415736000`, version `83fae1c508f3b3a9`, release time `2026-12-07T16:20:15.736Z`; expiration `2026-12-14T16:20:02.046646326Z` (2026-12-15 00:20:02 +08:00). The same preview channel was redeployed once to correct the Partner CSP `connect-src` for the reCAPTCHA Enterprise bootstrap.
+- The final 12-file, 966,971-byte artifact retains manifest SHA-256 `175338f74d0f0d52211a56334640e938662849dc0e43bc3664260f9e4a1a5e14`. All 12 deployed files were fetched from the preview and byte-hash matched to the local artifact.
+- Actual browser screenshots:
+  - [390 × 844](./screenshots/partner-web/preview/preview-390x844.png)
+  - [768 × 1024](./screenshots/partner-web/preview/preview-768x1024.png)
+  - [1440 × 900](./screenshots/partner-web/preview/preview-1440x900.png)
+  - [1920 × 1080](./screenshots/partner-web/preview/preview-1920x1080.png)
+- Playwright Chromium validation: all four viewport responses returned HTTP 200 with no horizontal overflow; welcome screen, Google sign-in entry, and phone entry were present; no fixture text was visible. PWA manifest returned 200 with two icons; the service worker was active and controlling the page. Direct `/vehicles` navigation and refresh returned the SPA shell and retained the path. Axe reported zero violations on mobile and desktop. After the CSP correction there were zero browser console or page errors. No sign-in, OTP, authenticated request, or operational mutation was attempted.
+- Firebase initialization completed without a configuration error and the Google sign-in control was enabled. reCAPTCHA Enterprise `enterprise.js`, `anchor`, and `clr` requests returned HTTP 200. No Firebase Auth sign-in or App Check token exchange was triggered, so protected-request acceptance is not claimed.
+- The actual preview hostname is not in the existing Authentication, reCAPTCHA Enterprise, or API-key referrer allowlists. Before sign-in or protected App Check-backed requests, obtain owner approval for these exact Partner-only additions:
+  - Authentication authorized domain: `treep-c0e36-partner--partner-web-migration-s5wt2s4w.web.app`
+  - reCAPTCHA Enterprise allowed domain: `treep-c0e36-partner--partner-web-migration-s5wt2s4w.web.app`
+  - Partner API key HTTP referrer: `https://treep-c0e36-partner--partner-web-migration-s5wt2s4w.web.app/*`
+  No Firebase infrastructure changes were made; no wildcard domain was added.
+- Post-deployment readback confirmed Public release `1796632531422000` / version `72e237ed9e97c589` and Admin release `1796528461597000` / version `06892f0128921c61` remain unchanged. The Partner live channel still has no current release and its update time is unchanged.
+
+M14 isolated preview deployment and unauthenticated browser acceptance passed. Authentication and protected App Check flows remain owner-approval follow-ups for the exact preview-host entries above. Production Hosting, Functions, Rules, indexes, and live operational data were not deployed or mutated.
 
 ## Separate App Check enforcement plan
 
