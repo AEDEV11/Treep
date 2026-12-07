@@ -141,6 +141,7 @@
         },
         {
           "public": "apps/partner-web/dist",
+          "site": "treep-c0e36-partner",
           "ignore": [
             "firebase.json",
             "**/.*",
