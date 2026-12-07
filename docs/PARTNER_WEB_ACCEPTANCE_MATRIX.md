@@ -12,8 +12,8 @@
 | M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
 | M12 quality | Tests, Axe, security and performance evidence | Partner build, 7/7 unit tests, 12/12 desktop/mobile fixture and Axe tests, and 6/6 Firebase Rules emulator tests pass; live/performance evidence remains pending |
 | M13 CI | Partner checks in required `ci-gate` | Partner build, unit, Playwright/Axe steps added; GitHub run pending |
-| M14 preview | Separate isolated Hosting preview approved and deployed | Preview and unauthenticated checks passed. Current version `b5601df74da8b6eb` has a successful App Check token exchange and rejects an unauthenticated read callable; Google OAuth is blocked by a 403 from Identity Toolkit `getProjectConfig`. No user authenticated |
-| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Readiness matrix prepared below; blocked on resolving the Google Auth 403, approval of an existing synthetic identity, and approval for automatic profile/rate-limit writes |
+| M14 preview | Separate isolated Hosting preview approved and deployed | Preview and unauthenticated checks passed. Current version `b5601df74da8b6eb` has a successful App Check token exchange and rejects an unauthenticated read callable. The existing synthetic Auth account and ACTIVE `INDEPENDENT_DRIVER` membership are verified read-only; no interactive sign-in was performed. Google OAuth remains unverified after the owner-approved key-referrer correction |
+| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Readiness matrix prepared below; blocked pending an approved path to verify Google Auth after the 403 and explicit confirmation of automatic profile/rate-limit writes |
 | M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |
 | M17 production | Legal, security, accessibility and deployment approval | Blocked |
 | M18 Android retirement | Separate owner decision after parity proof | Not applicable until acceptance |
@@ -22,11 +22,11 @@ No milestone is complete only because it builds. Existing Phase 3 blockers remai
 
 ## M15 prepared controlled acceptance scenarios
 
-These are test plans only. No live authentication challenge or operational record mutation was performed. Before any authenticated scenario, identify an owner-approved existing synthetic UID, confirm the record scope and cleanup/retention, and separately approve the automatic profile and rate-limit writes described in the M14 continuation update. Do not send an SMS or create an account.
+These are test plans only. Read-only checks verified the existing synthetic Firebase Auth account and its ACTIVE `INDEPENDENT_DRIVER` membership. No live authentication challenge or operational record mutation was performed. Before authenticated scenarios, explicitly confirm the automatic profile and rate-limit writes described in the M14 continuation update. Do not send an SMS or create an account.
 
 | Scenario | Safe acceptance evidence | Guard |
 |---|---|---|
-| Google authentication and UID restoration | Existing approved synthetic Google identity authenticates as its existing Firebase UID and restores its own workspace | Blocked by Identity Toolkit 403; never create a user or accept credentials in chat |
+| Google authentication and UID restoration | Existing verified synthetic Google identity authenticates as its existing Firebase UID and restores its own workspace | Google provider is linked, but OAuth remains unverified after the approved key-referrer correction; do not retry the denied SDK read under the same principal |
 | Phone verification | Existing approved synthetic identity verifies only after exact test persona/entry is confirmed | No SMS without separate owner approval; owner privately enters any OTP |
 | App Check and callable access | Valid token reaches an authorized read-only callable; missing/invalid token and missing Auth are rejected | Use read-only callable only; do not change project enforcement or expose tokens |
 | Partner onboarding and verification | Existing synthetic applicant can read policy, own profile, and existing verification status | Login automatically updates profile records; no draft, consent, document, or membership writes without separate approval |
@@ -43,4 +43,4 @@ These are test plans only. No live authentication challenge or operational recor
 | Suspended and revoked memberships | Suspended/revoked access is denied and sign-out remains available | Use existing approved synthetic cases; do not suspend or revoke any live membership |
 | Session and refresh | Existing UID/workspace restore after refresh; sign-out clears the local session | Validate only after Google OAuth is unblocked and an owner-approved identity is authenticated |
 
-Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, deployed Rules parity, and four high repository dependency findings as explicit blockers.
+Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, deployed Rules parity, and four high repository dependency findings as explicit blockers. The previous form selected startup-write approval while its accompanying instruction requested separate approval; treat that as ambiguous and do not authenticate until clarified.
