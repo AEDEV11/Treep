@@ -12,8 +12,8 @@
 | M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
 | M12 quality | Tests, Axe, security and performance evidence | Partner build, 7/7 unit tests, 12/12 desktop/mobile fixture and Axe tests, and 6/6 Firebase Rules emulator tests pass; live/performance evidence remains pending |
 | M13 CI | Partner checks in required `ci-gate` | Partner build, unit, Playwright/Axe steps added; GitHub run pending |
-| M14 preview | Separate isolated Hosting preview approved and deployed | Passed: isolated preview deployed and 390/768/1440/1920px browser smoke, PWA, service worker, and Axe checks completed. Preview-host Auth/App Check/API-key additions await owner approval before authenticated requests |
-| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Blocked; controlled scenarios prepared below, no live mutations performed |
+| M14 preview | Separate isolated Hosting preview approved and deployed | Preview and unauthenticated checks passed. Current version `b5601df74da8b6eb` has a successful App Check token exchange and rejects an unauthenticated read callable; Google OAuth is blocked by a 403 from Identity Toolkit `getProjectConfig`. No user authenticated |
+| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Readiness matrix prepared below; blocked on resolving the Google Auth 403, approval of an existing synthetic identity, and approval for automatic profile/rate-limit writes |
 | M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |
 | M17 production | Legal, security, accessibility and deployment approval | Blocked |
 | M18 Android retirement | Separate owner decision after parity proof | Not applicable until acceptance |
@@ -22,18 +22,25 @@ No milestone is complete only because it builds. Existing Phase 3 blockers remai
 
 ## M15 prepared controlled acceptance scenarios
 
-These are test plans only. No live authentication challenge, record read outside the authorized infrastructure checks, or operational mutation was performed. Before each scenario, record the owner-approved synthetic UID and exact records, confirm cost and cleanup/retention, and obtain separate approval for the specific live action.
+These are test plans only. No live authentication challenge or operational record mutation was performed. Before any authenticated scenario, identify an owner-approved existing synthetic UID, confirm the record scope and cleanup/retention, and separately approve the automatic profile and rate-limit writes described in the M14 continuation update. Do not send an SMS or create an account.
 
 | Scenario | Safe acceptance evidence | Guard |
 |---|---|---|
-| Google sign-in and existing-account restoration | Existing synthetic UID, profile, and authorized Partner membership restore without duplicate registration | No account creation or credential changes without approval |
-| Phone verification and App Check | Approved fictional test entry, valid App Check token, and protected callable rejection when the token is absent/invalid | Verify the exact test entry and persona first; owner privately enters each OTP; never bypass App Check |
-| Profile and policy | Current policy versions and own-profile updates persist and reload | Use only the approved synthetic account |
-| Verification workflow | Draft, required-document checklist, submission, and actual status are read back | Preserve the quarantined document; do not upload, preview, or submit new documents until malware scanning and preview blockers are resolved |
-| Dashboard and operations | Dashboard, vehicles, drivers, assignments, routes/fares, and a trip draft obey the approved operator scope | Use only approved synthetic records; keep trips in DRAFT |
-| Bookings and manifest | Capacity validation and manifest scope are checked against approved synthetic trip data | No real passenger data; separate approval required before creating a booking |
-| Profile settings | Language and notification preferences persist for the synthetic account | No real notification or SMS delivery |
-| Authorization rejection | Cross-operator, assigned-driver, revoked, and suspended identities are denied out-of-scope operations | Use pre-approved synthetic identities; do not alter real memberships |
-| Session and direct navigation | Session restoration, sign-out, refresh, and protected deep links preserve server-authoritative authorization | No URL or client-state bypass is accepted as evidence |
+| Google authentication and UID restoration | Existing approved synthetic Google identity authenticates as its existing Firebase UID and restores its own workspace | Blocked by Identity Toolkit 403; never create a user or accept credentials in chat |
+| Phone verification | Existing approved synthetic identity verifies only after exact test persona/entry is confirmed | No SMS without separate owner approval; owner privately enters any OTP |
+| App Check and callable access | Valid token reaches an authorized read-only callable; missing/invalid token and missing Auth are rejected | Use read-only callable only; do not change project enforcement or expose tokens |
+| Partner onboarding and verification | Existing synthetic applicant can read policy, own profile, and existing verification status | Login automatically updates profile records; no draft, consent, document, or membership writes without separate approval |
+| Independent-driver workspace | Existing independent-driver UID restores only its own application and workspace | Read-only first; no new application, consent, or verification submission |
+| Fleet-operator workspace | Existing operator-owner UID restores the correct operator and role | Do not create or alter operator/workspace records |
+| Assigned-driver workspace | Existing assigned-driver UID sees only permitted trips/manifests and no management controls | Do not alter assignments, memberships, or driver status |
+| Vehicles and drivers | Existing vehicles/drivers load only within the approved operator scope | No create/update/status changes without explicit approval |
+| Assignments | Existing assignments and assigned-driver scope restore correctly | No assignment creation/end/revocation |
+| Routes and fares | Existing route/fare reads are scoped to the authorized operator | No route/fare writes without separate approval |
+| Trip drafts | Existing draft reads and owner-scoped draft behavior are verified | Keep all trips in DRAFT; do not publish until Passenger discovery isolation is proven |
+| Manual bookings and passenger manifests | Use only pre-existing synthetic trip/passenger fixtures to verify capacity and manifest isolation | No real passenger data; no booking or manifest writes |
+| Account settings | Existing profile/settings display and sign-out work | Do not update language, notifications, consent, or account-deletion state without separate approval |
+| Cross-operator access rejection | An identity cannot read or change another operator's records | Use approved synthetic identities only; do not change real memberships |
+| Suspended and revoked memberships | Suspended/revoked access is denied and sign-out remains available | Use existing approved synthetic cases; do not suspend or revoke any live membership |
+| Session and refresh | Existing UID/workspace restore after refresh; sign-out clears the local session | Validate only after Google OAuth is unblocked and an owner-approved identity is authenticated |
 
-Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, and deployed Rules parity as explicit blockers.
+Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, deployed Rules parity, and four high repository dependency findings as explicit blockers.
