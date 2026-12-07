@@ -23,3 +23,10 @@ Sensitive mutations are explicit user actions and are not replayed by the servic
 ## PWA
 
 The service worker caches only the static application shell/assets. Authentication state, verification documents, manifests, passenger records, operator records, and callable responses are never manually cached. Updates use a safe in-app refresh pattern and do not silently replace protected UI state.
+
+## M14 repository boundaries
+
+- `App.tsx` composes authentication, setup, shell, and feature workspaces; presentation components continue to delegate data access to `PartnerRepository`.
+- `OperationsWorkspace` owns operation navigation/load/mutation composition but server authorization and business rules remain in existing callables.
+- `OnboardingWorkspace` owns guided onboarding UI and delegates verification/document actions through the repository.
+- `FixturePartnerRepository` is isolated under infrastructure and can be instantiated only by explicit Vite development build variables. It contains synthetic records only and has no live mutation path.

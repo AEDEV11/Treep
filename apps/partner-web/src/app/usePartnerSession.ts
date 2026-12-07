@@ -17,6 +17,7 @@ export function usePartnerSession(
   firebase: TreepWebFirebaseServices | null,
   repository: PartnerRepository | null,
   configError: string | null,
+  fixtureRole?: string,
 ) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -27,6 +28,20 @@ export function usePartnerSession(
   const [policy, setPolicy] = useState<PartnerPolicy | null>(null);
 
   useEffect(() => {
+    if (fixtureRole) {
+      const fixtureUser = {
+        uid: "fixture-partner-user",
+        displayName: "Fixture Partner",
+        email: "fixture.partner@example.invalid",
+        phoneNumber: "+639171234567",
+      };
+      void repository?.getPolicy().then(setPolicy).catch(() => undefined);
+      void repository?.getAccess().then(setAccess).catch(() => undefined);
+      setUser(fixtureUser as User);
+      setAuthReady(true);
+      setError(null);
+      return;
+    }
     if (!firebase || !repository) {
       setAuthReady(true);
       return;
@@ -77,6 +92,13 @@ export function usePartnerSession(
   }
 
   async function signOutPartner() {
+    if (fixtureRole) {
+      setUser(null);
+      setAccess(null);
+      setPolicy(null);
+      setAuthReady(true);
+      return;
+    }
     if (firebase) await signOut(firebase.auth);
   }
 

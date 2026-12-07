@@ -41,6 +41,13 @@
   - Production npm audit retains 4 existing high Firebase gRPC-chain advisories.
   - Firebase rules emulator check was blocked because the installed runtime is below Java 21.
   - Android Partner unit/lint check was blocked because no Android SDK location is configured.
+- M14 infrastructure preparation — 7 December 2026:
+  - Dedicated Partner web app already exists: `Treep: Partner Web`, app ID `1:385697829243:web:0d78dabccb382b81cfadde`.
+  - Dedicated Partner Hosting site already exists: `treep-c0e36-partner`.
+  - Repository `.firebaserc` and `firebase.json` now prepare target `partner` and SPA headers/caching.
+  - Protected fixture seams are build-gated to Vite development mode and cannot activate in production artifacts.
+  - Android SDK configured locally at `/home/jimac/Android/Sdk`; JDK 21+ installation remains required.
+  - Live Auth provider, authorized-domain, and App Check inventory could not be authorized with the current CLI read scope; Firebase Console owner verification remains required.
 
 ## Exact next step
 

@@ -17,10 +17,15 @@ import { FirebasePartnerRepository } from "./core/infrastructure/firebasePartner
 import { usePartnerSession } from "./app/usePartnerSession";
 import { OperationsWorkspace } from "./features/operations/OperationsWorkspace";
 import { OnboardingWorkspace } from "./features/onboarding/OnboardingWorkspace";
+import { FixturePartnerRepository, type FixtureRole } from "./core/infrastructure/FixturePartnerRepository";
 import "@treep/branding/tokens.css";
 import "./partner.css";
 
-type Props = { firebase: TreepWebFirebaseServices | null; configError: string | null };
+type Props = {
+  firebase: TreepWebFirebaseServices | null;
+  configError: string | null;
+  fixtureRole?: FixtureRole;
+};
 type View = "overview" | "trips" | "vehicles" | "drivers" | "assignments" | "routes" | "bookings" | "manifest" | "profile";
 
 const navItems: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
@@ -44,12 +49,12 @@ function LoadingPartner() {
   );
 }
 
-export default function App({ firebase, configError }: Props) {
+export default function App({ firebase, configError, fixtureRole }: Props) {
   const repository = useMemo(
-    () => firebase ? new FirebasePartnerRepository(firebase) : null,
-    [firebase],
+    () => fixtureRole ? new FixturePartnerRepository(fixtureRole) : firebase ? new FirebasePartnerRepository(firebase) : null,
+    [firebase, fixtureRole],
   );
-  const session = usePartnerSession(firebase, repository, configError);
+  const session = usePartnerSession(firebase, repository, configError, fixtureRole);
   const [view, setView] = useState<View>("overview");
   const [language, setLanguage] = useState<"en" | "fil">("en");
   const [phone, setPhone] = useState("");
@@ -96,8 +101,25 @@ export default function App({ firebase, configError }: Props) {
 
   const membership = session.access?.memberships.find((item) => item.status === "ACTIVE");
   const application = session.access?.application;
+  const suspendedMembership = session.access?.memberships.find((item) => item.verificationStatus === "SUSPENDED");
+  const revokedMembership = session.access?.memberships.find((item) => item.status === "REVOKED");
   const needsVerification = !membership
     && (!application || application.status !== "APPROVED");
+
+  if (suspendedMembership || revokedMembership) {
+    return (
+      <main className="state-screen">
+        <img className="state-logo" src={logoUrl} alt="" />
+        <section className="state-card" role="alert">
+          <h1>{revokedMembership ? "Account revoked" : "Account suspended"}</h1>
+          <p>{revokedMembership
+            ? "This Partner account is revoked. Contact Treep support to review the decision."
+            : "This Partner account is suspended. Protected operations are unavailable until review is complete."}</p>
+          <button className="button button--secondary" type="button" onClick={() => void session.signOutPartner()}>Sign out</button>
+        </section>
+      </main>
+    );
+  }
 
   if (needsVerification) {
     return (

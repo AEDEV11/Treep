@@ -33,8 +33,23 @@ async function startPartner() {
   } catch (error) {
     configError = error instanceof Error ? error.message : "Treep Partner Firebase configuration is invalid.";
   }
+  const fixtureEnabled =
+    import.meta.env.DEV
+    && import.meta.env.VITE_TREEP_PARTNER_FIXTURES === "true";
+  const fixtureRole = fixtureEnabled
+    ? import.meta.env.VITE_TREEP_PARTNER_FIXTURE_ROLE
+    : undefined;
+  const acceptedFixtureRole = fixtureRole === "APPLICANT"
+    || fixtureRole === "INDEPENDENT"
+    || fixtureRole === "FLEET"
+    || fixtureRole === "ASSIGNED"
+    || fixtureRole === "APPROVED_OWNER"
+    || fixtureRole === "SUSPENDED"
+    || fixtureRole === "REVOKED"
+    ? fixtureRole
+    : undefined;
   createRoot(document.getElementById("root")!).render(
-    <StrictMode><App firebase={firebase} configError={configError} /></StrictMode>,
+    <StrictMode><App firebase={firebase} configError={configError} fixtureRole={acceptedFixtureRole} /></StrictMode>,
   );
 }
 

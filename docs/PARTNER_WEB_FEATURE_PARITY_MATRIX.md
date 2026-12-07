@@ -37,3 +37,4 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 - Private document preview and malware-scan status remain unresolved.
 - Live deployed Rules parity and required negative authorization tests remain incomplete.
 - Web App Check and distinct Partner web app registration require separate approval/configuration.
+- The M14 fixture repository enables approved-owner, applicant, assigned-driver, suspended, and revoked browser states only in explicit Vite development fixture builds. URL parameters, browser storage, and production artifacts cannot enable fixtures.

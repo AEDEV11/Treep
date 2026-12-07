@@ -21,6 +21,9 @@
         ],
         "public": [
           "treep-c0e36"
+        ],
+        "partner": [
+          "treep-c0e36-partner"
         ]
       }
     }
