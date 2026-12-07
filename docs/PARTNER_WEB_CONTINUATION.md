@@ -19,7 +19,12 @@
 - M12 local quality: strict build passes and 3 Partner domain unit tests pass. Chrome runtime/visual/Axe validation is blocked because no Chrome executable is available.
 - M13 CI: Partner build and unit test steps added to the existing web/emulator job; dependency audit thresholds remain unchanged.
 - Existing live Phase 3 blockers remain retained.
+- M14 isolated Hosting preview: preflight documented; deployment not performed because no distinct Partner site/app approval/configuration was supplied.
+- M15 live Firebase acceptance: blocked pending owner-authorized Partner web app/App Check and synthetic identities/scenarios.
+- M16 visual/feature acceptance: blocked pending desktop/mobile Chrome evidence and explicit owner sign-off.
+- M17 production: blocked by unresolved live Phase 3 gates and separate deployment/legal/security approval.
+- M18 Android retirement: not started and remains explicitly prohibited until verified parity and separate owner approval.
 
 ## Exact next step
 
-Complete M5 role-specific dashboard and the remaining guided operational workflows: vehicles, drivers, assignments, routes, trips, bookings, and manifests.
+Before another implementation phase: provide an executable Chrome/Chromium runtime and a local Firebase emulator environment. Then run Partner browser/emulator acceptance. Live Hosting or mutations require separate owner approval.
