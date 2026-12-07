@@ -1,0 +1,994 @@
+{
+  "auditReport": {
+    "auditReportVersion": 2,
+    "metadata": {
+      "dependencies": {
+        "dev": 665,
+        "optional": 64,
+        "peer": 0,
+        "peerOptional": 0,
+        "prod": 103,
+        "total": 767
+      },
+      "vulnerabilities": {
+        "critical": 0,
+        "high": 6,
+        "info": 0,
+        "low": 0,
+        "moderate": 13,
+        "total": 19
+      }
+    },
+    "vulnerabilities": {
+      "@firebase/firestore": {
+        "effects": [
+          "@firebase/firestore-compat",
+          "firebase"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase",
+          "version": "9.14.0"
+        },
+        "isDirect": false,
+        "name": "@firebase/firestore",
+        "nodes": [
+          "node_modules/@firebase/firestore"
+        ],
+        "range": "1.3.1-0 - 1.3.1-canary.df1b588 || 1.3.2-0 - 1.3.3-canary.bc4a844 || 1.13.1-0 - 1.13.1-canary.ce3addba || 1.14.0-0 - 1.15.1 || 3.7.3-20221108184443 - 3.7.3-canary.fde5adf63 || >=3.8.0-20221206221533",
+        "severity": "high",
+        "via": [
+          "@grpc/grpc-js"
+        ]
+      },
+      "@firebase/firestore-compat": {
+        "effects": [
+          "firebase"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase",
+          "version": "9.14.0"
+        },
+        "isDirect": false,
+        "name": "@firebase/firestore-compat",
+        "nodes": [
+          "node_modules/@firebase/firestore-compat"
+        ],
+        "range": "<=0.0.900-exp.520ca39d0 || 0.2.3-20221108184443 - 0.2.3-canary.fde5adf63 || >=0.3.0-20221206221533",
+        "severity": "high",
+        "via": [
+          "@firebase/firestore"
+        ]
+      },
+      "@firebase/rules-unit-testing": {
+        "effects": [],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "@firebase/rules-unit-testing",
+          "version": "2.0.7"
+        },
+        "isDirect": true,
+        "name": "@firebase/rules-unit-testing",
+        "nodes": [
+          "node_modules/@firebase/rules-unit-testing"
+        ],
+        "range": "1.1.0-2020103231751 - 1.1.0-canary.f69db37ca || 1.1.4-2020112174150 || 1.2.4-202121002818 - 1.2.4-202121018311 || 2.0.2-202202622812 - 2.0.2-canary.7f959622d || 2.0.5-20221025194556 - 2.0.5-canary.fde5adf63 || 2.0.6-20230131204242 - 2.0.6-canary.d071bd1ac || 2.0.7-20230203174750 - 2.0.7-canary.fe7da7ec3 || >=3.0.0-20230706020734",
+        "severity": "high",
+        "via": [
+          "firebase"
+        ]
+      },
+      "@google-cloud/pubsub": {
+        "effects": [
+          "firebase-tools"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "@google-cloud/pubsub",
+        "nodes": [
+          "node_modules/@google-cloud/pubsub"
+        ],
+        "range": "5.1.0 - 6.0.0",
+        "severity": "moderate",
+        "via": [
+          "@opentelemetry/core"
+        ]
+      },
+      "@grpc/grpc-js": {
+        "effects": [
+          "@firebase/firestore"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase",
+          "version": "9.14.0"
+        },
+        "isDirect": false,
+        "name": "@grpc/grpc-js",
+        "nodes": [
+          "node_modules/@grpc/grpc-js"
+        ],
+        "range": "<=1.13.5",
+        "severity": "high",
+        "via": [
+          {
+            "cvss": {
+              "score": 7.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+            },
+            "cwe": [
+              "CWE-295"
+            ],
+            "dependency": "@grpc/grpc-js",
+            "name": "@grpc/grpc-js",
+            "range": "<1.13.6",
+            "severity": "high",
+            "source": 1240623,
+            "title": "@grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized",
+            "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j"
+          },
+          {
+            "cvss": {
+              "score": 3.7,
+              "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            },
+            "cwe": [
+              "CWE-550"
+            ],
+            "dependency": "@grpc/grpc-js",
+            "name": "@grpc/grpc-js",
+            "range": "<1.13.6",
+            "severity": "low",
+            "source": 1240625,
+            "title": "@grpc/grpc-js: The server transmits some error messages thrown by method handlers to the client in status messages",
+            "url": "https://github.com/advisories/GHSA-f596-whhp-79r4"
+          }
+        ]
+      },
+      "@opentelemetry/core": {
+        "effects": [
+          "@google-cloud/pubsub"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "@opentelemetry/core",
+        "nodes": [
+          "node_modules/@opentelemetry/core"
+        ],
+        "range": "<2.8.0",
+        "severity": "moderate",
+        "via": [
+          {
+            "cvss": {
+              "score": 5.3,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+            },
+            "cwe": [
+              "CWE-770"
+            ],
+            "dependency": "@opentelemetry/core",
+            "name": "@opentelemetry/core",
+            "range": "<2.8.0",
+            "severity": "moderate",
+            "source": 1153174,
+            "title": "OpenTelemetry Core: Unbounded memory allocation in W3C Baggage propagation",
+            "url": "https://github.com/advisories/GHSA-8988-4f7v-96qf"
+          }
+        ]
+      },
+      "archiver": {
+        "effects": [
+          "firebase-tools"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "archiver",
+        "nodes": [
+          "node_modules/archiver"
+        ],
+        "range": "7.0.0 - 7.0.1",
+        "severity": "moderate",
+        "via": [
+          "archiver-utils",
+          "zip-stream"
+        ]
+      },
+      "archiver-utils": {
+        "effects": [
+          "archiver",
+          "zip-stream"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "archiver-utils",
+        "nodes": [
+          "node_modules/archiver-utils"
+        ],
+        "range": ">=5.0.1",
+        "severity": "moderate",
+        "via": [
+          "glob"
+        ]
+      },
+      "exegesis": {
+        "effects": [
+          "firebase-tools"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "exegesis",
+        "nodes": [
+          "node_modules/exegesis"
+        ],
+        "range": ">=4.1.2",
+        "severity": "moderate",
+        "via": [
+          "glob"
+        ]
+      },
+      "firebase": {
+        "effects": [
+          "@firebase/rules-unit-testing"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase",
+          "version": "9.14.0"
+        },
+        "isDirect": true,
+        "name": "firebase",
+        "nodes": [
+          "node_modules/firebase"
+        ],
+        "range": "0.900.22 || 6.0.2-0 - 6.0.2-canary.42eae23 || 6.0.3-0 - 6.0.4-canary.bc4a844 || 7.9.1-0 - 7.9.1-canary.0396117e || 7.13.2-0 - 7.13.2-canary.ce3addba || 7.14.0-0 - 7.15.1 || 8.10.0-20217172214 - 8.10.0-canary.f40c0db53 || 9.0.0-20217250818 - 9.0.0-canary.d0d3acb10 || 9.0.1-2021727231341 - 9.0.1-canary.e039e1472 || 9.0.2-2021891633 - 9.0.2-canary.ff9baf70c || 9.0.3-202181503543 - 9.1.0-canary.f7d8324a1 || 9.1.1-2021830195733 - 9.1.1-canary.e70de6201 || 9.1.2-20219523556 - 9.1.2-canary.fc1d36497 || 9.13.1-20221108184443 - 9.14.0-canary.fde5adf63 || >=9.15.0-20221206221533",
+        "severity": "high",
+        "via": [
+          "@firebase/firestore",
+          "@firebase/firestore-compat"
+        ]
+      },
+      "firebase-tools": {
+        "effects": [],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": true,
+        "name": "firebase-tools",
+        "nodes": [
+          "node_modules/firebase-tools"
+        ],
+        "range": ">=13.11.3",
+        "severity": "moderate",
+        "via": [
+          "@google-cloud/pubsub",
+          "archiver",
+          "exegesis",
+          "gaxios",
+          "glob"
+        ]
+      },
+      "gaxios": {
+        "effects": [
+          "firebase-tools"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "gaxios",
+        "nodes": [
+          "node_modules/gaxios"
+        ],
+        "range": "6.4.0 - 6.7.1",
+        "severity": "moderate",
+        "via": [
+          "uuid"
+        ]
+      },
+      "glob": {
+        "effects": [
+          "archiver-utils",
+          "exegesis",
+          "firebase-tools",
+          "rimraf"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "glob",
+        "nodes": [
+          "node_modules/glob"
+        ],
+        "range": "<=14.0.5",
+        "severity": "moderate",
+        "via": [
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-400"
+            ],
+            "dependency": "glob",
+            "name": "glob",
+            "range": ">=9.0.0 <13.0.7",
+            "severity": "moderate",
+            "source": 1250742,
+            "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+            "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-20",
+              "CWE-693"
+            ],
+            "dependency": "glob",
+            "name": "glob",
+            "range": "<=14.0.5",
+            "severity": "moderate",
+            "source": 1251594,
+            "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+            "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
+          },
+          "minimatch"
+        ]
+      },
+      "google-gax": {
+        "effects": [],
+        "fixAvailable": true,
+        "isDirect": false,
+        "name": "google-gax",
+        "nodes": [
+          "node_modules/google-gax"
+        ],
+        "range": "5.0.5 - 5.0.8",
+        "severity": "moderate",
+        "via": [
+          "rimraf"
+        ]
+      },
+      "minimatch": {
+        "effects": [
+          "glob"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "minimatch",
+        "nodes": [
+          "node_modules/glob/node_modules/minimatch"
+        ],
+        "range": "7.0.0 - 11.0.7",
+        "severity": "moderate",
+        "via": [
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-405"
+            ],
+            "dependency": "minimatch",
+            "name": "minimatch",
+            "range": ">=7.0.0 <11.0.1",
+            "severity": "moderate",
+            "source": 1244623,
+            "title": "minimatch has potential denial of service via globparts amplification",
+            "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+          },
+          {
+            "cvss": {
+              "score": 5.4,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N"
+            },
+            "cwe": [
+              "CWE-116"
+            ],
+            "dependency": "minimatch",
+            "name": "minimatch",
+            "range": ">=7.4.0 <=11.0.7",
+            "severity": "moderate",
+            "source": 1251034,
+            "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+            "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+          }
+        ]
+      },
+      "rimraf": {
+        "effects": [
+          "google-gax"
+        ],
+        "fixAvailable": true,
+        "isDirect": false,
+        "name": "rimraf",
+        "nodes": [
+          "node_modules/rimraf"
+        ],
+        "range": "4.2.0 - 6.1.1",
+        "severity": "moderate",
+        "via": [
+          "glob"
+        ]
+      },
+      "tar": {
+        "effects": [],
+        "fixAvailable": true,
+        "isDirect": false,
+        "name": "tar",
+        "nodes": [
+          "node_modules/tar"
+        ],
+        "range": "<=8.0.1",
+        "severity": "high",
+        "via": [
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-667",
+              "CWE-696",
+              "CWE-911"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.22 <8.0.0",
+            "severity": "high",
+            "source": 1251052,
+            "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+            "url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251100,
+            "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+            "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.5 <8.0.0",
+            "severity": "high",
+            "source": 1251101,
+            "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+            "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251102,
+            "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+            "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251103,
+            "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+            "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.22 <8.0.0",
+            "severity": "high",
+            "source": 1251104,
+            "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+            "url": "https://github.com/advisories/GHSA-6wwr-g865-f46r"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.5 <8.0.0",
+            "severity": "high",
+            "source": 1251105,
+            "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+            "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-59"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.5 <8.0.0",
+            "severity": "high",
+            "source": 1251106,
+            "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+            "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-667",
+              "CWE-833"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.22 <8.0.0",
+            "severity": "high",
+            "source": 1251107,
+            "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+            "url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-158"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251110,
+            "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+            "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-20",
+              "CWE-436"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.0 <8.0.0",
+            "severity": "high",
+            "source": 1251111,
+            "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+            "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-436"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251112,
+            "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+            "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-436"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.0.0 <8.0.0",
+            "severity": "moderate",
+            "source": 1251113,
+            "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
+            "url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-22",
+              "CWE-93"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251114,
+            "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+            "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-20",
+              "CWE-345"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251115,
+            "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+            "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-401",
+              "CWE-407",
+              "CWE-770"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.2",
+            "severity": "high",
+            "source": 1251116,
+            "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+            "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-248",
+              "CWE-755"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": ">=7.5.22 <8.0.0",
+            "severity": "high",
+            "source": 1251117,
+            "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+            "url": "https://github.com/advisories/GHSA-72fp-85cc-g945"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-400"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251319,
+            "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
+            "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-409",
+              "CWE-770"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251320,
+            "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+            "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x"
+          },
+          {
+            "cvss": {
+              "score": 0,
+              "vectorString": null
+            },
+            "cwe": [
+              "CWE-770"
+            ],
+            "dependency": "tar",
+            "name": "tar",
+            "range": "<8.0.0",
+            "severity": "high",
+            "source": 1251643,
+            "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+            "url": "https://github.com/advisories/GHSA-9239-v992-p74f"
+          }
+        ]
+      },
+      "uuid": {
+        "effects": [
+          "gaxios"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "uuid",
+        "nodes": [
+          "node_modules/uuid"
+        ],
+        "range": "<11.1.1",
+        "severity": "moderate",
+        "via": [
+          {
+            "cvss": {
+              "score": 7.5,
+              "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+            },
+            "cwe": [
+              "CWE-787",
+              "CWE-1285"
+            ],
+            "dependency": "uuid",
+            "name": "uuid",
+            "range": "<11.1.1",
+            "severity": "moderate",
+            "source": 1119441,
+            "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+            "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq"
+          }
+        ]
+      },
+      "zip-stream": {
+        "effects": [
+          "archiver"
+        ],
+        "fixAvailable": {
+          "isSemVerMajor": true,
+          "name": "firebase-tools",
+          "version": "13.11.2"
+        },
+        "isDirect": false,
+        "name": "zip-stream",
+        "nodes": [
+          "node_modules/zip-stream"
+        ],
+        "range": "6.0.0 - 6.0.1",
+        "severity": "moderate",
+        "via": [
+          "archiver-utils"
+        ]
+      }
+    }
+  },
+  "command": "npm audit --json",
+  "exitCode": 1,
+  "installedNodes": {
+    "@firebase/firestore": [
+      {
+        "path": "node_modules/@firebase/firestore",
+        "scope": "production",
+        "version": "4.17.2"
+      }
+    ],
+    "@firebase/firestore-compat": [
+      {
+        "path": "node_modules/@firebase/firestore-compat",
+        "scope": "production",
+        "version": "0.4.14"
+      }
+    ],
+    "@firebase/rules-unit-testing": [
+      {
+        "path": "node_modules/@firebase/rules-unit-testing",
+        "scope": "development",
+        "version": "5.0.2"
+      }
+    ],
+    "@google-cloud/pubsub": [
+      {
+        "path": "node_modules/@google-cloud/pubsub",
+        "scope": "development",
+        "version": "5.3.1"
+      }
+    ],
+    "@grpc/grpc-js": [
+      {
+        "path": "node_modules/@grpc/grpc-js",
+        "scope": "production",
+        "version": "1.9.16"
+      }
+    ],
+    "@opentelemetry/core": [
+      {
+        "path": "node_modules/@opentelemetry/core",
+        "scope": "development",
+        "version": "1.30.1"
+      }
+    ],
+    "archiver": [
+      {
+        "path": "node_modules/archiver",
+        "scope": "development",
+        "version": "7.0.1"
+      }
+    ],
+    "archiver-utils": [
+      {
+        "path": "node_modules/archiver-utils",
+        "scope": "development",
+        "version": "5.0.2"
+      }
+    ],
+    "exegesis": [
+      {
+        "path": "node_modules/exegesis",
+        "scope": "development",
+        "version": "4.3.0"
+      }
+    ],
+    "firebase": [
+      {
+        "path": "node_modules/firebase",
+        "scope": "production",
+        "version": "12.19.0"
+      }
+    ],
+    "firebase-tools": [
+      {
+        "path": "node_modules/firebase-tools",
+        "scope": "development",
+        "version": "15.37.0"
+      }
+    ],
+    "gaxios": [
+      {
+        "path": "node_modules/gaxios",
+        "scope": "development",
+        "version": "6.7.1"
+      }
+    ],
+    "glob": [
+      {
+        "path": "node_modules/glob",
+        "scope": "development",
+        "version": "10.5.0"
+      }
+    ],
+    "google-gax": [
+      {
+        "path": "node_modules/google-gax",
+        "scope": "development",
+        "version": "5.0.8"
+      }
+    ],
+    "minimatch": [
+      {
+        "path": "node_modules/glob/node_modules/minimatch",
+        "scope": "development",
+        "version": "9.0.9"
+      }
+    ],
+    "rimraf": [
+      {
+        "path": "node_modules/rimraf",
+        "scope": "development",
+        "version": "5.0.10"
+      }
+    ],
+    "tar": [
+      {
+        "path": "node_modules/tar",
+        "scope": "development",
+        "version": "7.5.24"
+      }
+    ],
+    "uuid": [
+      {
+        "path": "node_modules/uuid",
+        "scope": "development",
+        "version": "9.0.1"
+      }
+    ],
+    "zip-stream": [
+      {
+        "path": "node_modules/zip-stream",
+        "scope": "development",
+        "version": "6.0.1"
+      }
+    ]
+  },
+  "reportDate": "2026-12-07"
+}
