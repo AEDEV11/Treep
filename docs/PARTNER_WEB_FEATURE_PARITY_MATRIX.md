@@ -1,0 +1,39 @@
+# Partner Web feature parity matrix
+
+**Audit date:** 7 December 2026
+**Baseline:** `main` after repository synchronization; implementation branch `feat/partner-web-pwa`.
+
+## Current evidence
+
+The matrix is source-first. Live acceptance status is not inferred from local compilation or emulator execution.
+
+| Feature | Native surface | Domain logic / existing contract | Permission | Web equivalent | Implementation status | Test status | Live acceptance | Blockers |
+|---|---|---|---|---|---|---|---|---|
+| Google sign-in and existing account continuity | Partner welcome | Firebase Auth UID/profile | Authenticated user | Partner sign-in | Implemented locally incrementally | Emulator/build pending | Blocked | Live web App Check and authorized Partner app registration |
+| Phone sign-in | Partner welcome | Firebase Auth phone verification | Authenticated user | Phone/OTP sign-in | Planned / contract reuse | Emulator pending | Blocked | Existing web phone configuration and test approval |
+| Profile and policy consent | Partner onboarding/profile | `ensureUserProfile`, `updateUserProfile`, `getPolicyDocuments`, `recordUserConsent` | Own active account | Profile/setup flow | Implemented locally incrementally | Unit/emulator pending | Blocked | Approved production policy not configured |
+| Partner verification draft | Account type/onboarding | `createVerificationDraft`, `updateVerificationDraft`, `submitVerification` | Applicant/owner | Guided onboarding | Implemented locally incrementally | Emulator pending | Blocked | Live synthetic identity/document acceptance separately gated |
+| Verification document upload | Requirements screen | `registerVerificationDocument`, Firebase Storage rules | Applicant on editable request | Secure document upload | Backend available, client pending | Not live accepted | Blocked | Storage preview and malware status unresolved |
+| Operator memberships | Access repository/navigation | `getMyOperatorMemberships`, `acceptOperatorInvitation`, `revokeOperatorMembership` | Server membership/scopes | Role-aware workspace | Backend available, client pending | Emulator pending | Phase 3 partial | Live membership identity evidence |
+| Invitation-based assigned drivers | Invitation screen | `inviteOperatorMember`, `acceptOperatorInvitation` | Owner / matching invited contact | Invitation workflow | Backend available, client pending | Emulator pending | Blocked | Real contact and assigned-driver identity approval |
+| Operations dashboard | Partner workspace | `getOperatorOperationsDashboard` | Owner or approved operator scope | Role-aware dashboard | Backend available, client pending | Source only | Blocked | Callable/live evidence incomplete |
+| Vehicles | Vehicle management | `listOperatorVehicles`, `saveOperatorVehicle` | Approved owner | Vehicle workspace | Implemented locally incrementally | Emulator pending | Partial owner UI evidence | Direct backend/audit readback incomplete |
+| Driver directory/status | Driver management | `listOperatorDrivers`, `setOperatorDriverStatus` | Approved owner/independent | Driver workspace | Backend available, client pending | Emulator pending | Partial | Live assignment chain pending |
+| Driver-vehicle assignments | Assignment screen | assignment callables | Approved owner; assigned-driver scoped read | Assignment workflow | Backend available, client pending | Emulator pending | Blocked | Live assignment/candidate evidence |
+| Routes and fares | Route management | `listRouteLocalities`, `listOperatorRoutes`, `saveOperatorRoute` | Approved owner | Guided route editor | Backend available, client pending | Emulator pending | Partial | Locality/route live evidence incomplete |
+| Trip scheduling | Trip management | trip draft/publish/cancel callables | Approved owner; assigned-driver scoped read | Guided trip workflow | Backend available, client pending | Emulator pending | Blocked | Passenger-discovery isolation unproven |
+| Manual bookings | Manual booking screen | manual booking list/save/cancel | Approved owner | Guided booking workflow | Backend available, client pending | Emulator pending | Blocked | Live inventory and isolation unverified |
+| Passenger manifests | Manifest screen | `getOperatorTripManifest` | Owner or assigned scope | Manifest view | Backend available, client pending | Emulator pending | Blocked | Personal passenger data live evidence restricted |
+| Profile/settings | Profile workspace | existing identity callables | Own active account | Profile/settings | Implemented locally incrementally | Unit/build pending | Blocked | Language and policy acceptance evidence |
+| Notifications | Profile/settings | `updateNotificationPreferences` | Own active account | Preference controls | Backend available, client pending | Emulator pending | Planned | Browser notification support and legal approval |
+| PWA install/update | Not applicable natively | Native browser APIs | User/device | Manifest/service worker | Planned | Browser pending | Blocked | Preview and icon/install validation |
+| Background tracking/navigation | Not reproduced natively | Not available | Not applicable | Not promised | Not applicable | Not applicable | Not applicable | Explicitly unsupported in MVP |
+
+## Existing acceptance blockers preserved
+
+- Phase 3 remains PARTIAL/BLOCKED.
+- Passenger-discovery isolation is unproven; trip publication remains blocked.
+- Live assignment/candidate loading and trip draft evidence remains incomplete.
+- Private document preview and malware-scan status remain unresolved.
+- Live deployed Rules parity and required negative authorization tests remain incomplete.
+- Web App Check and distinct Partner web app registration require separate approval/configuration.

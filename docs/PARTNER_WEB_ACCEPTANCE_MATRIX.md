@@ -1,0 +1,21 @@
+# Partner Web acceptance matrix
+
+| Gate | Required evidence | Status |
+|---|---|---|
+| M0 repository and feature audit | Source inventory and parity matrix | In progress |
+| M1 foundation/build | Strict compilation and workspace integration | Pending |
+| M2 responsive shell | Desktop/mobile screenshots and accessibility checks | Pending |
+| M3 identity | Emulator and live authorized sign-in evidence | Pending |
+| M4 onboarding | Profile, policy, verification and invitation evidence | Pending |
+| M5 dashboard | Role-correct live/operator evidence | Pending |
+| M6–M10 operations | Every Phase 3 callable workflow and role boundary | Pending |
+| M11 PWA | Install/update/offline static-state checks | Pending |
+| M12 quality | Tests, Axe, security and performance evidence | Pending |
+| M13 CI | Partner checks in required `ci-gate` | Pending |
+| M14 preview | Separate isolated Hosting preview approved and deployed | Pending/approval required |
+| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Blocked |
+| M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |
+| M17 production | Legal, security, accessibility and deployment approval | Blocked |
+| M18 Android retirement | Separate owner decision after parity proof | Not applicable until acceptance |
+
+No milestone is complete only because it builds. Existing Phase 3 blockers remain documented until independently resolved.
