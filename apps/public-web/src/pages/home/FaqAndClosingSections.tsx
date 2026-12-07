@@ -33,7 +33,6 @@ export function ClosingSection() {
           <a className="button button--gold" href="#how-it-works">For passengers <ArrowRight aria-hidden="true" /></a>
           <a className="button button--light-outline" href="#partners">For transport partners <ArrowRight aria-hidden="true" /></a>
         </div>
-        <div className="closing-route" aria-hidden="true"><span /><span /><span /></div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import "@treep/branding/tokens.css";
 import "./styles.css";
+import "./journey.css";
 
 const root = document.getElementById("root");
 

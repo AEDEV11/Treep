@@ -1,6 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, House, MapPin } from "lucide-react";
 import { Reveal } from "../../components/Reveal";
-import { JourneyLine, RouteIllustration } from "../../components/RouteIllustration";
 import { tripSteps } from "./content";
 
 export function HomeHero() {
@@ -24,12 +23,18 @@ export function HomeHero() {
             In development · Trips and bookings are not available yet
           </p>
           <div className="hero-footnote">
-            <span>Made for journeys between places that matter.</span>
-            <span className="hero-footnote__rule" aria-hidden="true" />
+            <ArrowDown aria-hidden="true" /><span>Scroll to begin the journey</span>
           </div>
         </div>
         <Reveal className="hero-visual" delay="short">
-          <RouteIllustration />
+          <div className="pickup-scene" role="img" aria-label="Illustrative pickup point beside a home. No live routes are shown.">
+            <div className="pickup-scene__sun" />
+            <div className="pickup-scene__hill pickup-scene__hill--back" />
+            <div className="pickup-scene__hill pickup-scene__hill--front" />
+            <div className="pickup-scene__house"><House aria-hidden="true" /><span>Every journey starts somewhere.</span></div>
+            <div className="pickup-scene__pin"><MapPin aria-hidden="true" /><span>PICKUP</span></div>
+            <span className="pickup-scene__note">An illustration, not a live route</span>
+          </div>
         </Reveal>
       </div>
       <div className="hero-bottom-band" aria-hidden="true">
@@ -49,7 +54,6 @@ export function JourneySection() {
           <p>Treep is being built around the details that make getting there feel easier.</p>
         </Reveal>
         <div className="journey-steps">
-          <JourneyLine />
           {tripSteps.map(({ number, icon: Icon, title, body, label }) => (
             <Reveal className="journey-step" key={number} delay={number === "01" ? "none" : number === "02" ? "short" : "medium"}>
               <div className="journey-step__top">

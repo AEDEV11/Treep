@@ -1,0 +1,205 @@
+.home-page {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.home-page > section:not(.hero-section) {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+.home-page > section > .container,
+.home-page > section > .hero-bottom-band {
+  position: relative;
+  z-index: 4;
+}
+
+.home-page > .hero-section > .hero-grid { z-index: 2; }
+
+.journey-road {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.journey-road__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.journey-road__edge,
+.journey-road__surface,
+.journey-road__lane,
+.journey-road__centerline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.journey-road__edge { stroke: #c5d2e2; stroke-width: 78px; }
+.journey-road__surface { stroke: #e8edf2; stroke-width: 72px; }
+.journey-road__lane { stroke: #fff; stroke-width: 60px; }
+.journey-road__centerline { stroke: #e8b34f; stroke-width: 2px; stroke-dasharray: 14 22; }
+.journey-road__origin { fill: #fff; stroke: #1455d9; stroke-width: 7px; }
+.journey-road__destination circle:first-child { fill: #ffb000; stroke: #fff; stroke-width: 7px; }
+.journey-road__destination circle:last-child { fill: #fff; }
+.journey-road__van { display: none; filter: drop-shadow(0 8px 9px rgb(12 36 75 / 22%)); }
+.home-page[data-journey-ready="true"] .journey-road__van { display: block; }
+
+.hero-section {
+  min-height: 710px;
+  padding-top: clamp(90px, 10vw, 150px);
+  background: #f8fbff;
+}
+
+.hero-copy h1 { font-size: clamp(3.4rem, 6.2vw, 6.7rem); }
+.hero-lede { max-width: 490px; }
+.hero-footnote { color: #1455d9; letter-spacing: .05em; text-transform: uppercase; }
+.hero-footnote svg { width: 17px; height: 17px; }
+.hero-visual { min-height: 500px; }
+
+.pickup-scene {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+  border: 1px solid #dbe7f5;
+  border-radius: 36px;
+  background: linear-gradient(#eaf4ff 0 63%, #d9edcd 63% 100%);
+}
+
+.pickup-scene__sun {
+  position: absolute;
+  top: 60px;
+  right: 92px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #ffcf66;
+  box-shadow: 0 0 0 22px rgb(255 207 102 / 13%);
+}
+
+.pickup-scene__hill {
+  position: absolute;
+  right: -20%;
+  bottom: 70px;
+  left: -20%;
+  height: 225px;
+  border-radius: 50% 50% 0 0;
+  background: #b6d9bd;
+}
+.pickup-scene__hill--back { bottom: 75px; transform: translateX(25%); background: #c5e0d5; }
+.pickup-scene__hill--front { bottom: -120px; transform: translateX(-18%); background: #91c59f; }
+.pickup-scene__house {
+  position: absolute;
+  top: 42%;
+  left: 8%;
+  display: grid;
+  width: 185px;
+  min-height: 150px;
+  place-content: center;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid #dce8ef;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 15px 35px rgb(18 60 71 / 11%);
+  color: #0f3575;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.pickup-scene__house svg { width: 42px; height: 42px; color: #1455d9; }
+.pickup-scene__pin {
+  position: absolute;
+  right: 18%;
+  bottom: 20%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: #fff;
+  color: #124ca8;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  box-shadow: 0 8px 24px rgb(16 53 88 / 12%);
+}
+.pickup-scene__pin svg { width: 17px; height: 17px; }
+.pickup-scene__note {
+  position: absolute;
+  right: 25px;
+  bottom: 18px;
+  color: #214c52;
+  font-size: .67rem;
+  font-weight: 700;
+}
+
+.section { padding-block: clamp(115px, 12vw, 180px); }
+.section-heading h2,
+.model-heading h2,
+.trust-intro h2,
+.faq-intro h2 { font-size: clamp(2.8rem, 4.5vw, 5rem); line-height: 1.08; }
+.journey-steps { gap: 20px; margin-top: 90px; }
+.journey-line { display: none; }
+.journey-step {
+  min-height: 260px;
+  padding: 28px;
+  border: 1px solid #e0e8f1;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 14px 35px rgb(22 52 96 / 6%);
+}
+.journey-step:nth-child(3) { transform: translateY(26px); }
+.journey-step:nth-child(4) { transform: translateY(52px); }
+.planned-note { margin-top: 105px; }
+.section--passenger { background: #f5f8fc; }
+.section--door { background: #fffdf8; }
+.section--model { background: #f8fafc; }
+.section--trust { background: #fff; }
+.section--faq { background: #f7f9fc; }
+.closing-section { min-height: 550px; }
+.closing-inner { padding: 60px 170px 60px 0; }
+.closing-route { display: none; }
+
+@media (max-width: 1024px) {
+  .journey-road__edge { stroke-width: 60px; }
+  .journey-road__surface { stroke-width: 55px; }
+  .journey-road__lane { stroke-width: 47px; }
+  .hero-section { min-height: 650px; }
+  .hero-visual, .pickup-scene { min-height: 390px; height: 390px; }
+  .closing-inner { grid-template-columns: 1fr; padding-right: 100px; }
+  .closing-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 720px) {
+  .journey-road__edge { stroke-width: 31px; }
+  .journey-road__surface { stroke-width: 28px; }
+  .journey-road__lane { stroke-width: 23px; }
+  .journey-road__centerline { stroke-width: 1.5px; stroke-dasharray: 6 12; }
+  .hero-section { min-height: 0; padding-top: 66px; }
+  .hero-copy h1 { font-size: clamp(3.1rem, 13vw, 5rem); }
+  .hero-visual { width: 100%; min-height: 330px; }
+  .pickup-scene { height: 330px; min-height: 330px; border-radius: 24px; }
+  .pickup-scene__house { top: 36%; width: 145px; min-height: 120px; }
+  .pickup-scene__hill { height: 150px; }
+  .pickup-scene__sun { top: 33px; right: 55px; width: 56px; height: 56px; }
+  .section { padding-block: 105px; }
+  .section-heading h2,
+  .model-heading h2,
+  .trust-intro h2,
+  .faq-intro h2 { font-size: clamp(2.55rem, 9vw, 4rem); }
+  .journey-steps { margin-top: 50px; }
+  .journey-step { min-height: 0; padding: 23px; }
+  .journey-step:nth-child(3), .journey-step:nth-child(4) { transform: none; }
+  .planned-note { margin-top: 45px; }
+  .closing-section { min-height: 0; }
+  .closing-inner { padding-right: 0; }
+  .closing-inner > div:first-child,
+  .closing-actions { max-width: calc(100% - 85px); }
+  .closing-actions { display: grid; min-width: 0; }
+}

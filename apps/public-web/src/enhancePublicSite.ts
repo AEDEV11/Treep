@@ -1,3 +1,5 @@
+import { enhanceJourney } from "./journey/enhanceJourney";
+
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function enhanceNavigation() {
@@ -177,7 +179,10 @@ function enhanceBackToTop() {
 
 export function enhancePublicSite() {
   enhanceNavigation();
-  if (document.querySelector(".home-page")) enhanceHomeInteractions();
+  if (document.querySelector(".home-page")) {
+    enhanceHomeInteractions();
+    enhanceJourney();
+  }
   if (document.querySelector(".legal-page")) enhanceLegalInteractions();
   enhanceBackToTop();
   const root = document.getElementById("root");
