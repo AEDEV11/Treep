@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  RecaptchaVerifier,
+  onAuthStateChanged,
+  signInWithPhoneNumber,
+  signInWithPopup,
+  signOut,
+  type ConfirmationResult,
+  type User,
+} from "firebase/auth";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
 import type { PartnerAccess, PartnerRepository } from "../core/application/PartnerRepository";
 
@@ -13,6 +22,7 @@ export function usePartnerSession(
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(configError);
   const [access, setAccess] = useState<PartnerAccess | null>(null);
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
 
   useEffect(() => {
     if (!firebase || !repository) {
@@ -66,5 +76,53 @@ export function usePartnerSession(
     if (firebase) await signOut(firebase.auth);
   }
 
-  return { user, access, authReady, busy, error, setError, signInWithGoogle, signOutPartner };
+  async function sendPhoneCode(phoneNumber: string) {
+    if (!firebase || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const normalized = phoneNumber.trim().startsWith("+")
+        ? phoneNumber.trim()
+        : `+63${phoneNumber.trim().replace(/^0/, "").replace(/[ ()-]/g, "")}`;
+      const verifier = new RecaptchaVerifier(firebase.auth, "partner-recaptcha", {
+        size: "normal",
+        callback: () => undefined,
+        "expired-callback": () => setError("Phone verification expired. Please request a new code."),
+      });
+      const nextConfirmation = await signInWithPhoneNumber(firebase.auth, normalized, verifier);
+      setConfirmation(nextConfirmation);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The verification code could not be sent.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmPhoneCode(code: string) {
+    if (!confirmation || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await confirmation.confirm(code);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The verification code was not accepted.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function refreshAccess() {
+    if (!repository) return;
+    try {
+      setAccess(await repository.getAccess());
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "The Partner status could not be refreshed.");
+    }
+  }
+
+  return {
+    user, access, authReady, busy, error, setError,
+    signInWithGoogle, sendPhoneCode, confirmPhoneCode, confirmation,
+    signOutPartner, refreshAccess,
+  };
 }

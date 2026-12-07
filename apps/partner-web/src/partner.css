@@ -35,6 +35,9 @@ h1, h2, p { overflow-wrap: break-word; }
 .button--secondary { background: #fff; color: #26364c; border-color: #d6deea; }
 .button--wide { width: 100%; margin-top: 10px; }
 .beta-label { font-size: .68rem; background: #edf1f7; border-radius: 999px; padding: 3px 7px; }
+.phone-flow { display: grid; gap: 8px; margin-top: 14px; }
+.phone-flow label { color: #65748a; font-size: .82rem; font-weight: 750; }
+.phone-flow input { min-height: 48px; border: 1px solid #d6deea; border-radius: 12px; padding: 10px 12px; }
 .alert { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.5; }
 .alert--error { background: #fff1f0; color: #9f1d20; border: 1px solid #ffd0cd; }
 

@@ -4,9 +4,9 @@
 |---|---|---|
 | M0 repository and feature audit | Source inventory and parity matrix | In progress |
 | M1 foundation/build | Strict compilation and workspace integration | Pending |
-| M2 responsive shell | Desktop/mobile screenshots and accessibility checks | Pending |
-| M3 identity | Emulator and live authorized sign-in evidence | Pending |
-| M4 onboarding | Profile, policy, verification and invitation evidence | Pending |
+| M2 responsive shell | Desktop/mobile screenshots and accessibility checks | Implemented locally; visual evidence pending |
+| M3 identity | Emulator and live authorized sign-in evidence | Implemented locally; emulator/live evidence pending |
+| M4 onboarding | Profile, policy, verification and invitation evidence | Implemented locally; emulator/live evidence pending |
 | M5 dashboard | Role-correct live/operator evidence | Pending |
 | M6–M10 operations | Every Phase 3 callable workflow and role boundary | Pending |
 | M11 PWA | Install/update/offline static-state checks | Pending |

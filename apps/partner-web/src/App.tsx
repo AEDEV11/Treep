@@ -50,6 +50,8 @@ export default function App({ firebase, configError }: Props) {
   const session = usePartnerSession(firebase, repository, configError);
   const [view, setView] = useState<View>("overview");
   const [language, setLanguage] = useState<"en" | "fil">("en");
+  const [phone, setPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
 
   if (!session.authReady) return <LoadingPartner />;
 
@@ -71,9 +73,20 @@ export default function App({ firebase, configError }: Props) {
           <button className="button button--primary button--wide" type="button" onClick={() => void session.signInWithGoogle()} disabled={session.busy || !firebase}>
             {session.busy ? "Connecting…" : "Continue with Google"}
           </button>
-          <button className="button button--secondary button--wide" type="button" disabled>
-            Phone sign-in <span className="beta-label">Coming soon</span>
-          </button>
+          {session.confirmation ? (
+            <div className="phone-flow">
+              <label htmlFor="phone-code">6-digit verification code</label>
+              <input id="phone-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, ""))} />
+              <button className="button button--secondary button--wide" type="button" onClick={() => void session.confirmPhoneCode(phoneCode)} disabled={session.busy || phoneCode.length !== 6}>Verify code</button>
+            </div>
+          ) : (
+            <div className="phone-flow">
+              <label htmlFor="phone-number">Philippine mobile number</label>
+              <input id="phone-number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" value={phone} onChange={(event) => setPhone(event.target.value)} />
+              <button className="button button--secondary button--wide" type="button" onClick={() => void session.sendPhoneCode(phone)} disabled={session.busy || phone.replace(/\D/g, "").length < 10}>Send code</button>
+            </div>
+          )}
+          <div id="partner-recaptcha" />
         </section>
       </main>
     );
@@ -108,13 +121,19 @@ export default function App({ firebase, configError }: Props) {
           </p>
           {!application && (
             <div className="role-grid" role="list">
-              <button className="role-card" type="button" role="listitem" onClick={() => repository?.call("createVerificationDraft", { partnerType: "INDEPENDENT_DRIVER", idempotencyKey: crypto.randomUUID() })}>
+              <button className="role-card" type="button" role="listitem" onClick={() => void (async () => {
+                await repository?.call("createVerificationDraft", { partnerType: "INDEPENDENT_DRIVER", idempotencyKey: crypto.randomUUID() });
+                await session.refreshAccess();
+              })()}>
                 <UserRound aria-hidden="true" />
                 <strong>Independent driver</strong>
                 <span>I operate my own vehicle</span>
                 <ChevronRight aria-hidden="true" />
               </button>
-              <button className="role-card" type="button" role="listitem" onClick={() => repository?.call("createVerificationDraft", { partnerType: "FLEET_OPERATOR", idempotencyKey: crypto.randomUUID() })}>
+              <button className="role-card" type="button" role="listitem" onClick={() => void (async () => {
+                await repository?.call("createVerificationDraft", { partnerType: "FLEET_OPERATOR", idempotencyKey: crypto.randomUUID() });
+                await session.refreshAccess();
+              })()}>
                 <MapPinned aria-hidden="true" />
                 <strong>Fleet or operator</strong>
                 <span>I manage vehicles and drivers</span>
