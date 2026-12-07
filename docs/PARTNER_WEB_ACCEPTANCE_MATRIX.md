@@ -7,11 +7,11 @@
 | M2 responsive shell | Desktop/mobile screenshots and accessibility checks | Implemented locally; visual evidence pending |
 | M3 identity | Emulator and live authorized sign-in evidence | Implemented locally; emulator/live evidence pending |
 | M4 onboarding | Profile, policy, verification and invitation evidence | Implemented locally; emulator/live evidence pending |
-| M5 dashboard | Role-correct live/operator evidence | Pending |
-| M6–M10 operations | Every Phase 3 callable workflow and role boundary | Pending |
-| M11 PWA | Install/update/offline static-state checks | Pending |
-| M12 quality | Tests, Axe, security and performance evidence | Pending |
-| M13 CI | Partner checks in required `ci-gate` | Pending |
+| M5 dashboard | Role-correct live/operator evidence | Implemented locally; live evidence pending |
+| M6–M10 operations | Every Phase 3 callable workflow and role boundary | Implemented locally; emulator/live evidence pending |
+| M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
+| M12 quality | Tests, Axe, security and performance evidence | Build/unit passed; Axe/browser blocked |
+| M13 CI | Partner checks in required `ci-gate` | Added locally; GitHub run pending |
 | M14 preview | Separate isolated Hosting preview approved and deployed | Pending/approval required |
 | M15 live Firebase | Owner-authorized identities and synthetic controlled data | Blocked |
 | M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |

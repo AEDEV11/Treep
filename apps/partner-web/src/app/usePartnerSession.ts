@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
 import type { PartnerAccess, PartnerRepository } from "../core/application/PartnerRepository";
+import { normalizePhilippineMobile } from "../core/domain/partnerRules";
 
 export function usePartnerSession(
   firebase: TreepWebFirebaseServices | null,
@@ -81,9 +82,7 @@ export function usePartnerSession(
     setBusy(true);
     setError(null);
     try {
-      const normalized = phoneNumber.trim().startsWith("+")
-        ? phoneNumber.trim()
-        : `+63${phoneNumber.trim().replace(/^0/, "").replace(/[ ()-]/g, "")}`;
+      const normalized = normalizePhilippineMobile(phoneNumber);
       const verifier = new RecaptchaVerifier(firebase.auth, "partner-recaptcha", {
         size: "normal",
         callback: () => undefined,

@@ -16,11 +16,12 @@ import logoUrl from "@treep/branding/treep_logo.webp";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
 import { FirebasePartnerRepository } from "./core/infrastructure/firebasePartnerRepository";
 import { usePartnerSession } from "./app/usePartnerSession";
+import { OperationsWorkspace } from "./features/operations/OperationsWorkspace";
 import "@treep/branding/tokens.css";
 import "./partner.css";
 
 type Props = { firebase: TreepWebFirebaseServices | null; configError: string | null };
-type View = "overview" | "trips" | "vehicles" | "drivers" | "assignments" | "routes" | "bookings" | "profile";
+type View = "overview" | "trips" | "vehicles" | "drivers" | "assignments" | "routes" | "bookings" | "manifest" | "profile";
 
 const navItems: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -30,6 +31,7 @@ const navItems: Array<{ id: View; label: string; icon: typeof LayoutDashboard }>
   { id: "assignments", label: "Assignments", icon: ShieldCheck },
   { id: "routes", label: "Routes", icon: Route },
   { id: "bookings", label: "Bookings", icon: WalletCards },
+  { id: "manifest", label: "Manifest", icon: UserRound },
 ];
 
 function LoadingPartner() {
@@ -52,6 +54,7 @@ export default function App({ firebase, configError }: Props) {
   const [language, setLanguage] = useState<"en" | "fil">("en");
   const [phone, setPhone] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
+  const [invitation, setInvitation] = useState("");
 
   if (!session.authReady) return <LoadingPartner />;
 
@@ -120,6 +123,7 @@ export default function App({ firebase, configError }: Props) {
               ?? "We will guide you through each step and save your progress."}
           </p>
           {!application && (
+            <>
             <div className="role-grid" role="list">
               <button className="role-card" type="button" role="listitem" onClick={() => void (async () => {
                 await repository?.call("createVerificationDraft", { partnerType: "INDEPENDENT_DRIVER", idempotencyKey: crypto.randomUUID() });
@@ -140,6 +144,18 @@ export default function App({ firebase, configError }: Props) {
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
+            <div className="invitation-card">
+              <label htmlFor="invitation-token">Have an assigned-driver invitation?</label>
+              <div className="invitation-row">
+                <input id="invitation-token" value={invitation} onChange={(event) => setInvitation(event.target.value)} placeholder="Paste the invitation token" />
+                <button className="button button--secondary" type="button" disabled={!invitation.trim()} onClick={() => void (async () => {
+                  await repository?.call("acceptOperatorInvitation", { token: invitation.trim() });
+                  await session.refreshAccess();
+                  setInvitation("");
+                })()}>Accept invitation</button>
+              </div>
+            </div>
+            </>
           )}
           {application && (
             <div className="progress-card">
@@ -189,17 +205,10 @@ export default function App({ firebase, configError }: Props) {
             {view === "overview" && <button className="button button--primary" type="button" onClick={() => setView("trips")}>Create a trip</button>}
           </div>
           {view === "overview" && (
-            <section className="overview-grid" aria-label="Operations overview">
-              {[["Active trips", "—"], ["Vehicles", "—"], ["Drivers", "—"], ["Seats today", "—"]].map(([label, value]) =>
-                <article className="metric-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}
-            </section>
+            membership && <OperationsWorkspace view="overview" operatorId={membership.operatorId} repository={repository!} canManage={membership.role !== "ASSIGNED_DRIVER"} publishAllowed={false} />
           )}
           {view !== "overview" && view !== "profile" && (
-            <section className="content-card">
-              <div className="empty-illustration"><ShieldCheck aria-hidden="true" /></div>
-              <h2>{title} workspace</h2>
-              <p>This module uses the verified server contract and is ready for the next implementation step.</p>
-            </section>
+            membership && <OperationsWorkspace view={view} operatorId={membership.operatorId} repository={repository!} canManage={membership.role !== "ASSIGNED_DRIVER"} publishAllowed={import.meta.env.MODE === "development"} />
           )}
           {view === "profile" && (
             <section className="content-card profile-card">
@@ -208,12 +217,26 @@ export default function App({ firebase, configError }: Props) {
                 <div><dt>Name</dt><dd>{session.user.displayName ?? "Not set"}</dd></div>
                 <div><dt>Email</dt><dd>{session.user.email ?? "Not set"}</dd></div>
                 <div><dt>Workspace language</dt><dd>
-                  <select value={language} onChange={(event) => setLanguage(event.target.value as "en" | "fil")} aria-label="Workspace language">
+                  <select value={language} onChange={(event) => {
+                    const nextLanguage = event.target.value as "en" | "fil";
+                    setLanguage(nextLanguage);
+                    if (session.user?.displayName) {
+                      void repository?.call("updateUserProfile", { preferredLanguage: nextLanguage, displayName: session.user.displayName });
+                    }
+                  }} aria-label="Workspace language">
                     <option value="en">English</option>
                     <option value="fil">Filipino</option>
                   </select>
                 </dd></div>
               </dl>
+              <div className="profile-actions">
+                <button className="button button--secondary" type="button" onClick={() => void repository?.call("updateNotificationPreferences", {
+                  tripUpdates: true,
+                  bookingUpdates: true,
+                  marketing: false,
+                })}>Enable essential notifications</button>
+                <button className="button button--danger" type="button" onClick={() => void repository?.call("requestAccountDeletion", { confirmation: "DELETE_ACCOUNT" })}>Request account deletion</button>
+              </div>
               <button className="button button--secondary" type="button" onClick={() => void session.signOutPartner()}>Sign out</button>
             </section>
           )}

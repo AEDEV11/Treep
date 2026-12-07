@@ -69,6 +69,8 @@ jobs:
       - run: npm run test:domain --prefix firebase/functions
       - run: npm run build:web
       - run: npm run test:unit --workspace @treep/admin-web
+      - run: npm run build --workspace @treep/partner-web
+      - run: npm run test:unit --workspace @treep/partner-web
       - run: npm run test:rules
 
   dependency-security:
