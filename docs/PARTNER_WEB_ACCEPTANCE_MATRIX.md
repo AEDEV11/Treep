@@ -10,7 +10,7 @@
 | M5 dashboard | Role-correct live/operator evidence | Implemented locally; live evidence pending |
 | M6–M10 operations | Every Phase 3 callable workflow and role boundary | Implemented locally; emulator/live evidence pending |
 | M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
-| M12 quality | Tests, Axe, security and performance evidence | Build/unit/Axe welcome passed; protected workflows pending emulator |
+| M12 quality | Tests, Axe, security and performance evidence | Partner build, 7/7 unit tests, 12/12 desktop/mobile fixture and Axe tests, and 6/6 Firebase Rules emulator tests pass; live/performance evidence remains pending |
 | M13 CI | Partner checks in required `ci-gate` | Partner build, unit, Playwright/Axe steps added; GitHub run pending |
 | M14 preview | Separate isolated Hosting preview approved and deployed | Pending/approval required |
 | M15 live Firebase | Owner-authorized identities and synthetic controlled data | Blocked |

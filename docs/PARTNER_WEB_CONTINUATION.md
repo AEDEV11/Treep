@@ -51,4 +51,17 @@
 
 ## Exact next step
 
-Before another implementation phase: provision JDK 21, configure the Android SDK, and provide a local Firebase emulator environment. Then run Partner browser/emulator acceptance and protected-workflow screenshots. Live Hosting or mutations require separate owner approval.
+## 7 December 2026 continuation recovery
+
+- Repository recovered from `6009a92`; the working branch remains `feat/partner-web-pwa`.
+- Exact npm dependencies restored with `npm ci`.
+- Partner strict production build passed.
+- Partner unit tests passed 7/7.
+- Firebase Rules emulator tests passed 6/6 with JDK 25.
+- Partner Android unit-test and lint tasks passed.
+- Partner Playwright and Axe tests passed 12/12 after adding isolated development fixture servers.
+- Partner Hosting configuration now resolves as a separate top-level `partner` target with `treep-c0e36-partner`.
+- Local Firebase CLI verification remains blocked because no authorized account is installed; live preview deployment and live mutations require separate owner authorization.
+- Production dependency audit retains 4 existing high Firebase/gRPC-chain advisories; root audit retains 19 vulnerabilities (13 moderate, 6 high).
+
+Before another implementation phase: confirm owner authorization for Firebase CLI access and the isolated Partner preview. Live Hosting or mutations require separate owner approval.
