@@ -48,6 +48,17 @@ internal object PassengerRoutes {
     const val SETTINGS = "passenger-settings"
 }
 
+internal fun shouldRedirectToPassengerEntry(status: IdentityStatus, currentRoute: String?): Boolean {
+    val preserveGuestBrowse = status == IdentityStatus.UNAUTHENTICATED && currentRoute == PassengerRoutes.PUBLIC
+    return status in setOf(
+        IdentityStatus.UNAUTHENTICATED,
+        IdentityStatus.PROFILE_INCOMPLETE,
+        IdentityStatus.PROFILE_COMPLETE,
+        IdentityStatus.ACCOUNT_SUSPENDED,
+        IdentityStatus.RECOVERABLE_ERROR,
+    ) && currentRoute != PassengerRoutes.ENTRY && !preserveGuestBrowse
+}
+
 @Composable
 internal fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel()) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -77,15 +88,7 @@ internal fun PassengerNavigation(viewModel: IdentityViewModel = hiltViewModel())
 
     LaunchedEffect(session.status) {
         val currentRoute = backStack?.destination?.route
-        val preserveGuestBrowse = session.status == IdentityStatus.UNAUTHENTICATED && currentRoute == PassengerRoutes.PUBLIC
-        if (session.status in setOf(
-                IdentityStatus.UNAUTHENTICATED,
-                IdentityStatus.PROFILE_INCOMPLETE,
-                IdentityStatus.PROFILE_COMPLETE,
-                IdentityStatus.ACCOUNT_SUSPENDED,
-                IdentityStatus.RECOVERABLE_ERROR,
-            ) && currentRoute != PassengerRoutes.ENTRY && !preserveGuestBrowse
-        ) {
+        if (shouldRedirectToPassengerEntry(session.status, currentRoute)) {
             navController.navigate(PassengerRoutes.ENTRY) {
                 popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
                 launchSingleTop = true
