@@ -12,8 +12,8 @@
 | M11 PWA | Install/update/offline static-state checks | Manifest/service worker implemented; browser install evidence blocked |
 | M12 quality | Tests, Axe, security and performance evidence | Partner build, 7/7 unit tests, 12/12 desktop/mobile fixture and Axe tests, and 6/6 Firebase Rules emulator tests pass; live/performance evidence remains pending |
 | M13 CI | Partner checks in required `ci-gate` | Partner build, unit, Playwright/Axe steps added; GitHub run pending |
-| M14 preview | Separate isolated Hosting preview approved and deployed | Preview and unauthenticated checks passed. Current version `b5601df74da8b6eb` has a successful App Check token exchange and rejects an unauthenticated read callable. The existing synthetic Auth account and ACTIVE `INDEPENDENT_DRIVER` membership are verified read-only; no interactive sign-in was performed. Google OAuth remains unverified after the owner-approved key-referrer correction |
-| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Readiness matrix prepared below; blocked pending an approved path to verify Google Auth after the 403 and explicit confirmation of automatic profile/rate-limit writes |
+| M14 preview | Separate isolated Hosting preview approved and deployed | Preview and unauthenticated checks passed. Current version `b5601df74da8b6eb` has a successful App Check token exchange and rejects an unauthenticated read callable. One controlled phone test sign-in for the existing synthetic account passed; `INDEPENDENT_DRIVER` workspace restoration, refresh persistence, and sign-out passed. Google OAuth remains unverified after the owner-approved key-referrer correction |
+| M15 live Firebase | Owner-authorized identities and synthetic controlled data | Readiness matrix prepared below; blocked pending redacted diagnostics for the Google Auth 403 and the preserved Passenger-isolation, private-document-preview, malware-scanning, deployed-Rules-parity, and dependency blockers |
 | M16 visual acceptance | Explicit owner desktop/mobile/role sign-off | Pending |
 | M17 production | Legal, security, accessibility and deployment approval | Blocked |
 | M18 Android retirement | Separate owner decision after parity proof | Not applicable until acceptance |
@@ -22,13 +22,13 @@ No milestone is complete only because it builds. Existing Phase 3 blockers remai
 
 ## M15 prepared controlled acceptance scenarios
 
-These are test plans only. Read-only checks verified the existing synthetic Firebase Auth account and its ACTIVE `INDEPENDENT_DRIVER` membership. No live authentication challenge or operational record mutation was performed. Before authenticated scenarios, explicitly confirm the automatic profile and rate-limit writes described in the M14 continuation update. Do not send an SMS or create an account.
+These are controlled test plans; one phone test sign-in was performed with the existing synthetic account after its configured fictional test entry was matched in memory. The owner privately entered the test number and code. No account was created and no operational record mutation was performed. Startup profile and rate-limit writes were explicitly approved for that one sign-in.
 
 | Scenario | Safe acceptance evidence | Guard |
 |---|---|---|
-| Google authentication and UID restoration | Existing verified synthetic Google identity authenticates as its existing Firebase UID and restores its own workspace | Google provider is linked, but OAuth remains unverified after the approved key-referrer correction; do not retry the denied SDK read under the same principal |
-| Phone verification | Existing approved synthetic identity verifies only after exact test persona/entry is confirmed | No SMS without separate owner approval; owner privately enters any OTP |
-| App Check and callable access | Valid token reaches an authorized read-only callable; missing/invalid token and missing Auth are rejected | Use read-only callable only; do not change project enforcement or expose tokens |
+| Google authentication and UID restoration | Existing verified synthetic Google identity authenticates as its existing Firebase UID and restores its own workspace | Google provider is linked, but OAuth remains unverified after the approved key-referrer correction; owner will provide redacted diagnostics |
+| Phone verification | Existing synthetic account signs in only through its matched configured fictional test entry | One owner-approved test sign-in passed; no actual SMS was sent and no code was handled in chat |
+| App Check and callable access | Valid token reaches an authorized read-only callable; missing Auth is rejected | Token exchange returned HTTP 200; authenticated dashboard load succeeded; unauthenticated callable returned 401; no token values retained |
 | Partner onboarding and verification | Existing synthetic applicant can read policy, own profile, and existing verification status | Login automatically updates profile records; no draft, consent, document, or membership writes without separate approval |
 | Independent-driver workspace | Existing independent-driver UID restores only its own application and workspace | Read-only first; no new application, consent, or verification submission |
 | Fleet-operator workspace | Existing operator-owner UID restores the correct operator and role | Do not create or alter operator/workspace records |
@@ -41,6 +41,6 @@ These are test plans only. Read-only checks verified the existing synthetic Fire
 | Account settings | Existing profile/settings display and sign-out work | Do not update language, notifications, consent, or account-deletion state without separate approval |
 | Cross-operator access rejection | An identity cannot read or change another operator's records | Use approved synthetic identities only; do not change real memberships |
 | Suspended and revoked memberships | Suspended/revoked access is denied and sign-out remains available | Use existing approved synthetic cases; do not suspend or revoke any live membership |
-| Session and refresh | Existing UID/workspace restore after refresh; sign-out clears the local session | Validate only after Google OAuth is unblocked and an owner-approved identity is authenticated |
+| Session and refresh | Existing UID/workspace restore after refresh; sign-out clears the local session | Verified for the existing synthetic account through the approved phone-test flow |
 
-Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, deployed Rules parity, and four high repository dependency findings as explicit blockers. The previous form selected startup-write approval while its accompanying instruction requested separate approval; treat that as ambiguous and do not authenticate until clarified.
+Do not publish any trip until Passenger discovery isolation is independently proven. Keep private document preview, malware-scanning status, deployed Rules parity, and four high repository dependency findings as explicit blockers. Google OAuth remains pending redacted owner diagnostics.
