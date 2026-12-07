@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
+import type { TreepWebFirebaseServices } from "@treep/firebase-web";
+import type { PartnerAccess, PartnerRepository } from "../core/application/PartnerRepository";
+
+export function usePartnerSession(
+  firebase: TreepWebFirebaseServices | null,
+  repository: PartnerRepository | null,
+  configError: string | null,
+) {
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(configError);
+  const [access, setAccess] = useState<PartnerAccess | null>(null);
+
+  useEffect(() => {
+    if (!firebase || !repository) {
+      setAuthReady(true);
+      return;
+    }
+    let active = true;
+    const unsubscribe = onAuthStateChanged(firebase.auth, (nextUser) => {
+      setUser(nextUser);
+      setAccess(null);
+      if (!nextUser) {
+        setAuthReady(true);
+        setError(null);
+        return;
+      }
+      setAuthReady(false);
+      void (async () => {
+        try {
+          await repository.ensureProfile();
+          const nextAccess = await repository.getAccess();
+          if (active) setAccess(nextAccess);
+        } catch (failure) {
+          if (active) setError(failure instanceof Error ? failure.message : "We could not load your Partner workspace.");
+        } finally {
+          if (active) setAuthReady(true);
+        }
+      })();
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [firebase, repository]);
+
+  async function signInWithGoogle() {
+    if (!firebase || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(firebase.auth, provider);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Google sign-in could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOutPartner() {
+    if (firebase) await signOut(firebase.auth);
+  }
+
+  return { user, access, authReady, busy, error, setError, signInWithGoogle, signOutPartner };
+}

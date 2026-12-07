@@ -9,8 +9,10 @@
 
 ## Current milestone
 
-M0 repository audit and parity analysis is complete at the source/documentation level. Existing live Phase 3 blockers are retained.
+- M0 repository audit and parity analysis: complete and committed.
+- M1 Partner workspace foundation: strict React/TypeScript/Vite build passes; shared branding and Firebase bootstrap are connected; PWA manifest/service worker shell is present.
+- Existing live Phase 3 blockers remain retained.
 
 ## Exact next step
 
-Establish `apps/partner-web/`, add it to the workspace, add environment/bootstrap configuration, and run the first strict build.
+Complete M2 application-shell screenshots/design review, then implement M3 Firebase Auth, profile synchronization, and partner-access route guards.
