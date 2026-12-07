@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
   RecaptchaVerifier,
@@ -26,6 +26,7 @@ export function usePartnerSession(
   const [access, setAccess] = useState<PartnerAccess | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [policy, setPolicy] = useState<PartnerPolicy | null>(null);
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     if (import.meta.env.DEV && fixtureRole) {
@@ -73,8 +74,23 @@ export function usePartnerSession(
     return () => {
       active = false;
       unsubscribe();
+      recaptchaVerifier.current?.clear();
+      recaptchaVerifier.current = null;
     };
   }, [firebase, repository]);
+
+  function authError(failure: unknown, fallback: string) {
+    const code = typeof failure === "object" && failure !== null && "code" in failure
+      ? String(failure.code)
+      : "";
+    if (code.includes("popup-closed-by-user") || code.includes("cancelled-popup-request")) {
+      return "Google sign-in was closed before it finished. Try again or use phone verification.";
+    }
+    if (code.includes("invalid-phone-number")) return "Enter a valid Philippine mobile number, such as 0917 123 4567.";
+    if (code.includes("invalid-verification-code")) return "That code could not be verified. Check the six digits and try again.";
+    if (code.includes("too-many-requests")) return "Too many attempts. Wait a little while, then try again.";
+    return fallback;
+  }
 
   async function signInWithGoogle() {
     if (!firebase || busy) return;
@@ -85,7 +101,7 @@ export function usePartnerSession(
       provider.setCustomParameters({ prompt: "select_account" });
       await signInWithPopup(firebase.auth, provider);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Google sign-in could not be completed.");
+      setError(authError(failure, "Google sign-in could not be completed. Try again or use phone verification."));
     } finally {
       setBusy(false);
     }
@@ -96,6 +112,7 @@ export function usePartnerSession(
       setUser(null);
       setAccess(null);
       setPolicy(null);
+      setConfirmation(null);
       setAuthReady(true);
       return;
     }
@@ -108,15 +125,19 @@ export function usePartnerSession(
     setError(null);
     try {
       const normalized = normalizePhilippineMobile(phoneNumber);
+      recaptchaVerifier.current?.clear();
       const verifier = new RecaptchaVerifier(firebase.auth, "partner-recaptcha", {
         size: "normal",
         callback: () => undefined,
-        "expired-callback": () => setError("Phone verification expired. Please request a new code."),
+        "expired-callback": () => setError("Phone verification expired. Request a new code to continue."),
       });
+      recaptchaVerifier.current = verifier;
       const nextConfirmation = await signInWithPhoneNumber(firebase.auth, normalized, verifier);
       setConfirmation(nextConfirmation);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The verification code could not be sent.");
+      recaptchaVerifier.current?.clear();
+      recaptchaVerifier.current = null;
+      setError(authError(failure, "We couldn't send a verification code. Check the number and try again."));
     } finally {
       setBusy(false);
     }
@@ -129,7 +150,7 @@ export function usePartnerSession(
     try {
       await confirmation.confirm(code);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The verification code was not accepted.");
+      setError(authError(failure, "We couldn't verify that code. Check the six digits and try again."));
     } finally {
       setBusy(false);
     }
@@ -137,16 +158,22 @@ export function usePartnerSession(
 
   async function refreshAccess() {
     if (!repository) return;
+    setError(null);
     try {
       setAccess(await repository.getAccess());
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The Partner status could not be refreshed.");
+      setError(failure instanceof Error ? failure.message : "The Partner status could not be refreshed. Try again.");
     }
+  }
+
+  function resetPhoneVerification() {
+    setConfirmation(null);
+    setError(null);
   }
 
   return {
     user, access, authReady, busy, error, setError,
     signInWithGoogle, sendPhoneCode, confirmPhoneCode, confirmation,
-    signOutPartner, refreshAccess, policy,
+    resetPhoneVerification, signOutPartner, refreshAccess, policy,
   };
 }

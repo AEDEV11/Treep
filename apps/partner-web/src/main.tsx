@@ -40,6 +40,7 @@ async function startPartner() {
     ? import.meta.env.VITE_TREEP_PARTNER_FIXTURE_ROLE
     : undefined;
   const acceptedFixtureRole = fixtureRole === "APPLICANT"
+    || fixtureRole === "NEW_APPLICANT"
     || fixtureRole === "INDEPENDENT"
     || fixtureRole === "FLEET"
     || fixtureRole === "ASSIGNED"

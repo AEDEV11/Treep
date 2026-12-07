@@ -1,5 +1,16 @@
 # Treep Partner UI/UX Redesign — Final Verification & Owner Acceptance Report
 
+## Partner Web final polish — 8 December 2026
+
+- Final dashboard polish prioritizes upcoming departures, distinguishes draft trips from published service, adds compact authorized operations metrics and a lower fleet summary, and adds existing-workflow quick actions.
+- The sidebar now separates Workspace, Operations, Fleet management and Account destinations. Assigned-driver destinations remain restricted to Trips and Manifest.
+- Mobile uses a compact next-departure-first dashboard, role-appropriate bottom navigation, safe-area spacing and touch-sized controls.
+- Authentication keeps the navy split-screen presentation; local fixture capture is clearly distinguished from live Firebase evidence.
+- Final serial Playwright verification passed 22/22 on desktop and mobile, including Axe, role restrictions, route/deep-link behavior, viewport widths from 320px to 1920px and screenshot capture.
+- Unit tests passed 7/7, the live-development build and TypeScript check passed, and `git diff --check` passed.
+- Production artifact fixture/configuration scan found no fixture repository or fixture-role activation markers. The deterministic 12-file artifact hash is `a762871833f76339a11d416a4ed81528e31266c75b60b26e02afd448b22d7df6`.
+- Live Firebase Google/phone acceptance, live operational mutations and PWA installation on a physical device remain outside this source/UI acceptance checkpoint. No preview redeploy or live mutation was performed.
+
 ## Status Summary — 6 December 2026
 
 | Verification Stage | Status | Details |

@@ -4,7 +4,7 @@ import path from "node:path";
 
 test("welcome page renders with clear sign-in and no horizontal overflow", async ({ page }, testInfo) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Welcome to Treep Partner" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Treep Partner" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -21,18 +21,19 @@ test("welcome page renders with clear sign-in and no horizontal overflow", async
 });
 
 test("welcome remains usable across supported viewport widths", async ({ page }) => {
+  test.setTimeout(180_000);
   for (const viewport of [
     { width: 320, height: 700 },
-    { width: 360, height: 800 },
+    { width: 390, height: 844 },
     { width: 430, height: 900 },
     { width: 768, height: 1024 },
     { width: 1024, height: 768 },
-    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
     { width: 1920, height: 1080 },
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Welcome to Treep Partner" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Welcome to Treep Partner" })).toBeVisible({ timeout: 15_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);
   }

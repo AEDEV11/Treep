@@ -5,6 +5,7 @@ import type {
 } from "../application/PartnerRepository";
 
 export type FixtureRole =
+  | "NEW_APPLICANT"
   | "APPLICANT"
   | "INDEPENDENT"
   | "FLEET"
@@ -33,12 +34,16 @@ export class FixturePartnerRepository implements PartnerRepository {
   }
 
   async getAccess(): Promise<PartnerAccess> {
+    if (this.role === "NEW_APPLICANT") {
+      return { application: null, memberships: [] };
+    }
+
     if (this.role === "APPLICANT") {
       return {
         application: {
           requestId: "fixture-verification",
           partnerType: "INDEPENDENT_DRIVER",
-          status: "PENDING_REVIEW",
+          status: "DRAFT",
           revision: 1,
           requiredDocuments: ["government-id", "vehicle-or-registration"],
           onboardingData: { legalName: "Fixture Applicant" },
@@ -81,6 +86,18 @@ export class FixturePartnerRepository implements PartnerRepository {
   }
 
   async call<T>(name: string): Promise<T> {
+    const assigned = this.role === "ASSIGNED";
+    if (assigned && ![
+      "listOperatorTrips",
+      "getOperatorTripManifest",
+      "updateUserProfile",
+      "updateNotificationPreferences",
+      "requestAccountDeletion",
+    ].includes(name)) {
+      throw new Error(`The assigned-driver fixture does not allow ${name}.`);
+    }
+
+    const fixtureTripStatus = assigned ? "PUBLISHED" : "DRAFT";
     const result: Record<string, unknown> = {
       getOperatorOperationsDashboard: {
         registeredVehicles: 3,
@@ -94,7 +111,7 @@ export class FixturePartnerRepository implements PartnerRepository {
       },
       listOperatorVehicles: {
         vehicles: [
-          { label: "Coaster 01", plate: "NFC 101", seatCapacity: 28, status: "ACTIVE", revision: 1 },
+          { id: "fixture-vehicle", label: "Coaster 01", plate: "NFC101", seatCapacity: 28, status: "ACTIVE", revision: 1, assigned: true },
         ],
       },
       listOperatorDrivers: {
@@ -104,22 +121,61 @@ export class FixturePartnerRepository implements PartnerRepository {
       },
       listOperatorDriverAssignments: {
         assignments: [
-          { driverName: "Fixture Driver", plate: "NFC 101", status: "ACTIVE", revision: 1 },
+          { id: "fixture-assignment", driverUid: "fixture-driver", driverName: "Fixture Driver", plate: "NFC101", status: "ACTIVE", revision: 1 },
         ],
       },
       listOperatorRoutes: {
         routes: [
-          { name: "Naga - Legazpi", status: "ACTIVE", revision: 1 },
+          {
+            id: "fixture-route",
+            name: "Naga - Legazpi",
+            stops: [
+              { localityId: "naga", label: "Naga", localityName: "Naga" },
+              { localityId: "legazpi", label: "Legazpi", localityName: "Legazpi" },
+            ],
+            fares: [{ from: 0, to: 1, centavos: 25000 }],
+            status: "ACTIVE",
+            revision: 1,
+          },
         ],
       },
       listOperatorTrips: {
         trips: [
-          { id: "fixture-trip", routeName: "Naga - Legazpi", driverName: "Fixture Driver", plate: "NFC 101", departureAt: "2026-12-08 08:00", status: "DRAFT", revision: 1 },
+          {
+            id: "fixture-trip",
+            routeId: "fixture-route",
+            routeName: "Naga - Legazpi",
+            routeRevision: 1,
+            assignmentId: "fixture-assignment",
+            driverName: "Fixture Driver",
+            plate: "NFC101",
+            departureAt: "2026-12-08T08:00:00+08:00",
+            arrivalAt: "2026-12-08T11:00:00+08:00",
+            cutoffAt: "2026-12-08T07:00:00+08:00",
+            capacity: 28,
+            status: fixtureTripStatus,
+            revision: 1,
+          },
         ],
       },
-      listRouteLocalities: { localities: ["Naga", "Legazpi", "Iriga"] },
-      listOperatorManualBookings: { bookings: [] },
-      getOperatorTripManifest: { passengers: [] },
+      listRouteLocalities: {
+        localities: [
+          { id: "naga", name: "Naga" },
+          { id: "legazpi", name: "Legazpi" },
+          { id: "iriga", name: "Iriga" },
+        ],
+        next: null,
+      },
+      listOperatorManualBookings: {
+        trip: { name: "Naga - Legazpi", status: fixtureTripStatus, departureAt: "2026-12-08T08:00:00+08:00", availableSeats: 28, capacity: 28, stops: [], fares: [] },
+        bookings: [],
+        next: null,
+      },
+      getOperatorTripManifest: {
+        trip: { id: "fixture-trip", name: "Naga - Legazpi", status: "PUBLISHED", departureAt: "2026-12-08T08:00:00+08:00", driverName: "Fixture Driver", plate: "NFC101", capacity: 28, bookedSeats: 0, availableSeats: 28 },
+        passengers: [],
+        next: null,
+      },
     };
     if (name in result) return result[name] as T;
     return {} as T;

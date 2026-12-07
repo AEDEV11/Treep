@@ -1,20 +1,10 @@
-import { useMemo, useState } from "react";
-import {
-  CalendarDays,
-  CarFront,
-  LayoutDashboard,
-  MapPinned,
-  Route,
-  Settings,
-  ShieldCheck,
-  UserRound,
-  UsersRound,
-  WalletCards,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, MapPinned, Route } from "lucide-react";
 import logoUrl from "@treep/branding/treep_logo.webp";
 import type { TreepWebFirebaseServices } from "@treep/firebase-web";
 import { FirebasePartnerRepository } from "./core/infrastructure/firebasePartnerRepository";
 import { usePartnerSession } from "./app/usePartnerSession";
+import { PartnerShell, partnerViewTitles, type PartnerView } from "./app/PartnerShell";
 import { OperationsWorkspace } from "./features/operations/OperationsWorkspace";
 import { OnboardingWorkspace } from "./features/onboarding/OnboardingWorkspace";
 import { FixturePartnerRepository, type FixtureRole } from "./core/infrastructure/FixturePartnerRepository";
@@ -26,25 +16,23 @@ type Props = {
   configError: string | null;
   fixtureRole?: FixtureRole;
 };
-type View = "overview" | "trips" | "vehicles" | "drivers" | "assignments" | "routes" | "bookings" | "manifest" | "profile";
 
-const navItems: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "trips", label: "Trips", icon: CalendarDays },
-  { id: "vehicles", label: "Vehicles", icon: CarFront },
-  { id: "drivers", label: "Drivers", icon: UsersRound },
-  { id: "assignments", label: "Assignments", icon: ShieldCheck },
-  { id: "routes", label: "Routes", icon: Route },
-  { id: "bookings", label: "Bookings", icon: WalletCards },
-  { id: "manifest", label: "Manifest", icon: UserRound },
-];
+function isPartnerView(value: string): value is PartnerView {
+  return value in partnerViewTitles;
+}
+
+function viewFromLocation(): PartnerView {
+  if (typeof window === "undefined") return "overview";
+  const candidate = window.location.hash.slice(1);
+  return isPartnerView(candidate) ? candidate : "overview";
+}
 
 function LoadingPartner() {
   return (
-    <main className="state-screen" role="status" aria-live="polite">
+    <main className="state-screen">
       <img className="state-logo" src={logoUrl} alt="" />
-      <div className="loading-line" />
-      <p>Preparing your workspace…</p>
+      <div className="loading-line" aria-hidden="true" />
+      <p role="status" aria-live="polite">Preparing your workspace…</p>
     </main>
   );
 }
@@ -57,58 +45,286 @@ export default function App({ firebase, configError, fixtureRole }: Props) {
     [firebase, fixtureRole],
   );
   const session = usePartnerSession(firebase, repository, configError, fixtureRole);
-  const [view, setView] = useState<View>("overview");
+  const membership = session.access?.memberships.find((item) => item.status === "ACTIVE");
+  const application = session.access?.application;
+  const suspendedMembership = session.access?.memberships.find((item) => item.verificationStatus === "SUSPENDED");
+  const revokedMembership = session.access?.memberships.find((item) => item.status === "REVOKED");
+  const [view, setView] = useState<PartnerView>(viewFromLocation);
   const [language, setLanguage] = useState<"en" | "fil">("en");
   const [phone, setPhone] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const phoneCodeRef = useRef<HTMLInputElement>(null);
+  const deletionDialogRef = useRef<HTMLDialogElement>(null);
+
+  const isAssignedDriver = membership?.role === "ASSIGNED_DRIVER";
+  const activeView = isAssignedDriver
+    && !["trips", "manifest", "profile"].includes(view)
+    ? "trips"
+    : view;
+  const needsVerification = !membership;
+
+  function navigateToView(requestedView: PartnerView) {
+    const nextView = isAssignedDriver
+      && !["trips", "manifest", "profile"].includes(requestedView)
+      ? "trips"
+      : requestedView;
+    if (nextView === view && window.location.hash === (nextView === "overview" ? "" : `#${nextView}`)) return;
+    const destination = `${window.location.pathname}${window.location.search}${nextView === "overview" ? "" : `#${nextView}`}`;
+    window.history.pushState({ partnerView: nextView }, "", destination);
+    setView(nextView);
+  }
+
+  useEffect(() => {
+    const restoreView = () => {
+      setView(viewFromLocation());
+    };
+    window.addEventListener("popstate", restoreView);
+    return () => window.removeEventListener("popstate", restoreView);
+  }, []);
+
+  useEffect(() => {
+    if (!isAssignedDriver || activeView === view) return;
+    const destination = `${window.location.pathname}${window.location.search}#${activeView}`;
+    window.history.replaceState({ partnerView: activeView }, "", destination);
+    setView(activeView);
+  }, [activeView, isAssignedDriver, view]);
+
+  const screenTitle = !session.authReady
+    ? "Loading"
+    : !session.user
+      ? "Welcome"
+      : revokedMembership
+        ? "Account revoked"
+        : suspendedMembership
+          ? "Account suspended"
+          : needsVerification
+            ? application?.status === "APPROVED" ? "Verification approved" : "Partner onboarding"
+            : partnerViewTitles[activeView];
+
+  useEffect(() => {
+    document.title = `${screenTitle} | Treep Partner`;
+  }, [screenTitle]);
+
+  useEffect(() => {
+    if (!session.authReady || !session.user || needsVerification || revokedMembership || suspendedMembership) return;
+    const frame = window.requestAnimationFrame(() => headingRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [session.authReady, session.user?.uid, needsVerification, revokedMembership, suspendedMembership, activeView]);
+
+  useEffect(() => {
+    if (!session.confirmation) return;
+    const frame = window.requestAnimationFrame(() => phoneCodeRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [session.confirmation]);
+
+  async function submitPhone(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (session.confirmation) {
+      await session.confirmPhoneCode(phoneCode);
+    } else {
+      await session.sendPhoneCode(phone);
+    }
+  }
+
+  async function saveLanguage(nextLanguage: "en" | "fil") {
+    const previousLanguage = language;
+    setLanguage(nextLanguage);
+    setProfileError(null);
+    setProfileMessage(null);
+    if (!repository || !session.user) {
+      setProfileError("Your workspace settings could not be updated. Refresh and try again.");
+      return;
+    }
+    setProfileBusy(true);
+    try {
+      await repository.call("updateUserProfile", {
+        preferredLanguage: nextLanguage,
+        displayName: session.user.displayName ?? "",
+      });
+      setProfileMessage("Workspace language updated.");
+    } catch (failure) {
+      setLanguage(previousLanguage);
+      setProfileError(failure instanceof Error ? failure.message : "Workspace language could not be updated.");
+    } finally {
+      setProfileBusy(false);
+    }
+  }
+
+  async function saveNotificationPreferences() {
+    setProfileError(null);
+    setProfileMessage(null);
+    if (!repository) {
+      setProfileError("Your notification preferences could not be updated. Refresh and try again.");
+      return;
+    }
+    setProfileBusy(true);
+    try {
+      await repository.call("updateNotificationPreferences", {
+        bookingUpdates: true,
+        partnerUpdates: true,
+        productNews: false,
+      });
+      setProfileMessage("Essential notification preferences saved.");
+    } catch (failure) {
+      setProfileError(failure instanceof Error ? failure.message : "Notification preferences could not be updated.");
+    } finally {
+      setProfileBusy(false);
+    }
+  }
+
+  async function requestAccountDeletion() {
+    setProfileError(null);
+    setProfileMessage(null);
+    if (!repository) {
+      setProfileError("Your account deletion request could not be submitted. Refresh and try again.");
+      return;
+    }
+    setProfileBusy(true);
+    try {
+      const result = await repository.call<{ status?: string }>("requestAccountDeletion", { confirmed: true });
+      setProfileMessage(result.status === "REQUESTED"
+        ? "Your account deletion request has been submitted for review."
+        : "Your account deletion request was received.");
+      deletionDialogRef.current?.close();
+    } catch (failure) {
+      setProfileError(failure instanceof Error ? failure.message : "Your account deletion request could not be submitted.");
+    } finally {
+      setProfileBusy(false);
+    }
+  }
 
   if (!session.authReady) return <LoadingPartner />;
 
   if (!session.user) {
     return (
       <main className="welcome-screen">
-        <section className="welcome-brand" aria-label="Treep Partner">
-          <img src={logoUrl} alt="Treep" />
-          <p>Partner workspace</p>
+        <section className="welcome-story" aria-label="Treep Partner transportation operations">
+          <a className="welcome-brand" href="/" aria-label="Treep Partner">
+            <img src={logoUrl} alt="Treep" />
+            <span>PARTNER WORKSPACE</span>
+          </a>
+          <div className="welcome-story-copy">
+            <p className="eyebrow">BUILT FOR PHILIPPINE ROUTES</p>
+            <h2>Every departure, in its place.</h2>
+            <p>Bring your vehicles, routes, drivers and bookings into one dependable operations workspace.</p>
+          </div>
+          <div className="route-illustration" aria-hidden="true">
+            <div className="route-illustration-map"><span /><span /><span /></div>
+            <div className="route-illustration-path"><i /><i /><i /></div>
+            <div className="route-point route-point--start"><MapPinned /></div>
+            <div className="route-point route-point--end"><Route /></div>
+            <div className="route-caption"><span>Naga</span><ArrowRight /><span>Legazpi</span></div>
+          </div>
+          <p className="welcome-story-footnote">A clearer view of the work behind every trip.</p>
         </section>
+
         <section className="welcome-card" aria-labelledby="welcome-title">
+          <div className="welcome-card-brand"><img src={logoUrl} alt="Treep" /><span>Partner</span></div>
           <div className="welcome-icon"><MapPinned aria-hidden="true" /></div>
-          <p className="eyebrow">RUN YOUR TRANSPORT BUSINESS</p>
+          <p className="eyebrow">YOUR OPERATIONS, TOGETHER</p>
           <h1 id="welcome-title">Welcome to Treep Partner</h1>
           <p className="welcome-copy">
-            Manage verification, vehicles, routes, trips and bookings in one secure workspace.
+            Sign in to manage verification, vehicles, routes, trips and bookings in your authorized workspace.
           </p>
-          {session.error && <div className="alert alert--error" role="alert">{session.error}</div>}
-          <button className="button button--primary button--wide" type="button" onClick={() => void session.signInWithGoogle()} disabled={session.busy || !firebase}>
-            {session.busy ? "Connecting…" : "Continue with Google"}
+
+          {session.error && <div className="alert alert--error" id="auth-error" role="alert">{session.error}</div>}
+
+          <button
+            className="button button--google button--wide"
+            type="button"
+            onClick={() => void session.signInWithGoogle()}
+            disabled={session.busy || !firebase}
+          >
+            <span className="google-mark" aria-hidden="true">G</span>
+            {session.busy ? "Connecting to Google…" : "Continue with Google"}
           </button>
-          {session.confirmation ? (
-            <div className="phone-flow">
-              <label htmlFor="phone-code">6-digit verification code</label>
-              <input id="phone-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={phoneCode} onChange={(event) => setPhoneCode(event.target.value.replace(/\D/g, ""))} />
-              <button className="button button--secondary button--wide" type="button" onClick={() => void session.confirmPhoneCode(phoneCode)} disabled={session.busy || phoneCode.length !== 6}>Verify code</button>
-            </div>
-          ) : (
-            <div className="phone-flow">
-              <label htmlFor="phone-number">Philippine mobile number</label>
-              <input id="phone-number" type="tel" inputMode="tel" autoComplete="tel" placeholder="0917 123 4567" value={phone} onChange={(event) => setPhone(event.target.value)} />
-              <button className="button button--secondary button--wide" type="button" onClick={() => void session.sendPhoneCode(phone)} disabled={session.busy || phone.replace(/\D/g, "").length < 10}>Send code</button>
-            </div>
-          )}
-          <div id="partner-recaptcha" />
+
+          <div className="auth-divider"><span>or use your phone number</span></div>
+          <form className="phone-flow" onSubmit={(event) => void submitPhone(event)}>
+            {session.confirmation ? (
+              <>
+                <div className="phone-step-heading">
+                  <h2>Verify your phone number</h2>
+                  <p>Enter the six-digit code sent to your mobile number.</p>
+                </div>
+                <label htmlFor="phone-code">6-digit verification code</label>
+                <input
+                  ref={phoneCodeRef}
+                  id="phone-code"
+                  name="phoneCode"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  enterKeyHint="done"
+                  pattern="[0-9]{6}"
+                  minLength={6}
+                  maxLength={6}
+                  required
+                  aria-describedby={session.error ? "auth-error" : undefined}
+                  aria-invalid={Boolean(session.error)}
+                  value={phoneCode}
+                  onChange={(event) => {
+                    setPhoneCode(event.target.value.replace(/\D/g, ""));
+                    if (session.error) session.setError(null);
+                  }}
+                />
+                <button className="button button--primary button--wide" type="submit" disabled={session.busy}>
+                  {session.busy ? "Verifying…" : "Verify code"}
+                </button>
+                <div className="auth-secondary-actions">
+                  <button className="text-button" type="button" onClick={() => void session.sendPhoneCode(phone)} disabled={session.busy}>
+                    {session.busy ? "Sending…" : "Resend code"}
+                  </button>
+                  <button className="text-button" type="button" onClick={() => {
+                    session.resetPhoneVerification();
+                    setPhoneCode("");
+                  }} disabled={session.busy}>Change number</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label htmlFor="phone-number">Philippine mobile number</label>
+                <p className="field-hint" id="phone-number-hint">Use a number that can receive SMS, for example 0917 123 4567.</p>
+                <input
+                  id="phone-number"
+                  name="phoneNumber"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  enterKeyHint="send"
+                  placeholder="0917 123 4567"
+                  required
+                  aria-describedby={session.error ? "phone-number-hint auth-error" : "phone-number-hint"}
+                  aria-invalid={Boolean(session.error)}
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    if (session.error) session.setError(null);
+                  }}
+                />
+                <button className="button button--secondary button--wide" type="submit" disabled={session.busy || !firebase}>
+                  {session.busy ? "Sending verification code…" : "Send verification code"}
+                </button>
+              </>
+            )}
+            <div id="partner-recaptcha" className="recaptcha-slot" />
+            <p className="auth-status" role="status" aria-live="polite">
+              {session.busy
+                ? session.confirmation ? "Verifying your code…" : "Preparing phone verification…"
+                : session.confirmation ? "A verification code has been sent." : ""}
+            </p>
+          </form>
+          <p className="auth-legal-copy">Your sign-in is protected with secure account verification.</p>
         </section>
       </main>
     );
   }
 
-  const membership = session.access?.memberships.find((item) => item.status === "ACTIVE");
-  const application = session.access?.application;
-  const suspendedMembership = session.access?.memberships.find((item) => item.verificationStatus === "SUSPENDED");
-  const revokedMembership = session.access?.memberships.find((item) => item.status === "REVOKED");
-  const needsVerification = !membership
-    && (!application || application.status !== "APPROVED");
-
-  if (suspendedMembership || revokedMembership) {
+  if (revokedMembership || suspendedMembership) {
     return (
       <main className="state-screen">
         <img className="state-logo" src={logoUrl} alt="" />
@@ -127,11 +343,17 @@ export default function App({ firebase, configError, fixtureRole }: Props) {
     return (
       <main className="setup-shell">
         <header className="setup-header">
-          <img src={logoUrl} alt="Treep" />
-          <button className="icon-button" type="button" onClick={() => void session.signOutPartner()} aria-label="Sign out">
-            <Settings aria-hidden="true" />
+          <a href="/" aria-label="Treep Partner home"><img src={logoUrl} alt="Treep" /></a>
+          <button className="button button--secondary" type="button" onClick={() => void session.signOutPartner()}>
+            Sign out
           </button>
         </header>
+        {session.error && (
+          <div className="alert alert--error setup-session-error" role="alert">
+            <span>{session.error}</span>
+            <button className="text-button" type="button" onClick={() => void session.refreshAccess()}>Refresh status</button>
+          </div>
+        )}
         <section className="setup-card" aria-label="Partner setup">
           {repository && (
             <OnboardingWorkspace
@@ -150,87 +372,145 @@ export default function App({ firebase, configError, fixtureRole }: Props) {
     );
   }
 
-  const title = navItems.find((item) => item.id === view)?.label ?? "Overview";
-  const visibleNavItems = membership?.role === "ASSIGNED_DRIVER"
-    ? navItems.filter((item) => item.id === "overview" || item.id === "trips" || item.id === "manifest")
-    : navItems;
-  return (
-    <div className="partner-shell">
-      <aside className="sidebar" aria-label="Partner navigation">
-        <div className="sidebar-brand"><img src={logoUrl} alt="Treep" /><span>Partner</span></div>
-        <nav>
-          {visibleNavItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button className={view === item.id ? "nav-item nav-item--active" : "nav-item"} type="button" onClick={() => setView(item.id)} key={item.id} aria-current={view === item.id ? "page" : undefined}>
-                <Icon aria-hidden="true" /><span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-        <button className={view === "profile" ? "nav-item nav-item--active" : "nav-item"} type="button" onClick={() => setView("profile")} aria-current={view === "profile" ? "page" : undefined}>
-          <Settings aria-hidden="true" /><span>Profile & settings</span>
-        </button>
-      </aside>
+  if (!membership || !repository) return <LoadingPartner />;
 
-      <div className="workspace">
-        <header className="topbar">
-          <div className="mobile-brand"><img src={logoUrl} alt="Treep" /><span>Partner</span></div>
-          <div className="topbar-status"><span className="status-dot" />Workspace ready</div>
-          <button className="avatar-button" type="button" onClick={() => setView("profile")} aria-label="Open profile">
-            {session.user.displayName?.charAt(0).toUpperCase() ?? "P"}
-          </button>
-        </header>
-        <main className="workspace-main">
-          <div className="page-heading">
-            <div><p className="eyebrow">{membership?.operatorName ?? "PARTNER WORKSPACE"}</p><h1>{title}</h1></div>
-            {view === "overview" && <button className="button button--primary" type="button" onClick={() => setView("trips")}>Create a trip</button>}
-          </div>
-          {view === "overview" && (
-            membership && <OperationsWorkspace view="overview" operatorId={membership.operatorId} repository={repository!} canManage={membership.role !== "ASSIGNED_DRIVER"} publishAllowed={false} />
-          )}
-          {view !== "overview" && view !== "profile" && (
-            membership && <OperationsWorkspace view={view} operatorId={membership.operatorId} repository={repository!} canManage={membership.role !== "ASSIGNED_DRIVER"} publishAllowed={import.meta.env.MODE === "development"} />
-          )}
-          {view === "profile" && (
-            <section className="content-card profile-card">
-              <h2>Profile & settings</h2>
-              <dl>
+  const canManage = membership.role === "OPERATOR_OWNER" || membership.role === "INDEPENDENT_DRIVER";
+  const pageAction = activeView === "overview" && canManage ? (
+    <button className="button button--primary" type="button" onClick={() => navigateToView("trips")}>
+      Create a trip
+    </button>
+  ) : undefined;
+
+  return (
+    <>
+      <PartnerShell
+        view={activeView}
+        role={membership.role}
+        operatorName={membership.operatorName}
+        displayName={session.user.displayName ?? ""}
+        email={session.user.email}
+        headingRef={headingRef}
+        onNavigate={navigateToView}
+        onSignOut={() => void session.signOutPartner()}
+        pageAction={pageAction}
+      >
+        {activeView !== "profile" ? (
+          <OperationsWorkspace
+            view={activeView}
+            operatorId={membership.operatorId}
+            repository={repository}
+            canManage={canManage}
+            role={membership.role}
+            onNavigate={navigateToView}
+          />
+        ) : (
+          <section className="settings-layout" aria-label="Profile and settings">
+            {profileError && <div className="alert alert--error" role="alert">{profileError}</div>}
+            {profileMessage && <div className="alert alert--success" role="status">{profileMessage}</div>}
+
+            <section className="settings-section" aria-labelledby="account-settings-title">
+              <div className="settings-section-heading">
+                <div><p className="eyebrow">ACCOUNT</p><h2 id="account-settings-title">Account information</h2></div>
+                <p>Contact details from your signed-in account.</p>
+              </div>
+              <dl className="settings-list">
                 <div><dt>Name</dt><dd>{session.user.displayName ?? "Not set"}</dd></div>
                 <div><dt>Email</dt><dd>{session.user.email ?? "Not set"}</dd></div>
-                <div><dt>Workspace language</dt><dd>
-                  <select value={language} onChange={(event) => {
-                    const nextLanguage = event.target.value as "en" | "fil";
-                    setLanguage(nextLanguage);
-                    if (session.user?.displayName) {
-                      void repository?.call("updateUserProfile", { preferredLanguage: nextLanguage, displayName: session.user.displayName });
-                    }
-                  }} aria-label="Workspace language">
-                    <option value="en">English</option>
-                    <option value="fil">Filipino</option>
-                  </select>
-                </dd></div>
+                <div><dt>Phone</dt><dd>{session.user.phoneNumber ?? "Not set"}</dd></div>
               </dl>
-              <div className="profile-actions">
-                <button className="button button--secondary" type="button" onClick={() => void repository?.call("updateNotificationPreferences", {
-                  bookingUpdates: true,
-                  partnerUpdates: true,
-                  productNews: false,
-                })}>Enable essential notifications</button>
-                <button className="button button--danger" type="button" onClick={() => void repository?.call("requestAccountDeletion", { confirmed: true })}>Request account deletion</button>
-              </div>
-              <button className="button button--secondary" type="button" onClick={() => void session.signOutPartner()}>Sign out</button>
             </section>
-          )}
-        </main>
-      </div>
 
-      <nav className="bottom-nav" aria-label="Mobile Partner navigation">
-        {visibleNavItems.slice(0, 5).map((item) => {
-          const Icon = item.icon;
-          return <button className={view === item.id ? "bottom-nav-item bottom-nav-item--active" : "bottom-nav-item"} type="button" onClick={() => setView(item.id)} key={item.id} aria-current={view === item.id ? "page" : undefined}><Icon aria-hidden="true" /><span>{item.label}</span></button>;
-        })}
-      </nav>
-    </div>
+            <section className="settings-section" aria-labelledby="workspace-settings-title">
+              <div className="settings-section-heading">
+                <div><p className="eyebrow">WORKSPACE</p><h2 id="workspace-settings-title">Workspace details</h2></div>
+                <p>Role-based access is enforced by Treep’s existing server checks.</p>
+              </div>
+              <dl className="settings-list">
+                <div><dt>Operator</dt><dd>{membership.operatorName}</dd></div>
+                <div><dt>Role</dt><dd>{membership.role.replaceAll("_", " ")}</dd></div>
+                <div><dt>Verification</dt><dd>{membership.verificationStatus.replaceAll("_", " ")}</dd></div>
+              </dl>
+            </section>
+
+            <section className="settings-section" aria-labelledby="preferences-title">
+              <div className="settings-section-heading">
+                <div><p className="eyebrow">PREFERENCES</p><h2 id="preferences-title">Workspace preferences</h2></div>
+              </div>
+              <div className="settings-preference">
+                <div><label htmlFor="workspace-language">Workspace language</label><p>Choose your preferred display language.</p></div>
+                <select
+                  id="workspace-language"
+                  value={language}
+                  onChange={(event) => void saveLanguage(event.target.value as "en" | "fil")}
+                  disabled={profileBusy}
+                >
+                  <option value="en">English</option>
+                  <option value="fil">Filipino</option>
+                </select>
+              </div>
+              <div className="settings-preference">
+                <div><strong>Essential notifications</strong><p>Booking and Partner service updates only.</p></div>
+                <button className="button button--secondary" type="button" onClick={() => void saveNotificationPreferences()} disabled={profileBusy}>
+                  {profileBusy ? "Saving…" : "Enable essential notifications"}
+                </button>
+              </div>
+            </section>
+
+            <section className="settings-section" aria-labelledby="legal-title">
+              <div className="settings-section-heading">
+                <div><p className="eyebrow">LEGAL</p><h2 id="legal-title">Policies</h2></div>
+                <p>Current documents for your Partner account.</p>
+              </div>
+              {session.policy ? (
+                <div className="policy-list">
+                  <details>
+                    <summary>{session.policy.termsTitle} <span>Version {session.policy.termsVersion}</span></summary>
+                    <p>{session.policy.termsText}</p>
+                  </details>
+                  <details>
+                    <summary>{session.policy.privacyTitle} <span>Version {session.policy.privacyVersion}</span></summary>
+                    <p>{session.policy.privacyText}</p>
+                  </details>
+                </div>
+              ) : <p className="empty-copy">Policy information is unavailable. Refresh your workspace to try again.</p>}
+            </section>
+
+            <section className="settings-section settings-section--security" aria-labelledby="security-title">
+              <div className="settings-section-heading">
+                <div><p className="eyebrow">SECURITY</p><h2 id="security-title">Account security</h2></div>
+                <p>Sign out on shared devices. Account deletion requests are reviewed by Treep.</p>
+              </div>
+              <div className="settings-security-actions">
+                <button className="button button--secondary" type="button" onClick={() => void session.signOutPartner()}>
+                  Sign out
+                </button>
+                <button
+                  className="button button--danger"
+                  type="button"
+                  onClick={() => deletionDialogRef.current?.showModal()}
+                  disabled={profileBusy}
+                >
+                  Request account deletion
+                </button>
+              </div>
+            </section>
+
+            <dialog className="confirmation-dialog" ref={deletionDialogRef} aria-labelledby="deletion-title" aria-describedby="deletion-description">
+              <h1 id="deletion-title">Request account deletion?</h1>
+              <p id="deletion-description">
+                This sends a deletion request to Treep for review; it does not immediately delete your account.
+                You may need to sign in again if your last authentication was more than ten minutes ago.
+              </p>
+              <div className="dialog-actions">
+                <form method="dialog"><button className="button button--secondary" autoFocus>Cancel</button></form>
+                <button className="button button--danger" type="button" onClick={() => void requestAccountDeletion()} disabled={profileBusy}>
+                  {profileBusy ? "Submitting…" : "Submit request"}
+                </button>
+              </div>
+            </dialog>
+          </section>
+        )}
+      </PartnerShell>
+    </>
   );
 }

@@ -1,29 +1,36 @@
 # Partner Web screenshot manifest
 
-## 7 December 2026
+## Baseline
 
-All images below are fixture-backed local production-preview captures. They show the unauthenticated welcome state because no Firebase emulator or live test identity was available for protected-session screenshots.
+`before/desktop/` and `before/mobile/` contain the 17-screen pre-modernization baseline captured with isolated development fixtures.
 
-| File | Viewport | Evidence |
+## Modernized UI
+
+Final evidence captured 8 December 2026 by `apps/partner-web/test/e2e/visual-evidence.spec.ts` after the dashboard, sidebar, route-title and heading-focus polish:
+
+| Directory | Viewport | Screens |
 |---|---:|---|
-| `desktop/welcome.png` | 1440x900 | Desktop welcome layout; no horizontal overflow; Axe WCAG 2.2 AA scan passed |
-| `mobile/welcome.png` | 390x844 | Mobile welcome layout; no horizontal overflow; Axe WCAG 2.2 AA scan passed |
+| `after/desktop/` | 1440x900 | All screens listed below |
+| `after/mobile/` | 390x844 | All screens listed below |
 
-## M14 fixture evidence
+| Screenshot | Screen |
+|---|---|
+| `login.png` | Sign-in |
+| `onboarding-account.png` | New applicant onboarding |
+| `verification.png` | Applicant verification |
+| `operator-dashboard.png` | Operator owner dashboard |
+| `independent-driver-dashboard.png` | Independent driver dashboard |
+| `assigned-driver-dashboard.png` | Assigned driver dashboard |
+| `trips.png` | Trip schedule |
+| `create-trip.png` | Trip creation wizard |
+| `vehicles.png` | Fleet |
+| `drivers.png` | Drivers |
+| `assignments.png` | Driver assignments |
+| `routes-and-fares.png` | Routes and fares |
+| `bookings.png` | Manual bookings |
+| `manifest.png` | Passenger manifest |
+| `profile-settings.png` | Profile and settings |
+| `suspended-account.png` | Suspended account |
+| `revoked-account.png` | Revoked account |
 
-The following captures are synthetic development fixtures only. They contain no live trips or passenger data.
-
-| File | Viewport | Evidence |
-|---|---:|---|
-| `desktop/fixtures/approved-dashboard.png` | 1440x900 | Approved-owner dashboard capture |
-| `mobile/fixtures/approved-dashboard.png` | 390x844 | Approved-owner dashboard capture |
-| `desktop/fixtures/applicant-verification.png` | 1440x900 | Applicant verification state |
-| `mobile/fixtures/applicant-verification.png` | 390x844 | Applicant verification state |
-| `desktop/fixtures/assigned-driver-dashboard.png` | 1440x900 | Assigned-driver restriction state |
-| `mobile/fixtures/assigned-driver-dashboard.png` | 390x844 | Assigned-driver restriction state |
-| `desktop/fixtures/suspended-account.png` | 1440x900 | Suspended account state |
-| `mobile/fixtures/suspended-account.png` | 390x844 | Suspended account state |
-| `desktop/fixtures/revoked-account.png` | 1440x900 | Revoked account state — pending isolated desktop rerun |
-| `mobile/fixtures/revoked-account.png` | 390x844 | Revoked account state |
-
-Live Firebase screenshots, live passenger/manifests, PWA install acceptance, and owner visual sign-off remain pending separate authorization.
+All protected screenshots use synthetic development fixtures; they contain no live operational or passenger data and are not evidence of live operational acceptance. `login.png` in the local and fixture captures shows configuration state only, while the live-development build verifies the registered Firebase project and app settings in memory. Live Firebase authentication, owner visual sign-off, and PWA installation on a device remain unverified. The existing isolated preview was not updated in this pass.
