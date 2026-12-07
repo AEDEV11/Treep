@@ -9,7 +9,7 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 
 | Feature | Native surface | Domain logic / existing contract | Permission | Web equivalent | Implementation status | Test status | Live acceptance | Blockers |
 |---|---|---|---|---|---|---|---|---|
-| Google sign-in and existing account continuity | Partner welcome | Firebase Auth UID/profile | Authenticated user | Partner sign-in | Implemented locally incrementally | Strict build and fixture browser tests passed | Blocked | Authentication authorized domains and API-key restrictions not independently verified; live sign-in pending |
+| Google sign-in and existing account continuity | Partner welcome | Firebase Auth UID/profile | Authenticated user | Partner sign-in | Implemented locally incrementally | Strict build and fixture browser tests passed | Blocked | API-key restrictions and live sign-in remain unverified |
 | Phone sign-in | Partner welcome | Firebase Auth phone verification | Authenticated user | Phone/OTP sign-in | Implemented locally | Strict build and fixture browser tests passed | Blocked | Exact fictional test entry/persona approval and live phone verification pending |
 | Profile and policy consent | Partner onboarding/profile | `ensureUserProfile`, `updateUserProfile`, `getPolicyDocuments`, `recordUserConsent` | Own active account | Profile/setup flow | Implemented locally incrementally | Unit/emulator pending | Blocked | Approved production policy not configured |
 | Partner verification draft | Account type/onboarding | `createVerificationDraft`, `updateVerificationDraft`, `submitVerification` | Applicant/owner | Guided onboarding | Implemented locally incrementally | Emulator pending | Blocked | Live synthetic identity/document acceptance separately gated |
@@ -36,7 +36,7 @@ The matrix is source-first. Live acceptance status is not inferred from local co
 - Live assignment/candidate loading and trip draft evidence remains incomplete.
 - Private document preview and malware-scan status remain unresolved.
 - Live deployed Rules parity and required negative authorization tests remain incomplete.
-- Partner app registration and reCAPTCHA Enterprise provider are verified. App Check service enforcement is `UNENFORCED` for Identity Toolkit, Firestore, and Storage; callable enforcement requires separate verification.
-- Authentication authorized domains and API-key restrictions remain unverified. The current reCAPTCHA key inventory includes all three expected Partner domains, contrary to the earlier audit; preserve this discrepancy for owner reconciliation.
-- Four high production dependency findings remain. The Partner artifact contains Firestore code; browser applicability is not cleared. Node gRPC implementation markers were not found in the generated browser chunks.
+- Partner app registration and reCAPTCHA Enterprise provider are verified. App Check service enforcement is `UNENFORCED` for Identity Toolkit, Firestore, and Storage; callable source enables enforcement outside emulator mode, but deployed behavior remains unverified.
+- All three required Partner Authentication domains and Google/Phone providers are verified; Email/Password is also enabled and remains unchanged. Partner API-key restrictions are unverified because API Keys API readback failed.
+- Four high production dependency findings remain in npm audit. The exact gRPC vulnerable implementation is absent from the Partner browser module graph; findings are not fixed or suppressed.
 - The M14 fixture repository enables approved-owner, applicant, assigned-driver, suspended, and revoked browser states only in explicit Vite development fixture builds. URL parameters, browser storage, and production artifacts cannot enable fixtures.
