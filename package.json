@@ -7,6 +7,7 @@
   },
   "workspaces": [
     "apps/admin-web",
+    "apps/partner-web",
     "apps/public-web",
     "packages/branding",
     "packages/firebase-web"
@@ -16,6 +17,8 @@
     "build:web": "npm run build --workspaces --if-present",
     "build:web:admin": "npm --workspace @treep/admin-web run build",
     "build:web:public": "npm --workspace @treep/public-web run build",
+    "build:web:partner": "npm --workspace @treep/partner-web run build",
+    "test:partner:unit": "npm --workspace @treep/partner-web run test:unit",
     "test:rules": "firebase emulators:exec --project demo-treep --only auth,firestore,storage \"node --test tests/firebase/rules.test.mjs\"",
     "test:functions:unit": "npm run build --prefix firebase/functions && npm run test:domain --prefix firebase/functions",
     "test:admin:ui": "firebase emulators:exec --project demo-treep --only auth,firestore,functions,storage \"npm --workspace @treep/admin-web run test:e2e:emulator\"",
